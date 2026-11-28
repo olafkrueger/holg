@@ -1,0 +1,17 @@
+export const de={
+ next:'Wer kommt als Nächstes?',
+ today:'Heute',
+ tomorrow:'Morgen',
+ coming:'Ich komme',
+ morning:'Morgens',
+ lateMorning:'Vormittags',
+ midday:'Mittags',
+ afternoon:'Nachmittags',
+ evening:'Abends',
+ loginDev:'Mit Entwicklungs-Login',
+ done:'Fertig',
+ day:'Tag wählen',
+ time:'Zeit wählen',
+ note:'Kurze Notiz',
+ loginNeeded:'Bitte zuerst anmelden',
+};
