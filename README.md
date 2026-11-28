@@ -27,6 +27,7 @@ Each sub-app lives in its own directory at the repository root:
 - `shell/app/` – shared starting point, translations, manifest and scoped service worker
 - `shell/app/play/` – the **Spielen** section (`/holg/play/`), listing the games
 - `chess/app/` – the first game, Chess (Schach), served at `/chess/`, playable with one hand against the computer
+- `stars/app/` – the second game, Stars (Sterne), served at `/stars/`, an arcade space shooter steered with one finger
 - `<app>/app/` – static frontend
 - `<app>/api/` – backend, only when needed
 - `<app>/README.md` – run, environment and deployment notes

@@ -6,6 +6,7 @@ const translations = {
     play:'Spielen', playDescription:'Zeit für Spaß', playLabel:'Spielen öffnen', coming:'Kommt später', open:'Öffnen',
     back:'Zurück', backLabel:'Zurück zum Start', playEyebrow:'ZEIT FÜR SPASS', playIntro:'Was möchtest du spielen?',
     gamesHeading:'Deine Spiele', chess:'Schach', chessDescription:'Ein Spiel zum Nachdenken', chessLabel:'Schach öffnen',
+    stars:'Sterne', starsDescription:'Ein Spiel für schnelle Augen', starsLabel:'Sterne öffnen',
     footer:'Schritt für Schritt, in deinem Tempo.',
     configError:'HOLG konnte nicht geladen werden. Bitte versuche es erneut oder bitte jemanden um Hilfe.'
   },
@@ -16,6 +17,7 @@ const translations = {
     play:'Play', playDescription:'Time for fun', playLabel:'Open Play', coming:'Coming later', open:'Open',
     back:'Back', backLabel:'Back to start', playEyebrow:'TIME FOR FUN', playIntro:'What would you like to play?',
     gamesHeading:'Your games', chess:'Chess', chessDescription:'A game for thinking', chessLabel:'Open Chess',
+    stars:'Stars', starsDescription:'A game for quick eyes', starsLabel:'Open Stars',
     footer:'Step by step, at your own pace.',
     configError:'HOLG could not be loaded. Please try again or ask someone for help.'
   }

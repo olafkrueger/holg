@@ -1,0 +1,70 @@
+* { box-sizing:border-box; }
+html, body { height:100%; }
+body {
+  margin:0; height:100dvh; overflow:hidden; display:flex; flex-direction:column;
+  background:var(--md-sys-color-surface); color:var(--md-sys-color-on-surface);
+  font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+  -webkit-tap-highlight-color:transparent; touch-action:manipulation; user-select:none; -webkit-user-select:none;
+}
+button { font:inherit; color:inherit; }
+a:focus-visible, button:focus-visible { outline:3px solid #26356f; outline-offset:4px; }
+
+/* Top: back link, on the side away from the controls */
+.topbar { display:flex; align-items:center; justify-content:flex-start; padding:14px 16px 8px; }
+body[data-hand="left"] .topbar { justify-content:flex-end; }
+.back { display:inline-flex; align-items:center; gap:8px; min-height:56px; padding:0 22px; border-radius:999px; background:var(--md-sys-color-surface-container); color:inherit; font-size:19px; font-weight:750; text-decoration:none; }
+.back span:first-child { font-size:24px; }
+
+/* Play field: as large as fits; one finger anywhere on it (or beside it) steers the ship */
+main { flex:1; display:flex; min-height:0; padding:4px 16px; }
+.stage { position:relative; flex:1; min-width:0; min-height:0; touch-action:none; -webkit-touch-callout:none; cursor:pointer; }
+.field { position:absolute; inset:0; margin:auto; display:block; border-radius:18px; background:#1d2540; box-shadow:0 2px 10px #26324a33; }
+
+/* Bottom controls, in the thumb zone. The main button sits on the chosen hand's side. */
+.controls { display:flex; flex-direction:row-reverse; justify-content:flex-start; gap:12px; padding:10px 16px calc(16px + env(safe-area-inset-bottom)); }
+body[data-hand="left"] .controls { flex-direction:row; }
+.control { width:76px; height:76px; border:0; border-radius:24px; display:grid; place-items:center; background:var(--md-sys-color-surface-container); cursor:pointer; }
+.control svg { width:38px; height:38px; fill:none; stroke:currentColor; stroke-width:3.5; stroke-linecap:round; stroke-linejoin:round; }
+.control-main { width:96px; height:96px; border-radius:30px; background:#dee5fa; align-self:flex-end; }
+.control-main svg { width:48px; height:48px; }
+#pause .icon-play { fill:currentColor; }
+body.paused #pause { background:#cfe6d3; color:#1f5130; }
+body.paused #pause .icon-pause, body:not(.paused) #pause .icon-play { display:none; }
+.control:active { transform:scale(.96); }
+body[data-hand="left"] #hand svg { transform:scaleX(-1); }
+.level-dots { display:flex; gap:6px; }
+.level-dots i { width:14px; height:14px; border-radius:50%; border:3px solid currentColor; }
+.level-dots i.on { background:currentColor; }
+
+/* Landscape tablets: controls become a column beside the field, on the hand's side */
+@media (orientation:landscape) and (min-width:700px) {
+  body { display:grid; grid-template-columns:1fr auto; grid-template-rows:auto minmax(0,1fr); }
+  .topbar { grid-column:1 / -1; }
+  main { grid-row:2; grid-column:1; padding:4px 16px 16px; }
+  .controls { grid-row:2; grid-column:2; flex-direction:column-reverse; justify-content:flex-start; padding:16px 24px calc(24px + env(safe-area-inset-bottom)); }
+  body[data-hand="left"] { grid-template-columns:auto 1fr; }
+  body[data-hand="left"] main { grid-column:2; }
+  body[data-hand="left"] .controls { grid-column:1; flex-direction:column-reverse; }
+  .control-main { align-self:center; }
+}
+
+/* Dialogs: big icons, two big choices at the bottom */
+.sheet { border:0; border-radius:32px; padding:32px; width:min(92vw, 420px); background:var(--md-sys-color-surface-bright, #fff); color:inherit; text-align:center; box-shadow:0 10px 40px #26324a40; }
+.sheet::backdrop { background:#26324a66; }
+.sheet-icon { display:grid; place-items:center; width:110px; height:110px; margin:0 auto; border-radius:34px; background:#e6e1f3; font-size:64px; line-height:1; }
+.sheet-icon svg { width:60px; height:60px; fill:none; stroke:currentColor; stroke-width:3.5; stroke-linecap:round; stroke-linejoin:round; }
+.sheet-title { margin:18px 0 24px; font-size:34px; font-weight:800; font-variant-numeric:tabular-nums; }
+.sheet-actions { display:flex; gap:16px; justify-content:center; }
+.choice { width:110px; height:96px; border:0; border-radius:28px; font-size:44px; font-weight:800; cursor:pointer; display:grid; place-items:center; }
+.choice svg { width:46px; height:46px; fill:none; stroke:currentColor; stroke-width:3.5; stroke-linecap:round; stroke-linejoin:round; }
+.choice.yes { background:#cfe6d3; color:#1f5130; }
+.choice.no { background:#f6e1d8; color:#7a2e22; }
+.choice.look { background:var(--md-sys-color-surface-container); }
+.result-high .sheet-icon { background:#f5eacb; }
+
+@media (max-width:400px) {
+  .control { width:64px; height:64px; border-radius:20px; }
+  .control-main { width:84px; height:84px; }
+  .back { min-height:52px; padding:0 16px; font-size:17px; }
+}
+@media (prefers-reduced-motion:reduce) { *, *::before, *::after { animation:none!important; transition:none!important; } }
