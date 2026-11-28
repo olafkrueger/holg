@@ -15,6 +15,7 @@ export function loadConfig(overrides = {}) {
     appDir: e.APP_DIR || path.join(here, '..', '..', 'app'),
     shellDir: e.SHELL_DIR || path.join(here, '..', '..', '..', 'shell', 'app'),
     chessDir: e.CHESS_DIR || path.join(here, '..', '..', '..', 'chess', 'app'),
+    starsDir: e.STARS_DIR || path.join(here, '..', '..', '..', 'stars', 'app'),
     holgConfig: loadHolgConfig(e.HOLG_CONFIG_PATH),
     devLogin: e.DEV_LOGIN === '1' || e.NODE_ENV !== 'production',
     google: {
