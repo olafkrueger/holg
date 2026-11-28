@@ -3,7 +3,7 @@ import fs from 'node:fs';
 const defaults = {
   displayName: 'Holger',
   defaultLanguage: 'de',
-  sections: {visits:true, speaking:true, practice:true, play:true}
+  sections: {communicate:true, visits:true, speaking:true, practice:true, play:true}
 };
 
 export function loadHolgConfig(filePath) {
@@ -24,10 +24,14 @@ export function loadHolgConfig(filePath) {
   if (!['de','en'].includes(value.defaultLanguage)) {
     throw new Error('Invalid HOLG configuration: defaultLanguage must be de or en');
   }
+  // communicate was added later, so configurations written before it stay valid and show it.
   if (!value.sections || typeof value.sections !== 'object' || Array.isArray(value.sections) ||
-      Object.keys(value.sections).length !== 4 ||
-      Object.keys(defaults.sections).some(key => typeof value.sections[key] !== 'boolean')) {
-    throw new Error('Invalid HOLG configuration: sections must contain visits, speaking, practice and play booleans');
+      Object.keys(value.sections).some(key => !(key in defaults.sections)) ||
+      Object.keys(defaults.sections).some(key => key !== 'communicate' && typeof value.sections[key] !== 'boolean') ||
+      !['boolean','undefined'].includes(typeof value.sections.communicate)) {
+    throw new Error('Invalid HOLG configuration: sections must contain visits, speaking, practice and play booleans, and may contain communicate');
   }
-  return {displayName:value.displayName.trim(),defaultLanguage:value.defaultLanguage,sections:value.sections};
+  const sections = {communicate:value.sections.communicate ?? true, visits:value.sections.visits,
+    speaking:value.sections.speaking, practice:value.sections.practice, play:value.sections.play};
+  return {displayName:value.displayName.trim(),defaultLanguage:value.defaultLanguage,sections};
 }

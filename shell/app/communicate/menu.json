@@ -1,0 +1,196 @@
+{
+  "quick": [
+    {"id":"yes", "icon":"👍", "tone":"yes", "label":{"de":"Ja","en":"Yes"}, "say":{"de":"Ja.","en":"Yes."}},
+    {"id":"no", "icon":"👎", "tone":"no", "label":{"de":"Nein","en":"No"}, "say":{"de":"Nein.","en":"No."}},
+    {"id":"help", "icon":"🆘", "tone":"urgent", "label":{"de":"Hilfe","en":"Help"}, "say":{"de":"Hilfe! Bitte schnell kommen.","en":"Help! Please come quickly."}},
+    {"id":"pain", "icon":"🤕", "label":{"de":"Schmerzen","en":"Pain"}, "say":{"de":"Ich habe Schmerzen.","en":"I am in pain."}},
+    {"id":"toilet", "icon":"🚽", "label":{"de":"Toilette","en":"Toilet"}, "say":{"de":"Ich muss auf die Toilette.","en":"I need the toilet."}},
+    {"id":"drink", "icon":"🥤", "label":{"de":"Trinken","en":"Drink"}, "say":{"de":"Ich habe Durst.","en":"I am thirsty."}}
+  ],
+  "items": [
+    {"id":"food", "icon":"🍽️", "label":{"de":"Essen","en":"Food"}, "say":{"de":"Ich habe Hunger.","en":"I am hungry."},
+     "other":{"de":"Ich möchte etwas anderes essen.","en":"I would like something else to eat."},
+     "items":[
+      {"id":"hot", "icon":"🍲", "label":{"de":"Warm","en":"Hot"}, "say":{"de":"Ich möchte etwas Warmes essen.","en":"I would like something hot to eat."},
+       "other":{"de":"Ich möchte etwas anderes Warmes essen.","en":"I would like something else hot to eat."},
+       "items":[
+        {"id":"meatball", "icon":"🧆", "label":{"de":"Frikadelle","en":"Meatball"}, "say":{"de":"Ich möchte eine Frikadelle.","en":"I would like a meatball."}},
+        {"id":"soup", "icon":"🥣", "label":{"de":"Suppe","en":"Soup"}, "say":{"de":"Ich möchte Suppe.","en":"I would like soup."}},
+        {"id":"potatoes", "icon":"🥔", "label":{"de":"Kartoffeln","en":"Potatoes"}, "say":{"de":"Ich möchte Kartoffeln.","en":"I would like potatoes."}},
+        {"id":"pasta", "icon":"🍝", "label":{"de":"Nudeln","en":"Pasta"}, "say":{"de":"Ich möchte Nudeln.","en":"I would like pasta."}},
+        {"id":"meat", "icon":"🥩", "label":{"de":"Fleisch","en":"Meat"}, "say":{"de":"Ich möchte Fleisch.","en":"I would like meat."}},
+        {"id":"fish", "icon":"🐟", "label":{"de":"Fisch","en":"Fish"}, "say":{"de":"Ich möchte Fisch.","en":"I would like fish."}},
+        {"id":"vegetables", "icon":"🥦", "label":{"de":"Gemüse","en":"Vegetables"}, "say":{"de":"Ich möchte Gemüse.","en":"I would like vegetables."}}
+      ]},
+      {"id":"cold", "icon":"🥪", "label":{"de":"Kalt","en":"Cold"}, "say":{"de":"Ich möchte etwas Kaltes essen.","en":"I would like something cold to eat."},
+       "other":{"de":"Ich möchte etwas anderes Kaltes essen.","en":"I would like something else cold to eat."},
+       "items":[
+        {"id":"bread", "icon":"🍞", "label":{"de":"Brot","en":"Bread"}, "say":{"de":"Ich möchte ein Brot.","en":"I would like some bread."}},
+        {"id":"roll", "icon":"🥖", "label":{"de":"Brötchen","en":"Bread roll"}, "say":{"de":"Ich möchte ein Brötchen.","en":"I would like a bread roll."}},
+        {"id":"cheese", "icon":"🧀", "label":{"de":"Käse","en":"Cheese"}, "say":{"de":"Ich möchte Käse.","en":"I would like cheese."}},
+        {"id":"sausage", "icon":"🌭", "label":{"de":"Wurst","en":"Cold cuts"}, "say":{"de":"Ich möchte Wurst.","en":"I would like cold cuts."}},
+        {"id":"egg", "icon":"🥚", "label":{"de":"Ei","en":"Egg"}, "say":{"de":"Ich möchte ein Ei.","en":"I would like an egg."}},
+        {"id":"salad", "icon":"🥗", "label":{"de":"Salat","en":"Salad"}, "say":{"de":"Ich möchte Salat.","en":"I would like salad."}}
+      ]},
+      {"id":"sweet", "icon":"🍰", "label":{"de":"Süß","en":"Sweet"}, "say":{"de":"Ich möchte etwas Süßes.","en":"I would like something sweet."},
+       "other":{"de":"Ich möchte etwas anderes Süßes.","en":"I would like something else sweet."},
+       "items":[
+        {"id":"cake", "icon":"🍰", "label":{"de":"Kuchen","en":"Cake"}, "say":{"de":"Ich möchte Kuchen.","en":"I would like cake."}},
+        {"id":"chocolate", "icon":"🍫", "label":{"de":"Schokolade","en":"Chocolate"}, "say":{"de":"Ich möchte Schokolade.","en":"I would like chocolate."}},
+        {"id":"ice-cream", "icon":"🍦", "label":{"de":"Eis","en":"Ice cream"}, "say":{"de":"Ich möchte ein Eis.","en":"I would like ice cream."}},
+        {"id":"pudding", "icon":"🍮", "label":{"de":"Pudding","en":"Pudding"}, "say":{"de":"Ich möchte Pudding.","en":"I would like pudding."}},
+        {"id":"biscuit", "icon":"🍪", "label":{"de":"Keks","en":"Biscuit"}, "say":{"de":"Ich möchte einen Keks.","en":"I would like a biscuit."}}
+      ]},
+      {"id":"fruit", "icon":"🍎", "label":{"de":"Obst","en":"Fruit"}, "say":{"de":"Ich möchte Obst.","en":"I would like some fruit."},
+       "other":{"de":"Ich möchte anderes Obst.","en":"I would like a different fruit."},
+       "items":[
+        {"id":"apple", "icon":"🍎", "label":{"de":"Apfel","en":"Apple"}, "say":{"de":"Ich möchte einen Apfel.","en":"I would like an apple."}},
+        {"id":"banana", "icon":"🍌", "label":{"de":"Banane","en":"Banana"}, "say":{"de":"Ich möchte eine Banane.","en":"I would like a banana."}},
+        {"id":"grapes", "icon":"🍇", "label":{"de":"Trauben","en":"Grapes"}, "say":{"de":"Ich möchte Trauben.","en":"I would like grapes."}},
+        {"id":"orange", "icon":"🍊", "label":{"de":"Orange","en":"Orange"}, "say":{"de":"Ich möchte eine Orange.","en":"I would like an orange."}},
+        {"id":"strawberries", "icon":"🍓", "label":{"de":"Erdbeeren","en":"Strawberries"}, "say":{"de":"Ich möchte Erdbeeren.","en":"I would like strawberries."}}
+      ]},
+      {"id":"snack", "icon":"🥨", "label":{"de":"Kleinigkeit","en":"Snack"}, "say":{"de":"Ich möchte eine Kleinigkeit essen.","en":"I would like a snack."}},
+      {"id":"full", "icon":"✋", "label":{"de":"Satt","en":"Full"}, "say":{"de":"Ich bin satt.","en":"I am full."}}
+    ]},
+    {"id":"drink", "icon":"🥤", "label":{"de":"Trinken","en":"Drink"}, "say":{"de":"Ich habe Durst.","en":"I am thirsty."},
+     "other":{"de":"Ich möchte etwas anderes trinken.","en":"I would like something else to drink."},
+     "items":[
+      {"id":"water", "icon":"💧", "label":{"de":"Wasser","en":"Water"}, "say":{"de":"Ich möchte Wasser.","en":"I would like water."},
+       "items":[
+        {"id":"still", "icon":"💧", "label":{"de":"Ohne Sprudel","en":"Still"}, "say":{"de":"Ich möchte stilles Wasser.","en":"I would like still water."}},
+        {"id":"sparkling", "icon":"🫧", "label":{"de":"Mit Sprudel","en":"Sparkling"}, "say":{"de":"Ich möchte Wasser mit Sprudel.","en":"I would like sparkling water."}}
+      ]},
+      {"id":"coffee", "icon":"☕", "label":{"de":"Kaffee","en":"Coffee"}, "say":{"de":"Ich möchte Kaffee.","en":"I would like coffee."},
+       "items":[
+        {"id":"black", "icon":"☕", "label":{"de":"Schwarz","en":"Black"}, "say":{"de":"Ich möchte Kaffee schwarz.","en":"I would like black coffee."}},
+        {"id":"milk", "icon":"🥛", "label":{"de":"Mit Milch","en":"With milk"}, "say":{"de":"Ich möchte Kaffee mit Milch.","en":"I would like coffee with milk."}},
+        {"id":"sugar", "icon":"🍬", "label":{"de":"Mit Zucker","en":"With sugar"}, "say":{"de":"Ich möchte Kaffee mit Zucker.","en":"I would like coffee with sugar."}}
+      ]},
+      {"id":"tea", "icon":"🍵", "label":{"de":"Tee","en":"Tea"}, "say":{"de":"Ich möchte Tee.","en":"I would like tea."}},
+      {"id":"juice", "icon":"🧃", "label":{"de":"Saft","en":"Juice"}, "say":{"de":"Ich möchte Saft.","en":"I would like juice."}},
+      {"id":"milk", "icon":"🥛", "label":{"de":"Milch","en":"Milk"}, "say":{"de":"Ich möchte Milch.","en":"I would like milk."}},
+      {"id":"beer", "icon":"🍺", "label":{"de":"Bier","en":"Beer"}, "say":{"de":"Ich möchte ein Bier.","en":"I would like a beer."}},
+      {"id":"straw", "icon":"🥤", "label":{"de":"Strohhalm","en":"Straw"}, "say":{"de":"Ich brauche einen Strohhalm.","en":"I need a straw."}},
+      {"id":"enough", "icon":"✋", "label":{"de":"Genug","en":"Enough"}, "say":{"de":"Ich habe genug getrunken.","en":"I have had enough to drink."}}
+    ]},
+    {"id":"bathroom", "icon":"🛁", "label":{"de":"Bad","en":"Bathroom"}, "say":{"de":"Ich möchte ins Bad.","en":"I would like to go to the bathroom."},
+     "items":[
+      {"id":"toilet", "icon":"🚽", "label":{"de":"Toilette","en":"Toilet"}, "say":{"de":"Ich muss auf die Toilette.","en":"I need the toilet."},
+       "items":[
+        {"id":"pee", "icon":"💧", "label":{"de":"Klein","en":"Wee"}, "say":{"de":"Ich muss pinkeln.","en":"I need a wee."}},
+        {"id":"poo", "icon":"🟤", "label":{"de":"Groß","en":"Poo"}, "say":{"de":"Ich muss groß.","en":"I need a poo."}},
+        {"id":"fresh-underwear", "icon":"🩲", "label":{"de":"Frische Wäsche","en":"Fresh underwear"}, "say":{"de":"Ich brauche frische Wäsche.","en":"I need fresh underwear."}}
+      ]},
+      {"id":"wash", "icon":"🧼", "label":{"de":"Waschen","en":"Wash"}, "say":{"de":"Ich möchte mich waschen.","en":"I would like to wash."}},
+      {"id":"shower", "icon":"🚿", "label":{"de":"Duschen","en":"Shower"}, "say":{"de":"Ich möchte duschen.","en":"I would like a shower."}},
+      {"id":"teeth", "icon":"🪥", "label":{"de":"Zähne putzen","en":"Brush teeth"}, "say":{"de":"Ich möchte Zähne putzen.","en":"I would like to brush my teeth."}},
+      {"id":"shave", "icon":"🪒", "label":{"de":"Rasieren","en":"Shave"}, "say":{"de":"Ich möchte mich rasieren.","en":"I would like a shave."}},
+      {"id":"hair", "icon":"💇", "label":{"de":"Haare","en":"Hair"}, "say":{"de":"Ich möchte meine Haare kämmen.","en":"I would like my hair combed."}},
+      {"id":"clothes", "icon":"👕", "label":{"de":"Umziehen","en":"Change clothes"}, "say":{"de":"Ich möchte mich umziehen.","en":"I would like to change my clothes."}},
+      {"id":"cream", "icon":"🧴", "label":{"de":"Eincremen","en":"Lotion"}, "say":{"de":"Ich möchte eingecremt werden.","en":"I would like some lotion."}}
+    ]},
+    {"id":"body", "icon":"body:whole", "label":{"de":"Körper","en":"Body"}, "say":{"de":"Mit meinem Körper stimmt etwas nicht.","en":"Something is wrong with my body."},
+     "items":[
+      {"id":"pain", "icon":"🤕", "label":{"de":"Schmerzen","en":"Pain"}, "say":{"de":"Ich habe Schmerzen.","en":"I am in pain."},
+       "other":{"de":"Es tut woanders weh.","en":"It hurts somewhere else."},
+       "items":[
+        {"id":"head", "icon":"body:head", "label":{"de":"Kopf","en":"Head"}, "say":{"de":"Mein Kopf tut weh.","en":"My head hurts."}},
+        {"id":"teeth", "icon":"🦷", "label":{"de":"Zähne","en":"Teeth"}, "say":{"de":"Meine Zähne tun weh.","en":"My teeth hurt."}},
+        {"id":"chest", "icon":"body:chest", "label":{"de":"Brust","en":"Chest"}, "say":{"de":"Meine Brust tut weh.","en":"My chest hurts."}},
+        {"id":"belly", "icon":"body:belly", "label":{"de":"Bauch","en":"Stomach"}, "say":{"de":"Mein Bauch tut weh.","en":"My stomach hurts."}},
+        {"id":"back", "icon":"body:back", "label":{"de":"Rücken","en":"Back"}, "say":{"de":"Mein Rücken tut weh.","en":"My back hurts."}},
+        {"id":"arm", "icon":"body:arm", "label":{"de":"Arm","en":"Arm"}, "say":{"de":"Mein Arm tut weh.","en":"My arm hurts."}},
+        {"id":"leg", "icon":"body:leg", "label":{"de":"Bein","en":"Leg"}, "say":{"de":"Mein Bein tut weh.","en":"My leg hurts."}}
+      ]},
+      {"id":"breath", "icon":"🫁", "tone":"urgent", "label":{"de":"Atmen","en":"Breathing"}, "say":{"de":"Ich bekomme schlecht Luft.","en":"I can't breathe well."}},
+      {"id":"nausea", "icon":"🤢", "label":{"de":"Übel","en":"Sick"}, "say":{"de":"Mir ist übel.","en":"I feel sick."}},
+      {"id":"dizzy", "icon":"😵", "label":{"de":"Schwindelig","en":"Dizzy"}, "say":{"de":"Mir ist schwindelig.","en":"I feel dizzy."}},
+      {"id":"fever", "icon":"🤒", "label":{"de":"Fieber","en":"Fever"}, "say":{"de":"Ich glaube, ich habe Fieber.","en":"I think I have a fever."}},
+      {"id":"itch", "icon":"🖐️", "label":{"de":"Juckt","en":"Itchy"}, "say":{"de":"Es juckt.","en":"I am itchy."}},
+      {"id":"medicine", "icon":"💊", "label":{"de":"Medikamente","en":"Medicine"}, "say":{"de":"Ich brauche meine Medikamente.","en":"I need my medicine."}}
+    ]},
+    {"id":"feelings", "icon":"😊", "label":{"de":"Gefühle","en":"Feelings"}, "say":{"de":"Ich möchte sagen, wie es mir geht.","en":"I want to tell you how I feel."},
+     "items":[
+      {"id":"good", "icon":"🙂", "label":{"de":"Gut","en":"Good"}, "say":{"de":"Mir geht es gut.","en":"I am feeling good."},
+       "items":[
+        {"id":"happy", "icon":"😄", "label":{"de":"Froh","en":"Happy"}, "say":{"de":"Ich bin froh.","en":"I am happy."}},
+        {"id":"calm", "icon":"😌", "label":{"de":"Entspannt","en":"Relaxed"}, "say":{"de":"Ich bin entspannt.","en":"I am relaxed."}},
+        {"id":"thanks", "icon":"🙏", "label":{"de":"Danke","en":"Thank you"}, "say":{"de":"Danke.","en":"Thank you."}},
+        {"id":"love", "icon":"❤️", "label":{"de":"Lieb haben","en":"Love"}, "say":{"de":"Ich hab dich lieb.","en":"I love you."}},
+        {"id":"proud", "icon":"💪", "label":{"de":"Stolz","en":"Proud"}, "say":{"de":"Ich bin stolz.","en":"I am proud."}},
+        {"id":"funny", "icon":"😂", "label":{"de":"Lustig","en":"Funny"}, "say":{"de":"Das ist lustig.","en":"That is funny."}}
+      ]},
+      {"id":"bad", "icon":"🙁", "label":{"de":"Schlecht","en":"Bad"}, "say":{"de":"Mir geht es nicht gut.","en":"I am not feeling good."},
+       "items":[
+        {"id":"sad", "icon":"😢", "label":{"de":"Traurig","en":"Sad"}, "say":{"de":"Ich bin traurig.","en":"I am sad."}},
+        {"id":"angry", "icon":"😠", "label":{"de":"Wütend","en":"Angry"}, "say":{"de":"Ich bin wütend.","en":"I am angry."}},
+        {"id":"scared", "icon":"😨", "label":{"de":"Angst","en":"Scared"}, "say":{"de":"Ich habe Angst.","en":"I am scared."}},
+        {"id":"worried", "icon":"😟", "label":{"de":"Unruhig","en":"Worried"}, "say":{"de":"Ich bin unruhig.","en":"I am worried."}},
+        {"id":"frustrated", "icon":"😤", "label":{"de":"Frustriert","en":"Frustrated"}, "say":{"de":"Ich bin frustriert.","en":"I am frustrated."}},
+        {"id":"lonely", "icon":"😔", "label":{"de":"Einsam","en":"Lonely"}, "say":{"de":"Ich fühle mich einsam.","en":"I feel lonely."}},
+        {"id":"bored", "icon":"😑", "label":{"de":"Langweilig","en":"Bored"}, "say":{"de":"Mir ist langweilig.","en":"I am bored."}}
+      ]},
+      {"id":"hug", "icon":"🤗", "label":{"de":"Umarmen","en":"Hug"}, "say":{"de":"Ich möchte eine Umarmung.","en":"I would like a hug."}},
+      {"id":"talk", "icon":"🗨️", "label":{"de":"Reden","en":"Talk"}, "say":{"de":"Ich möchte darüber reden.","en":"I would like to talk about it."}}
+    ]},
+    {"id":"rest", "icon":"🛏️", "label":{"de":"Ruhe","en":"Rest"}, "say":{"de":"Ich möchte mich ausruhen.","en":"I would like to rest."},
+     "items":[
+      {"id":"tired", "icon":"🥱", "label":{"de":"Müde","en":"Tired"}, "say":{"de":"Ich bin müde.","en":"I am tired."}},
+      {"id":"sleep", "icon":"😴", "label":{"de":"Schlafen","en":"Sleep"}, "say":{"de":"Ich möchte schlafen.","en":"I would like to sleep."}},
+      {"id":"lie-down", "icon":"🛏️", "label":{"de":"Hinlegen","en":"Lie down"}, "say":{"de":"Ich möchte mich hinlegen.","en":"I would like to lie down."}},
+      {"id":"reposition", "icon":"🔄", "label":{"de":"Anders liegen","en":"Change position"}, "say":{"de":"Ich möchte anders liegen.","en":"I would like to change my position."}},
+      {"id":"sit-up", "icon":"🪑", "label":{"de":"Aufsetzen","en":"Sit up"}, "say":{"de":"Ich möchte mich aufsetzen.","en":"I would like to sit up."}},
+      {"id":"get-up", "icon":"🧍", "label":{"de":"Aufstehen","en":"Get up"}, "say":{"de":"Ich möchte aufstehen.","en":"I would like to get up."}},
+      {"id":"wheelchair", "icon":"🦽", "label":{"de":"Rollstuhl","en":"Wheelchair"}, "say":{"de":"Ich möchte in den Rollstuhl.","en":"I would like to get into the wheelchair."}},
+      {"id":"quiet", "icon":"🤫", "label":{"de":"Leise","en":"Quiet"}, "say":{"de":"Bitte leise sein.","en":"Quiet, please."}}
+    ]},
+    {"id":"room", "icon":"🌡️", "label":{"de":"Umgebung","en":"Room"}, "say":{"de":"Bitte im Zimmer etwas ändern.","en":"Please change something in the room."},
+     "items":[
+      {"id":"cold", "icon":"🥶", "label":{"de":"Kalt","en":"Cold"}, "say":{"de":"Mir ist kalt.","en":"I am cold."}},
+      {"id":"warm", "icon":"🥵", "label":{"de":"Warm","en":"Warm"}, "say":{"de":"Mir ist zu warm.","en":"I am too warm."}},
+      {"id":"light", "icon":"💡", "label":{"de":"Licht","en":"Light"}, "say":{"de":"Bitte das Licht ändern.","en":"Please change the light."},
+       "items":[
+        {"id":"on", "icon":"💡", "label":{"de":"Licht an","en":"Light on"}, "say":{"de":"Bitte das Licht anmachen.","en":"Please turn the light on."}},
+        {"id":"off", "icon":"🌙", "label":{"de":"Licht aus","en":"Light off"}, "say":{"de":"Bitte das Licht ausmachen.","en":"Please turn the light off."}}
+      ]},
+      {"id":"window", "icon":"🪟", "label":{"de":"Fenster","en":"Window"}, "say":{"de":"Bitte das Fenster ändern.","en":"Please change the window."},
+       "items":[
+        {"id":"open", "icon":"🌬️", "label":{"de":"Auf","en":"Open"}, "say":{"de":"Bitte das Fenster öffnen.","en":"Please open the window."}},
+        {"id":"close", "icon":"🪟", "label":{"de":"Zu","en":"Close"}, "say":{"de":"Bitte das Fenster schließen.","en":"Please close the window."}}
+      ]},
+      {"id":"blanket", "icon":"🧣", "label":{"de":"Decke","en":"Blanket"}, "say":{"de":"Ich möchte eine Decke.","en":"I would like a blanket."}},
+      {"id":"glasses", "icon":"👓", "label":{"de":"Brille","en":"Glasses"}, "say":{"de":"Ich brauche meine Brille.","en":"I need my glasses."}},
+      {"id":"hearing-aid", "icon":"🦻", "label":{"de":"Hörgerät","en":"Hearing aid"}, "say":{"de":"Ich brauche mein Hörgerät.","en":"I need my hearing aid."}},
+      {"id":"phone", "icon":"📱", "label":{"de":"Handy","en":"Phone"}, "say":{"de":"Ich möchte mein Handy.","en":"I would like my phone."}}
+    ]},
+    {"id":"activities", "icon":"📺", "label":{"de":"Machen","en":"Do"}, "say":{"de":"Ich möchte etwas machen.","en":"I would like to do something."},
+     "items":[
+      {"id":"tv", "icon":"📺", "label":{"de":"Fernsehen","en":"TV"}, "say":{"de":"Ich möchte fernsehen.","en":"I would like to watch TV."},
+       "items":[
+        {"id":"on", "icon":"📺", "label":{"de":"An","en":"On"}, "say":{"de":"Bitte den Fernseher anmachen.","en":"Please turn the TV on."}},
+        {"id":"off", "icon":"⬛", "label":{"de":"Aus","en":"Off"}, "say":{"de":"Bitte den Fernseher ausmachen.","en":"Please turn the TV off."}},
+        {"id":"louder", "icon":"🔊", "label":{"de":"Lauter","en":"Louder"}, "say":{"de":"Bitte lauter machen.","en":"Please turn it up."}},
+        {"id":"quieter", "icon":"🔈", "label":{"de":"Leiser","en":"Quieter"}, "say":{"de":"Bitte leiser machen.","en":"Please turn it down."}},
+        {"id":"channel", "icon":"🔁", "label":{"de":"Umschalten","en":"Other channel"}, "say":{"de":"Bitte umschalten.","en":"Please change the channel."}}
+      ]},
+      {"id":"music", "icon":"🎵", "label":{"de":"Musik","en":"Music"}, "say":{"de":"Ich möchte Musik hören.","en":"I would like to listen to music."}},
+      {"id":"radio", "icon":"📻", "label":{"de":"Radio","en":"Radio"}, "say":{"de":"Ich möchte Radio hören.","en":"I would like to listen to the radio."}},
+      {"id":"outside", "icon":"🌳", "label":{"de":"Raus","en":"Outside"}, "say":{"de":"Ich möchte rausgehen.","en":"I would like to go outside."}},
+      {"id":"read-aloud", "icon":"📖", "label":{"de":"Vorlesen","en":"Read to me"}, "say":{"de":"Bitte mir etwas vorlesen.","en":"Please read something to me."}},
+      {"id":"photos", "icon":"🖼️", "label":{"de":"Fotos","en":"Photos"}, "say":{"de":"Ich möchte Fotos anschauen.","en":"I would like to look at photos."}},
+      {"id":"games", "icon":"🎲", "label":{"de":"Spielen","en":"Play"}, "say":{"de":"Ich möchte spielen.","en":"I would like to play."}},
+      {"id":"call", "icon":"📞", "label":{"de":"Anrufen","en":"Call"}, "say":{"de":"Ich möchte jemanden anrufen.","en":"I would like to call someone."}}
+    ]},
+    {"id":"people", "icon":"👪", "label":{"de":"Menschen","en":"People"}, "say":{"de":"Ich möchte jemanden sehen.","en":"I would like to see someone."},
+     "items":[
+      {"id":"family", "icon":"👪", "label":{"de":"Familie","en":"Family"}, "say":{"de":"Ich möchte meine Familie sehen.","en":"I would like to see my family."}},
+      {"id":"friends", "icon":"🧑‍🤝‍🧑", "label":{"de":"Freunde","en":"Friends"}, "say":{"de":"Ich möchte meine Freunde sehen.","en":"I would like to see my friends."}},
+      {"id":"carer", "icon":"🧑‍⚕️", "label":{"de":"Pflege","en":"Carer"}, "say":{"de":"Ich möchte mit der Pflege sprechen.","en":"I would like to speak to a carer."}},
+      {"id":"doctor", "icon":"🩺", "label":{"de":"Arzt","en":"Doctor"}, "say":{"de":"Ich möchte mit einem Arzt sprechen.","en":"I would like to speak to a doctor."}},
+      {"id":"visit", "icon":"📅", "label":{"de":"Besuch","en":"Visit"}, "say":{"de":"Wann kommt Besuch?","en":"When is someone visiting?"}},
+      {"id":"stay", "icon":"🤝", "label":{"de":"Bleiben","en":"Stay"}, "say":{"de":"Bitte bei mir bleiben.","en":"Please stay with me."}},
+      {"id":"alone", "icon":"🚪", "label":{"de":"Allein sein","en":"Alone"}, "say":{"de":"Ich möchte allein sein.","en":"I would like to be alone."}}
+    ]}
+  ]
+}

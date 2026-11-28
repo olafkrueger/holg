@@ -2,6 +2,7 @@
   "displayName": "Holger",
   "defaultLanguage": "de",
   "sections": {
+    "communicate": true,
     "visits": true,
     "speaking": true,
     "practice": true,

@@ -17,6 +17,9 @@ test('installation configuration is validated and served to the shell', async t 
   assert.equal(profile.displayName,'Alex');
   assert.equal(profile.defaultLanguage,'en');
   assert.equal(profile.sections.speaking,false);
+  assert.equal(profile.sections.communicate,true,'configurations written before Mitteilen existed still show it');
+  fs.writeFileSync(file,JSON.stringify({...config,sections:{...config.sections,communicate:false}}));
+  assert.equal(loadHolgConfig(file).sections.communicate,false);
   const app=await buildServer({db:openDb(':memory:'),logger:false,holgConfig:profile});
   t.after(()=>app.close());
   const response=await app.inject('/holg/config.json');
@@ -57,6 +60,9 @@ test('invalid or missing installation configuration fails explicitly', t => {
     {...valid,displayName:'  '},
     {...valid,defaultLanguage:'fr'},
     {...valid,sections:{...valid.sections,play:'true'}},
+    {...valid,sections:{...valid.sections,communicate:'yes'}},
+    {...valid,sections:{...valid.sections,unknown:true}},
+    {...valid,sections:{visits:true,speaking:true,practice:true}},
     {...valid,secret:'not-public'}
   ]) {
     fs.writeFileSync(file,JSON.stringify(invalid));

@@ -1,8 +1,9 @@
 const translations = {
   de: {
     eyebrow:'SCHÖN, DASS DU DA BIST', greeting:'Hallo', intro:'Was möchtest du heute machen?',
-    heading:'Deine Welt', visits:'Besuche', visitsDescription:'Wer kommt vorbei?', visitsLabel:'Besuche – Sókn öffnen',
-    speaking:'Sprechen', speakingDescription:'Sich mitteilen', practice:'Üben', practiceDescription:'Neues entdecken',
+    heading:'Deine Welt', communicate:'Mitteilen', communicateDescription:'Sagen, was du brauchst und fühlst', communicateLabel:'Mitteilen öffnen',
+    visits:'Besuche', visitsDescription:'Wer kommt vorbei?', visitsLabel:'Besuche – Sókn öffnen',
+    speaking:'Sprechen', speakingDescription:'Sätze bauen', practice:'Üben', practiceDescription:'Neues entdecken',
     play:'Spielen', playDescription:'Zeit für Spaß', playLabel:'Spielen öffnen', coming:'Kommt später', open:'Öffnen',
     back:'Zurück', backLabel:'Zurück zum Start', playEyebrow:'ZEIT FÜR SPASS', playIntro:'Was möchtest du spielen?',
     gamesHeading:'Deine Spiele', chess:'Schach', chessDescription:'Ein Spiel zum Nachdenken', chessLabel:'Schach öffnen',
@@ -12,8 +13,9 @@ const translations = {
   },
   en: {
     eyebrow:'IT’S GOOD TO SEE YOU', greeting:'Hello', intro:'What would you like to do today?',
-    heading:'Your world', visits:'Visits', visitsDescription:'Who is coming over?', visitsLabel:'Visits – open Sókn',
-    speaking:'Talk', speakingDescription:'Express yourself', practice:'Practise', practiceDescription:'Discover something new',
+    heading:'Your world', communicate:'Communicate', communicateDescription:'Say what you need and how you feel', communicateLabel:'Open Communicate',
+    visits:'Visits', visitsDescription:'Who is coming over?', visitsLabel:'Visits – open Sókn',
+    speaking:'Talk', speakingDescription:'Build sentences', practice:'Practise', practiceDescription:'Discover something new',
     play:'Play', playDescription:'Time for fun', playLabel:'Open Play', coming:'Coming later', open:'Open',
     back:'Back', backLabel:'Back to start', playEyebrow:'TIME FOR FUN', playIntro:'What would you like to play?',
     gamesHeading:'Your games', chess:'Chess', chessDescription:'A game for thinking', chessLabel:'Open Chess',
@@ -39,6 +41,7 @@ function setLanguage(language) {
   const visits = document.querySelector('[data-section="visits"]');
   if (visits) visits.href = `/?from=holg&lang=${language}`;
   document.title = document.body.dataset.title ? `${text[document.body.dataset.title]} – HOLG` : 'HOLG';
+  document.dispatchEvent(new CustomEvent('holg:language', {detail:language}));
 }
 
 let savedLanguage = null;
