@@ -4,6 +4,10 @@ button,input { font:inherit; }
 button { cursor:pointer; }
 .top-app-bar { min-height:72px; display:flex; align-items:center; gap:12px; padding:12px 20px; border-bottom:1px solid var(--md-sys-color-outline); background:var(--md-sys-color-surface); }
 .brand { display:flex; align-items:center; gap:10px; font-size:24px; }
+.holg-home { margin-left:auto; min-height:56px; padding:8px 14px; display:flex; align-items:center; gap:8px; border-radius:999px; color:var(--md-sys-color-on-surface); font-weight:700; text-decoration:none; }
+.holg-home:hover { background:var(--md-sys-color-surface-container); }
+.holg-home:focus-visible { outline:3px solid var(--md-sys-color-primary); outline-offset:3px; }
+.holg-home svg { width:26px; height:26px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
 .brand-mark { width:44px; height:44px; display:grid; place-items:center; border-radius:50%; background:var(--md-sys-color-primary-container); color:var(--md-sys-color-on-primary-container); }
 .icon-button { min-width:64px; min-height:64px; border:0; border-radius:var(--md-sys-shape-button); background:var(--md-sys-color-surface-container); color:inherit; font-size:28px; }
 main { max-width:980px; margin:auto; padding:20px; }
@@ -63,6 +67,9 @@ main { max-width:980px; margin:auto; padding:20px; }
 .empty-day p { margin:8px 0 0;color:var(--md-sys-color-secondary); }
 
 .create-shell { max-width:680px;margin:20px auto;padding:32px;border-radius:32px;background:var(--md-sys-color-surface-container); }
+.setup-link { display:inline-flex; align-items:center; justify-content:center; text-decoration:none; }
+.setup-link:focus-visible { outline:3px solid var(--md-sys-color-primary); outline-offset:3px; }
+.create-shell a:not(.setup-link) { overflow-wrap:anywhere; }
 .create-shell h1 { font-size:clamp(34px,7vw,56px);margin:8px 0 12px; }
 .create-shell p { color:var(--md-sys-color-secondary); }
 .create-form { display:grid;gap:14px;margin-top:24px; }

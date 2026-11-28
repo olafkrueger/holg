@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#faf8f2">
+  <meta name="description" content="HOLG – Spielen">
+  <title>Spielen – HOLG</title>
+  <link rel="manifest" href="/holg/manifest.webmanifest">
+  <link rel="icon" href="/holg/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/holg/shell.css">
+</head>
+<body data-title="play" data-page-section="play">
+  <header class="topbar">
+    <a class="brand" href="/holg/" aria-label="HOLG Start / Home"><span class="brand-symbol" aria-hidden="true">✳</span><span>HOLG</span></a>
+    <div class="language" aria-label="Sprache / Language">
+      <button type="button" data-language="de" aria-pressed="true" lang="de">DE</button>
+      <button type="button" data-language="en" aria-pressed="false" lang="en">EN</button>
+    </div>
+  </header>
+  <main>
+    <a class="back" href="/holg/" aria-label="Zurück zum Start" data-label="backLabel"><span aria-hidden="true">←</span> <span data-text="back">Zurück</span></a>
+    <div class="intro play-intro">
+      <div>
+        <p class="eyebrow" data-text="playEyebrow">ZEIT FÜR SPASS</p>
+        <h1 data-text="play">Spielen</h1>
+        <p class="intro-copy" data-text="playIntro">Was möchtest du spielen?</p>
+      </div>
+      <span class="intro-decoration" aria-hidden="true">♞</span>
+    </div>
+    <div class="section-heading"><h2 data-text="gamesHeading">Deine Spiele</h2><span aria-hidden="true">✦</span></div>
+    <p class="config-error" role="alert" hidden data-text="configError">HOLG konnte nicht geladen werden. Bitte versuche es erneut oder bitte jemanden um Hilfe.</p>
+    <noscript>Bitte JavaScript aktivieren, um HOLG zu öffnen.</noscript>
+    <div class="cards">
+      <a class="card chess" href="/chess/" aria-label="Schach öffnen" data-label="chessLabel">
+        <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 64 64"><circle cx="32" cy="15" r="7"/><path d="M24 27h16M27 27c0 9-3 15-7 19h24c-4-4-7-10-7-19M15 54h34l-3-8H18z"/></svg></span>
+        <span class="card-name" data-text="chess">Schach</span>
+        <span class="card-description" data-text="chessDescription">Ein Spiel zum Nachdenken</span>
+        <span class="card-action"><span data-text="open">Öffnen</span><span aria-hidden="true">↗</span></span>
+      </a>
+    </div>
+  </main>
+  <footer><span aria-hidden="true">✳</span> <span data-text="footer">Schritt für Schritt, in deinem Tempo.</span></footer>
+  <script type="module" src="/holg/shell.js"></script>
+</body>
+</html>

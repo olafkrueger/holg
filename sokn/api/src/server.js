@@ -18,7 +18,9 @@ export async function buildServer(overrides = {}) {
   const app = Fastify({ logger: config.logger === false ? false : config.logger });
   await app.register(cookie, { secret: overrides.cookieSecret || process.env.COOKIE_SECRET || rid(32) });
   await app.register(formbody);
-  await app.register(rateLimit, { max: overrides.rateLimitMax || 60, timeWindow: '1 minute' });
+  // Limit the API and sign-in routes; plain page and asset loads (a page can need ~20 files) are not counted.
+  const isStaticRead = request => ['GET','HEAD'].includes(request.method) && !/^\/(api|auth)\//.test(request.url);
+  await app.register(rateLimit, { max: overrides.rateLimitMax || 60, timeWindow: '1 minute', allowList: request => isStaticRead(request) });
   if (config.vapid.publicKey && config.vapid.privateKey) {
     webPush.setVapidDetails(config.vapid.subject, config.vapid.publicKey, config.vapid.privateKey);
   }
@@ -103,6 +105,9 @@ export async function buildServer(overrides = {}) {
 
   app.decorate('db', db);
   app.get('/api/health', async () => ({ok:true}));
+  app.get('/holg/config.json', async (request, reply) => {
+    return reply.header('Cache-Control','no-store').send(config.holgConfig);
+  });
   app.get('/api/me', async (request) => {
     const user = getAuth(request);
     return user ? {id:user.id, name:user.display_name, avatar:db.prepare('SELECT 1 FROM user_photos WHERE user_id=?').get(user.id) ? '/api/profile/photo' : user.avatar_url} : {id:null};
@@ -498,8 +503,17 @@ export async function buildServer(overrides = {}) {
   app.addHook('onClose',()=>db.close());
   if (fs.existsSync(config.appDir)) {
     await app.register(fastifyStatic,{root:config.appDir,prefix:'/',wildcard:false});
+    if (fs.existsSync(config.shellDir)) {
+      await app.register(fastifyStatic,{root:config.shellDir,prefix:'/holg/',decorateReply:false,wildcard:false});
+    }
+    if (fs.existsSync(config.chessDir)) {
+      await app.register(fastifyStatic,{root:config.chessDir,prefix:'/chess/',decorateReply:false,wildcard:false});
+    }
     app.setNotFoundHandler((request,reply)=>{
-      if(request.url.startsWith('/api/')||request.url.startsWith('/auth/')||request.url.startsWith('/pair/')) return reply.code(404).send({error:'not_found'});
+      if(request.url.startsWith('/api/')||request.url.startsWith('/auth/')) return reply.code(404).send({error:'not_found'});
+      if(request.url.startsWith('/c/')||request.url.startsWith('/pair/')) {
+        return reply.header('Cache-Control','no-store').sendFile('index.html',{cacheControl:false});
+      }
       return reply.sendFile('index.html');
     });
   }

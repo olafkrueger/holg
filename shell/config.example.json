@@ -1,0 +1,10 @@
+{
+  "displayName": "Holger",
+  "defaultLanguage": "de",
+  "sections": {
+    "visits": true,
+    "speaking": true,
+    "practice": true,
+    "play": true
+  }
+}

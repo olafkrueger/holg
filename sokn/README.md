@@ -15,13 +15,14 @@ set DEV_LOGIN=1
 npm start
 ```
 
-Open `http://localhost:3000`. The development login is intentionally enabled outside production and lets tests and local use create a user without OAuth keys.
+Open `http://localhost:3000` for Sókn or `http://localhost:3000/holg/` for the HOLG home screen. The development login is intentionally enabled outside production and lets tests and local use create a user without OAuth keys.
 
 ## Environment
 
 Copy `api/.env.example` and set:
 
 - `PORT`, `HOST`, `BASE_URL`
+- Optional `HOLG_CONFIG_PATH`: absolute path to the installation's HOLG configuration (see the [root README](../README.md))
 - `COOKIE_SECRET` (32+ random bytes)
 - `DB_PATH`
 - `DEV_LOGIN=0` in production
@@ -41,7 +42,7 @@ docker build -f sokn/Dockerfile -t holg-sokn .
 docker run --rm -p 3000:3000 -e COOKIE_SECRET="$(openssl rand -hex 32)" -e DB_PATH=/data/sokn.db -v sokn-data:/data holg-sokn
 ```
 
-The container serves both the API and `sokn/app/` from one Fastify process. Mount `/data` for SQLite persistence.
+The container serves the API, `sokn/app/` and `shell/app/` from one Fastify process. Mount `/data` for SQLite persistence.
 
 ## Privacy and roles
 

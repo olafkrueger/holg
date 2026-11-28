@@ -10,8 +10,13 @@ let calendarView='day';
 let todayView='timeline';
 
 async function api(url,options={}) {
-  const r=await fetch(url,{headers:{'content-type':'application/json'},...options});
-  if(!r.ok) throw new Error((await r.json().catch(()=>({error:'error'}))).error||'error');
+  const headers=options.body == null ? options.headers : {'content-type':'application/json',...options.headers};
+  const r=await fetch(url,{...options,headers});
+  if(!r.ok) {
+    const error=new Error((await r.json().catch(()=>({error:'error'}))).error||'error');
+    error.status=r.status;
+    throw error;
+  }
   return r.json();
 }
 function esc(s=''){const e=document.createElement('span');e.textContent=s;return e.innerHTML;}
@@ -215,7 +220,16 @@ async function home(){
 async function createCircle(name){
   try{
     const c=await api('/api/circles',{method:'POST',body:JSON.stringify({name})});
-    location.href=c.visitor_url;
+    const adminUrl=location.origin+c.admin_url;
+    const visitorUrl=location.origin+c.visitor_url;
+    app.innerHTML=`<section class="create-shell">
+      <h1>Kalender erstellt</h1>
+      <p>Speichere den Verwaltungslink an einem sicheren Ort. Er wird nur jetzt angezeigt.</p>
+      <p><strong>Verwaltungslink:</strong><br><a href="${attr(c.admin_url)}">${esc(adminUrl)}</a></p>
+      <p>In der Verwaltung kannst du einen Einmal-Link erstellen, um das Tablet zu verbinden.</p>
+      <p><strong>Link für Besuchende:</strong><br><a href="${attr(c.visitor_url)}">${esc(visitorUrl)}</a></p>
+      <a class="button setup-link" href="${attr(c.admin_url)}">Verwaltung öffnen</a>
+    </section>`;
   }catch(e){app.innerHTML=`<p>${esc(e.message)}</p>`;}
 }
 async function loginGate(join){
@@ -295,8 +309,13 @@ async function adminPage(visitorSlug,adminSlug){
     adminPage(visitorSlug,adminSlug);
   });
   document.querySelector('#pair').onclick=async()=>{
-    const pairing=await api(`/api/circles/${c.id}/pairings`,{method:'POST'});
-    document.querySelector('#pair-result').innerHTML=`<p><strong>Einmal-Link:</strong><br><a href="${esc(pairing.pairing_url)}">${esc(location.origin+pairing.pairing_url)}</a></p>`;
+    try {
+      const pairing=await api(`/api/circles/${c.id}/pairings`,{method:'POST'});
+      document.querySelector('#pair-result').innerHTML=`<p><strong>Einmal-Link:</strong><br><a href="${attr(pairing.pairing_url)}">${esc(location.origin+pairing.pairing_url)}</a></p>`;
+    } catch (error) {
+      console.error('Could not create pairing link',error);
+      document.querySelector('#pair-result').textContent='Der Einmal-Link konnte nicht erstellt werden. Bitte versuche es erneut.';
+    }
   };
   document.querySelector('#rotate').onclick=async()=>{
     if(!confirm('Alle alten Links ersetzen? Bestehende Teilnehmende bleiben verbunden.'))return;
@@ -708,6 +727,38 @@ async function pairingPage(token){
   catch{return generic();}
 }
 
+async function shellCalendar() {
+  let english=new URLSearchParams(location.search).get('lang')==='en';
+  if (!new URLSearchParams(location.search).has('lang')) {
+    try { english=localStorage.getItem('holg-language')==='en'; } catch (error) { console.warn('Language preference unavailable',error); }
+  }
+  let device;
+  try {
+    device=await api('/api/device');
+  } catch (error) {
+    if (error.status===404) {
+      app.innerHTML=english
+        ? `<section class="create-shell"><h1>Visits</h1><p>This tablet is not connected yet. Please ask someone to connect it to your calendar.</p><a class="button setup-link" href="/">Caregiver setup</a></section>`
+        : `<section class="create-shell"><h1>Besuche</h1><p>Dieses Tablet ist noch nicht verbunden. Bitte jemanden, es mit deinem Kalender zu verbinden.</p><a class="button setup-link" href="/">Einrichtung für Angehörige</a></section>`;
+    } else {
+      console.error('Could not check the calendar connection',error);
+      app.innerHTML=english
+        ? `<section class="create-shell" role="alert"><h1>Visits unavailable</h1><p>Please check your connection and try again.</p><a class="button setup-link" href="/?from=holg&lang=en">Try again</a></section>`
+        : `<section class="create-shell" role="alert"><h1>Besuche nicht verfügbar</h1><p>Bitte prüfe die Verbindung und versuche es erneut.</p><a class="button setup-link" href="/?from=holg">Erneut versuchen</a></section>`;
+    }
+    return;
+  }
+  try {
+    const data=await api(`/api/circles/${device.circle.id}/visits`);
+    renderHolger(device.circle,data.visits);
+  } catch (error) {
+    console.error('Could not load visits',error);
+    app.innerHTML=english
+      ? `<section class="create-shell" role="alert"><h1>Visits unavailable</h1><p>Please check your connection and try again.</p><a class="button setup-link" href="/?from=holg&lang=en">Try again</a></section>`
+      : `<section class="create-shell" role="alert"><h1>Besuche nicht verfügbar</h1><p>Bitte prüfe die Verbindung und versuche es erneut.</p><a class="button setup-link" href="/?from=holg">Erneut versuchen</a></section>`;
+  }
+}
+
 function route(){
   refreshNextVisit=()=>{};
   if(path.startsWith('/c/')){
@@ -718,6 +769,7 @@ function route(){
   }else if(path.startsWith('/pair/')){
     pairingPage(path.split('/')[2]);
   }else if(path==='/' ){
+    if(new URLSearchParams(location.search).get('from')==='holg') return shellCalendar();
     api('/api/device').then(async device=>{
       const data=await api(`/api/circles/${device.circle.id}/visits`);
       renderHolger({id:device.circle.id,name:device.circle.name},data.visits);

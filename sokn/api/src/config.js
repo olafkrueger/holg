@@ -1,5 +1,6 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { loadHolgConfig } from './holg-config.js';
 const here = path.dirname(fileURLToPath(import.meta.url));
 
 export function loadConfig(overrides = {}) {
@@ -12,6 +13,9 @@ export function loadConfig(overrides = {}) {
     secureCookies: baseUrl.startsWith('https://'),
     dbPath: e.DB_PATH || path.join(here, '..', 'data', 'sokn.db'),
     appDir: e.APP_DIR || path.join(here, '..', '..', 'app'),
+    shellDir: e.SHELL_DIR || path.join(here, '..', '..', '..', 'shell', 'app'),
+    chessDir: e.CHESS_DIR || path.join(here, '..', '..', '..', 'chess', 'app'),
+    holgConfig: loadHolgConfig(e.HOLG_CONFIG_PATH),
     devLogin: e.DEV_LOGIN === '1' || e.NODE_ENV !== 'production',
     google: {
       clientId: e.GOOGLE_CLIENT_ID,
