@@ -192,3 +192,7 @@ for (const dialog of [$('#confirm-new'), $('#game-over')]) {
 
 render();
 if (game.turn() !== PLAYER && !game.isOver()) scheduleComputer(); // resumed while the computer was to move
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/chess/sw.js').catch(error => console.error('Chess offline registration failed', error));
+}

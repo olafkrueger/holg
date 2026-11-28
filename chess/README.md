@@ -27,6 +27,7 @@ The game, difficulty and hand side are saved on the device (`localStorage`: `hol
 ```
 app/
 ├── index.html
+├── sw.js                # offline copy of the game's files
 ├── css/chess.css        # layout, HOLG look, board colours and markers
 ├── js/chess.js          # screen: taps, markers, controls, dialogs
 ├── js/game.js           # game state without DOM: rules, turns, undo, save, computer
@@ -64,7 +65,12 @@ The opponent is a small search in `game.js`, built on chess.js:
 
 From `sokn/api`, run `npm start` and open **http://localhost:3000/chess/**. Set `CHESS_DIR` to serve the app from another location (the Docker image uses `/chess/app`). Static files are read when the server starts, so restart the server after adding new files.
 
+## Offline
+
+The game needs no server while playing. `app/sw.js` (a service worker, scope `/chess/`, cache `holg-chess-v1`) also saves the game's files on the device the first time Chess is opened, so it starts without a network connection or with the server off. The HOLG start page and the games page have their own offline copy (the shell's service worker), so the whole way in works offline once each page has been opened online once.
+
+It loads from the network first, so updates arrive whenever the device is online; the saved copy is only used when that fails. **When you add, rename or remove a file in `app/`, update the `CORE` list in `sw.js` and bump the cache version.** A test in `sokn/api/test/chess.test.js` fails if a file is missing from the list.
+
 ## Not yet
 
-- No offline support. If it's added, use a service worker with scope `/chess/` and a cache prefix such as `holg-chess-`, so it cannot delete the shell's or Sókn's caches.
 - No sound, no playing as Black, no two-player mode.

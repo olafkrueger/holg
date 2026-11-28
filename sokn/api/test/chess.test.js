@@ -1,6 +1,27 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { Game, LEVELS } from '../../../chess/app/js/game.js';
+import { buildServer } from '../src/server.js';
+import { openDb } from '../src/db.js';
+
+const appDir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'chess', 'app');
+
+test('offline cache lists every file the game needs, and each one is served', async t => {
+  const source = fs.readFileSync(path.join(appDir, 'sw.js'), 'utf8');
+  const CB = '/chess/vendor/cm-chessboard';
+  const core = new Function('CB', `return ${source.match(/const CORE = (\[[\s\S]*?\]);/)[1]}`)(CB);
+  const appFiles = fs.readdirSync(appDir, {recursive:true})
+    .map(file => file.replaceAll('\\', '/'))
+    .filter(file => fs.statSync(path.join(appDir, file)).isFile() && file !== 'sw.js' && !file.endsWith('LICENSE'))
+    .map(file => file === 'index.html' ? '/chess/' : `/chess/${file}`);
+  assert.deepEqual(appFiles.filter(file => !core.includes(file)), [], 'files missing from the offline list in chess/app/sw.js');
+  const app = await buildServer({db:openDb(':memory:'), logger:false});
+  t.after(() => app.close());
+  for (const url of [...core, '/chess/sw.js']) assert.equal((await app.inject(url)).statusCode, 200, url);
+});
 
 const seeded = (seed = 1) => () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
 
