@@ -244,3 +244,10 @@
 [data-theme="wald"] { --holg-hero:#11291d; --holg-on-hero:#f4fbf3; --holg-aurora-1:#e8a33d; --holg-aurora-2:#7fd18b; --holg-aurora-3:#3fb6a8; }
 [data-theme="konfetti"] { --holg-hero:#2b0a40; --holg-on-hero:#ffffff; --holg-aurora-1:#ff3d7f; --holg-aurora-2:#ffb800; --holg-aurora-3:#3d7bff; }
 [data-theme="kontrast"] { --holg-hero:#000000; --holg-on-hero:#ffffff; --holg-aurora-1:transparent; --holg-aurora-2:transparent; --holg-aurora-3:transparent; }
+
+/* Letter tracing (Üben): the one dimmed area that shows where the finger should go. */
+:root, [data-theme="sand"] { --holg-trace-guide:#e4d9bd; }
+[data-theme="nacht"] { --holg-trace-guide:#3a4154; }
+[data-theme="wald"] { --holg-trace-guide:#d3dccc; }
+[data-theme="konfetti"] { --holg-trace-guide:#f6d6c9; }
+[data-theme="kontrast"] { --holg-trace-guide:#d0d0d0; }
