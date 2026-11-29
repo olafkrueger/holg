@@ -1,30 +1,37 @@
 // HOLG Stars screen: canvas drawing, one-finger steering, controls and dialogs. Game rules live in game.js.
-import { Game, LEVELS, W, H, PLAYER_Y } from './game.js';
+import { Game, LEVELS, W, H, PLAYER_Y, BOSS, POWER } from './game.js';
+import { createSound } from './sound.js';
 
 const translations = {
   de: {
     back:'Zurück', backLabel:'Zurück zu Spielen', controlsLabel:'Spiel', title:'Sterne',
-    fieldLabel:'Spielfeld – Finger auflegen, das Schiff fliegt dorthin und schießt von selbst',
+    fieldLabel:'Spielfeld – tippen: das Schiff fliegt dorthin und schießt; Finger halten und ziehen: steuern',
     pauseLabel:'Pause', resumeLabel:'Weiter spielen', newLabel:'Neues Spiel',
+    soundOnLabel:'Ton ist an – tippen zum Ausschalten', soundOffLabel:'Ton ist aus – tippen zum Einschalten',
     levelLabel:'Tempo {n} von 3 – tippen zum Ändern', handLabel:'Bedienung für die andere Hand',
     newQuestion:'Neues Spiel?', yes:'Ja', no:'Nein', lookLabel:'Spielfeld ansehen', againLabel:'Nochmal spielen',
     scoreLabel:'{n} Punkte', highLabel:'Neuer Rekord: {n} Punkte'
   },
   en: {
     back:'Back', backLabel:'Back to games', controlsLabel:'Game', title:'Stars',
-    fieldLabel:'Play field – put a finger down, the ship flies there and fires by itself',
+    fieldLabel:'Play field – tap: the ship flies there and fires; hold and drag: steer',
     pauseLabel:'Pause', resumeLabel:'Continue', newLabel:'New game',
+    soundOnLabel:'Sound is on – tap to turn off', soundOffLabel:'Sound is off – tap to turn on',
     levelLabel:'Speed {n} of 3 – tap to change', handLabel:'Controls for the other hand',
     newQuestion:'New game?', yes:'Yes', no:'No', lookLabel:'Look at the field', againLabel:'Play again',
     scoreLabel:'{n} points', highLabel:'New record: {n} points'
   }
 };
-const KEYS = {game:'holg-stars-game', level:'holg-stars-level', hand:'holg-stars-hand', high:'holg-stars-high', language:'holg-language'};
+const KEYS = {game:'holg-stars-game', level:'holg-stars-level', hand:'holg-stars-hand', high:'holg-stars-high',
+  sound:'holg-stars-sound', language:'holg-language'};
 const STEP = 1 / 60, COUNTDOWN = 3, RESULT_DELAY = 1200, SMOOTHING = 10;
 const COLORS = {
   skyTop:'#161d36', skyBottom:'#26304f', ship:'#f4ecd8', cockpit:'#5b7fd6', accent:'#cc6550',
   drone:'#8fc79a', wing:'#b9a7e6', wingLight:'#ddd3f7', leader:'#e9c46a', hurt:'#e58a74',
-  shot:'#fff3c4', bullet:'#f29a85', beam:'#9fb7ff', text:'#f4ecd8', gold:'#e9c46a', eye:'#1d2540', captive:'#f29a85'
+  splitter:'#6cc7c9', splitterDark:'#2f7f84', shard:'#9be3e3',
+  shot:'#fff3c4', bullet:'#f29a85', beam:'#9fb7ff', text:'#f4ecd8', gold:'#e9c46a', eye:'#1d2540', captive:'#f29a85',
+  hull:'#7c86a8', hullDark:'#4b5475', core:'#f2795e', coreDead:'#2b3150',
+  triple:'#e9c46a', shield:'#7fb2ff', slow:'#8fc79a'
 };
 
 const store = {
@@ -45,9 +52,11 @@ let high = Math.max(0, parseInt(store.get(KEYS.high), 10) || 0);
 let game = Game.restore(store.get(KEYS.game), {level});
 let highAtStart = high;
 let paused = false, countdown = 0, resultTimer = null, pausedBeforeDialog = false;
-let pointerId = null, pointerX = null, smoothX = null;
+let pointerId = null, pointerX = null, smoothX = null, pendingFire = null;
 const keys = {left:false, right:false};
-let particles = [];
+let particles = [], popups = [], shake = 0;
+const sound = createSound();
+sound.enabled = store.get(KEYS.sound) !== 'off';
 
 // ---- Static text ----
 document.documentElement.lang = language;
@@ -55,8 +64,8 @@ document.title = `${text.title} – HOLG`;
 document.querySelectorAll('[data-text]').forEach(el => { el.textContent = text[el.dataset.text]; });
 document.querySelectorAll('[data-label]').forEach(el => el.setAttribute('aria-label', text[el.dataset.label]));
 
-// ---- Sound hook: every game event passes through here. No sound yet; map event types to sounds to add it. ----
-function playSound(type) { void type; }
+// ---- Sound: every game event passes through here (see sound.js) ----
+function playSound(type, event) { sound.play(type, event); }
 
 // ---- Field size ----
 const stage = $('#stage'), canvas = $('#field'), ctx = canvas.getContext('2d');
@@ -73,19 +82,22 @@ function resize() {
 new ResizeObserver(resize).observe(stage);
 resize();
 
-// ---- Steering: one finger anywhere on the stage; the ship glides to below it. ----
-// The finger position is smoothed so a trembling hand does not make the ship jitter. A tap works too:
-// the ship flies to the tapped place and stays there after the finger lifts.
+// ---- Steering and firing: one finger anywhere on the stage. ----
+// Each touch-down is one shot at that place: the ship glides below it and fires when it gets there.
+// Holding and dragging steers without firing more. The finger position is smoothed so a trembling hand
+// does not make the ship jitter; after a tap the ship stays where it was sent.
 function fieldX(event) {
   const rect = canvas.getBoundingClientRect();
   return Math.min(W, Math.max(0, (event.clientX - rect.left) / rect.width * W));
 }
 stage.addEventListener('pointerdown', event => {
+  sound.unlock();
   if (pointerId !== null) return; // the first finger steers; a second one (palm, thumb) is ignored
   pointerId = event.pointerId;
   stage.setPointerCapture(event.pointerId);
   pointerX = fieldX(event);
   if (smoothX === null) smoothX = game.ship.x;
+  if (!paused && countdown <= 0) pendingFire = pointerX;
   keys.left = keys.right = false;
   event.preventDefault();
 });
@@ -95,9 +107,11 @@ for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
 }
 stage.addEventListener('contextmenu', event => event.preventDefault());
 
+// The waiting tap goes to the next game step only.
 function input() {
-  const dir = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
-  return {dir, targetX: dir ? null : smoothX};
+  const dir = (keys.right ? 1 : 0) - (keys.left ? 1 : 0), fire = pendingFire;
+  pendingFire = null;
+  return {dir, targetX: dir ? null : smoothX, fire};
 }
 
 // ---- Loop: fixed game steps, drawing every frame ----
@@ -112,19 +126,30 @@ function frame(now) {
     while (acc >= STEP) { game.update(STEP, input()); acc -= STEP; }
     handleEvents(game.drainEvents());
   }
-  if (!paused) { moveStars(elapsed); moveParticles(elapsed); }
+  if (!paused) { moveStars(elapsed); moveParticles(elapsed); shake = Math.max(0, shake - elapsed); }
   draw();
   requestAnimationFrame(frame);
 }
 
 function handleEvents(events) {
   for (const event of events) {
-    playSound(event.type);
+    playSound(event.type, event);
     switch (event.type) {
       case 'waveStart': store.set(KEYS.game, game.serialize()); saveHigh(); break;
       case 'enemyHit': burst(event.x, event.y, COLORS.hurt, 4); break;
-      case 'enemyDown': burst(event.x, event.y, COLORS[event.kind], 10); break;
-      case 'shipHit': burst(event.x, event.y, COLORS.ship, 16); break;
+      case 'enemyDown': burst(event.x, event.y, COLORS[event.kind], 10); popup(`+${event.points}`, event.x, event.y); break;
+      case 'shipHit': burst(event.x, event.y, COLORS.ship, 16); shakeField(.35); break;
+      case 'shieldHit': burst(event.x, event.y, COLORS.shield, 12); break;
+      case 'powerUp': burst(event.x, event.y, COLORS[event.kind], 12); break;
+      case 'comboUp': popup(`×${event.multiplier}`, game.ship.x, PLAYER_Y - 26, COLORS.gold, 14); break;
+      case 'bossHit': burst(event.x, event.y, COLORS.core, 3); break;
+      case 'bossBlock': burst(event.x, event.y, COLORS.hull, 2); break;
+      case 'bossCore': burst(event.x, event.y, COLORS.core, 18); popup(`+${event.points}`, event.x, event.y + 10); shakeField(.2); break;
+      case 'bossDown':
+        for (const dx of [-26, -8, 8, 26]) burst(event.x + dx, event.y, dx % 2 ? COLORS.hull : COLORS.gold, 18);
+        popup(`+${event.points}`, event.x, event.y + 16, COLORS.gold, 16);
+        shakeField(.6);
+        break;
       case 'respawn': if (pointerId === null) pointerX = smoothX = null; break;
       case 'gameOver': store.remove(KEYS.game); saveHigh(); resultTimer = setTimeout(showResult, RESULT_DELAY); break;
     }
@@ -156,7 +181,9 @@ function newGame() {
   game = new Game({level});
   highAtStart = high;
   particles = [];
-  pointerX = smoothX = null;
+  popups = [];
+  shake = 0;
+  pointerX = smoothX = pendingFire = null;
   paused = false;
   countdown = 0;
   acc = 0;
@@ -180,7 +207,15 @@ function renderControls() {
   $('#pause').setAttribute('aria-label', paused ? text.resumeLabel : text.pauseLabel);
   document.querySelectorAll('.level-dots i').forEach((dot, i) => dot.classList.toggle('on', i <= level));
   $('#level').setAttribute('aria-label', text.levelLabel.replace('{n}', level + 1));
+  document.body.classList.toggle('muted', !sound.enabled);
+  $('#sound').setAttribute('aria-label', sound.enabled ? text.soundOnLabel : text.soundOffLabel);
 }
+
+$('#sound').addEventListener('click', () => {
+  sound.enabled = !sound.enabled;
+  store.set(KEYS.sound, sound.enabled ? 'on' : 'off');
+  renderControls();
+});
 
 $('#pause').addEventListener('click', () => (paused ? resume() : pause()));
 
@@ -220,12 +255,14 @@ overDialog.addEventListener('click', event => {
   if (choice === 'again') newGame();
 });
 
-// Keyboard and mouse for caregivers and testing: ← → or A D steer, Space or P pauses.
+// Keyboard and mouse for caregivers and testing: ← → or A D steer, ↑ or W fires, Space or P pauses.
 addEventListener('keydown', event => {
   if (document.querySelector('dialog[open]')) return;
+  sound.unlock();
   const key = event.key.toLowerCase();
   if (key === 'arrowleft' || key === 'a') keys.left = true;
   else if (key === 'arrowright' || key === 'd') keys.right = true;
+  else if (key === 'arrowup' || key === 'w') { if (!event.repeat && !paused && countdown <= 0) pendingFire = true; }
   else if ((key === ' ' && !event.target.closest?.('button')) || key === 'p') {
     if (!event.repeat) paused ? resume() : pause();
   } else return;
@@ -257,7 +294,14 @@ function burst(x, y, color, count) {
 function moveParticles(dt) {
   for (const p of particles) { p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt; }
   particles = particles.filter(p => p.life > 0);
+  for (const p of popups) { p.y -= 18 * dt; p.life -= dt; }
+  popups = popups.filter(p => p.life > 0);
 }
+// Points rise from where they were won: numbers only, no words.
+function popup(value, x, y, color = COLORS.text, size = 9) {
+  popups.push({value, x:Math.min(W - 14, Math.max(14, x)), y, color, size, life:.9});
+}
+function shakeField(seconds) { if (!reduceMotion) shake = Math.max(shake, seconds); }
 
 // ---- Drawing (logical units; the canvas transform scales to the screen) ----
 const sky = ctx.createLinearGradient(0, 0, 0, H);
@@ -265,25 +309,125 @@ sky.addColorStop(0, COLORS.skyTop);
 sky.addColorStop(1, COLORS.skyBottom);
 
 function draw() {
-  ctx.setTransform(scale * dpr, 0, 0, scale * dpr, 0, 0);
+  // A short, small shake on big hits (never with reduced motion); it fades out instead of flickering.
+  const amount = shake > 0 ? Math.min(1, shake * 3) * 2.5 : 0;
+  const sx = amount ? Math.sin(game.time * 53) * amount : 0, sy = amount ? Math.cos(game.time * 41) * amount : 0;
+  ctx.setTransform(scale * dpr, 0, 0, scale * dpr, sx * scale * dpr, sy * scale * dpr);
   ctx.fillStyle = sky;
-  ctx.fillRect(0, 0, W, H);
+  ctx.fillRect(-4, -4, W + 8, H + 8);
+  if (game.power.slow > 0) { ctx.fillStyle = '#8fc79a18'; ctx.fillRect(-4, -4, W + 8, H + 8); } // calm green tint while slowed
   for (const s of stars) { ctx.globalAlpha = s.alpha; ctx.fillStyle = '#fff'; circle(s.x, s.y, s.r); }
   ctx.globalAlpha = 1;
 
+  if (game.boss) drawBoss(game.boss);
   for (const e of game.enemies) if (e.state === 'beam') drawBeam(e);
   for (const e of game.enemies) if (game.visible(e)) drawEnemy(e);
+  for (const d of game.drops) drawDrop(d);
   ctx.fillStyle = COLORS.shot;
-  for (const s of game.shots) roundRect(s.x - 1, s.y - 4, 2, 7, 1);
+  for (const s of game.shots) {
+    ctx.save(); ctx.translate(s.x, s.y); ctx.rotate(Math.atan2(s.vx, 260)); roundRect(-1, -4, 2, 7, 1); ctx.restore();
+  }
   ctx.fillStyle = COLORS.bullet;
   for (const b of game.bullets) circle(b.x, b.y, 2);
   if (game.carry) drawShip(game.carry.x, game.carry.y, {color:COLORS.captive, rotate:reduceMotion ? 0 : game.time * 4});
   if (game.rescue) drawShip(game.rescue.x, game.rescue.y);
+  drawAim();
   drawPlayer();
   for (const p of particles) { ctx.globalAlpha = Math.max(0, p.life / .6); ctx.fillStyle = p.color; circle(p.x, p.y, 1.5); }
   ctx.globalAlpha = 1;
+  drawPopups();
+  ctx.setTransform(scale * dpr, 0, 0, scale * dpr, 0, 0);
   drawHud();
   drawOverlay();
+}
+
+// Where the waiting tap will be fired: a small mark above the ship's line.
+function drawAim() {
+  const aim = game.aim;
+  if (!aim || aim.x === null || game.ship.state !== 'alive' || Math.abs(aim.x - game.ship.x) < 4) return;
+  ctx.save();
+  ctx.globalAlpha = .6;
+  ctx.strokeStyle = COLORS.shot;
+  ctx.lineWidth = 1.2;
+  const y = PLAYER_Y - 16;
+  ctx.beginPath(); ctx.arc(aim.x, y, 4, 0, Math.PI * 2); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(aim.x, y - 7); ctx.lineTo(aim.x, y - 2); ctx.moveTo(aim.x, y + 2); ctx.lineTo(aim.x, y + 7); ctx.stroke();
+  ctx.restore();
+}
+
+function drawPopups() {
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  for (const p of popups) {
+    ctx.globalAlpha = Math.min(1, p.life / .4);
+    ctx.font = `800 ${p.size}px system-ui, sans-serif`;
+    ctx.fillStyle = p.color;
+    ctx.fillText(p.value, p.x, p.y);
+  }
+  ctx.globalAlpha = 1;
+}
+
+// Power-up icons, used on the falling capsules and in the corner while they last.
+function powerIcon(kind, x, y, r) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.strokeStyle = ctx.fillStyle = COLORS[kind];
+  ctx.lineWidth = r * .28;
+  ctx.lineCap = 'round';
+  if (kind === 'triple') { // three shots fanning out
+    for (const a of [-.45, 0, .45]) {
+      ctx.beginPath(); ctx.moveTo(0, r * .7); ctx.lineTo(Math.sin(a) * r * .9, r * .7 - Math.cos(a) * r * 1.4); ctx.stroke();
+    }
+  } else if (kind === 'shield') { // a shield outline
+    ctx.beginPath();
+    ctx.moveTo(0, -r); ctx.lineTo(r * .85, -r * .55); ctx.lineTo(r * .7, r * .35); ctx.lineTo(0, r); ctx.lineTo(-r * .7, r * .35); ctx.lineTo(-r * .85, -r * .55);
+    ctx.closePath(); ctx.stroke();
+  } else { // an hourglass: everything slower
+    polygon([[-r * .7, -r], [r * .7, -r], [0, 0]]);
+    polygon([[-r * .7, r], [r * .7, r], [0, 0]]);
+  }
+  ctx.restore();
+}
+
+function drawDrop(d) {
+  ctx.save();
+  ctx.globalAlpha = .9;
+  ctx.fillStyle = '#1d2540';
+  circle(d.x, d.y, 8);
+  ctx.strokeStyle = COLORS[d.kind];
+  ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.arc(d.x, d.y, 8, 0, Math.PI * 2); ctx.stroke();
+  ctx.restore();
+  powerIcon(d.kind, d.x, d.y, 4.5);
+}
+
+// The mothership: a wide hull with three glowing cores; a core grows darker as it is worn down.
+function drawBoss(b) {
+  ctx.save();
+  ctx.translate(b.x, b.y);
+  if (b.state === 'down') {
+    ctx.globalAlpha = Math.max(0, b.downTime / BOSS.down);
+    ctx.scale(1 + (1 - b.downTime / BOSS.down) * .3, 1 + (1 - b.downTime / BOSS.down) * .3);
+  }
+  ctx.fillStyle = COLORS.hullDark;
+  polygon([[-38, 2], [-30, -10], [30, -10], [38, 2], [28, 12], [-28, 12]]);
+  ctx.fillStyle = COLORS.hull;
+  polygon([[-32, 0], [-24, -8], [24, -8], [32, 0], [22, 8], [-22, 8]]);
+  ctx.fillStyle = COLORS.hullDark;
+  polygon([[-12, -8], [-6, -16], [6, -16], [12, -8]]);
+  ctx.fillStyle = COLORS.cockpit;
+  circle(0, -11, 2.5);
+  for (const c of b.cores) {
+    ctx.fillStyle = COLORS.coreDead;
+    circle(c.dx, BOSS.coreY, BOSS.coreR);
+    if (c.hp <= 0) continue;
+    const share = c.hp / c.max;
+    ctx.fillStyle = COLORS.core;
+    ctx.globalAlpha = (b.state === 'down' ? ctx.globalAlpha : 1) * (.45 + .55 * share);
+    circle(c.dx, BOSS.coreY, 2.5 + (BOSS.coreR - 2.5) * share);
+    ctx.globalAlpha = b.state === 'down' ? Math.max(0, b.downTime / BOSS.down) : 1;
+  }
+  ctx.restore();
 }
 
 function circle(x, y, r) { ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); }
@@ -326,6 +470,14 @@ function drawPlayer() {
   let alpha = 1;
   if (s.invulnerable > 0) alpha = reduceMotion ? .5 : (Math.floor(game.time * 5) % 2 ? .3 : 1);
   for (const x of game.shipXs()) drawShip(x, PLAYER_Y, {alpha});
+  if (s.shield) { // a steady blue ring around the ship(s)
+    ctx.save();
+    ctx.globalAlpha = .7;
+    ctx.strokeStyle = COLORS.shield;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.ellipse(s.x, PLAYER_Y, s.twin ? 22 : 14, 13, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+  }
 }
 
 // Enemies are drawn facing down (+y) and turned to their flight direction.
@@ -345,6 +497,17 @@ function drawEnemy(e) {
     ctx.beginPath(); ctx.ellipse(5.5, -1, 4 + flap, 2.6, .3, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = COLORS.wing;
     ctx.beginPath(); ctx.ellipse(0, 0, 3.5, 6, 0, 0, Math.PI * 2); ctx.fill();
+  } else if (e.kind === 'splitter') { // two halves held together by a dark seam
+    ctx.fillStyle = COLORS.splitter;
+    polygon([[-1, -7], [-7, -3 - flap], [-7, 3], [-1, 7]]);
+    polygon([[1, -7], [7, -3 - flap], [7, 3], [1, 7]]);
+    ctx.fillStyle = COLORS.splitterDark;
+    ctx.fillRect(-1, -6, 2, 12);
+  } else if (e.kind === 'shard') {
+    ctx.fillStyle = COLORS.shard;
+    polygon([[0, 6], [4.5, -4], [-4.5, -4]]);
+    ctx.restore();
+    return;
   } else {
     const color = e.hit ? COLORS.hurt : COLORS.leader;
     ctx.fillStyle = color;
@@ -393,7 +556,27 @@ function drawHud() {
   ctx.font = '700 11px system-ui, sans-serif';
   ctx.fillStyle = COLORS.text;
   ctx.textAlign = 'left';
-  ctx.fillText(number(game.score), 8, 6);
+  const scoreText = number(game.score);
+  ctx.fillText(scoreText, 8, 6);
+  const multiplier = game.multiplier();
+  if (multiplier > 1) { // combo multiplier beside the score
+    ctx.fillStyle = COLORS.gold;
+    ctx.fillText(`×${multiplier}`, 14 + ctx.measureText(scoreText).width, 6);
+    ctx.fillStyle = COLORS.text;
+  }
+  // Active power-ups below the score: icon and a bar for the time left.
+  let px = 14;
+  for (const kind of POWER.kinds) {
+    const left = kind === 'shield' ? (game.ship.shield ? 1 : 0) : game.power[kind] / POWER[kind];
+    if (left <= 0) continue;
+    powerIcon(kind, px, 28, 4.5);
+    if (kind !== 'shield') { ctx.fillStyle = COLORS[kind]; ctx.fillRect(px - 6, 36, 12 * left, 2); }
+    px += 20;
+  }
+  ctx.fillStyle = COLORS.text;
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'top';
+  ctx.font = '700 11px system-ui, sans-serif';
   const highText = number(high), width = ctx.measureText(highText).width;
   starShape(W / 2 - width / 2 - 7, 11, 5, COLORS.gold);
   ctx.fillStyle = COLORS.gold;
@@ -428,6 +611,12 @@ function drawOverlay() {
   }
   if (game.phase === 'ready') {
     if (game.bonus) starShape(W / 2, mid - 34, 16, COLORS.gold);
+    if (game.bossWave && game.boss?.state === 'enter' && game.boss.y < 10) { // show the mothership while it is still above
+      ctx.save(); ctx.translate(W / 2, mid - 40); ctx.scale(.7, .7);
+      ctx.fillStyle = COLORS.hull; polygon([[-32, 0], [-24, -8], [24, -8], [32, 0], [22, 8], [-22, 8]]);
+      ctx.fillStyle = COLORS.core; for (const dx of BOSS.cores) circle(dx, 2, 4);
+      ctx.restore();
+    }
     flag(W / 2 - 32, mid + 14, 26, COLORS.text);
     centerText(String(game.wave), mid, 40);
   } else if (game.phase === 'cleared') {
