@@ -19,6 +19,5 @@
     {"id":"cup", "icon":"☕", "word":{"de":"TASSE", "en":"CUP"}},
     {"id":"phone", "icon":"📞", "word":{"de":"TELEFON", "en":"PHONE"}}
   ],
-  "counters": ["🍎", "⭐", "🐟", "🌸", "⚽", "🍪"],
-  "phases": {"morning":"🌅", "midday":"☀️", "evening":"🌇", "night":"🌙"}
+  "counters": ["🍎", "⭐", "🐟", "🌸", "⚽", "🍪"]
 }

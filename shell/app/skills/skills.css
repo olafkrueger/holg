@@ -1,18 +1,12 @@
 /* Was ich kann: one test of matching tasks. Large targets, calm colours, no red for a wrong answer, and nothing spoken. */
-.skills-page button { font:inherit; color:inherit; cursor:pointer; -webkit-tap-highlight-color:transparent; touch-action:manipulation; }
+:where(.skills-page) button { font:inherit; color:inherit; cursor:pointer; -webkit-tap-highlight-color:transparent; touch-action:manipulation; }
 .skills-page [hidden] { display:none!important; }
 .skills-intro { background:#f3e6c4; }
 .skills-intro .eyebrow { color:#6b5420; }
 .skills-intro .intro-decoration { font-size:clamp(80px,13vw,150px); opacity:.55; }
 
-/* Overview: a picture of how a task works, and one big start button */
+/* Overview: one big start button */
 .start-row { display:flex; align-items:center; justify-content:center; gap:clamp(20px,5vw,64px); flex-wrap:wrap; margin:28px 0; }
-.example { display:flex; flex-direction:column; align-items:center; gap:4px; padding:16px 22px; border-radius:24px; background:var(--md-sys-color-surface-container); color:var(--md-sys-color-on-surface-variant); }
-.example-top { font-size:40px; font-weight:850; color:var(--md-sys-color-on-surface); }
-.example-arrow { font-size:24px; }
-.example-options { display:flex; gap:8px; }
-.example-options span { padding:6px 10px; border-radius:12px; background:#fffdf8; font-size:13px; letter-spacing:-1px; }
-.example-options .example-answer { box-shadow:inset 0 0 0 3px #3e7a5c; background:#d6eadf; color:#1f4a35; }
 .start { display:inline-flex; align-items:center; gap:14px; min-height:96px; padding:0 48px; border:0; border-radius:999px; background:var(--md-sys-color-primary); color:var(--md-sys-color-on-primary)!important; font-size:clamp(26px,3.4vw,34px); font-weight:850; box-shadow:0 6px 18px #4c63b84d; }
 .start:active { transform:scale(.97); }
 .latest { padding-bottom:40px; }
@@ -58,6 +52,22 @@
 /* Counted things sit in rows of three, like the dots on a dice, so small amounts can be seen at a glance. */
 .option-count { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; font-size:clamp(26px,3.6vw,40px); line-height:1; }
 .count-1 { grid-template-columns:1fr; } .count-2, .count-4 { grid-template-columns:repeat(2,1fr); }
+.day-scene { width:100%; max-width:230px; height:auto; border-radius:18px; }
+.day-scene .sky { fill:#f8e9ca; }
+.day-scene .night-side { fill:#dce4f2; }
+.day-scene .arc { fill:none; stroke:#a46725; stroke-width:2.5; stroke-dasharray:6 5; }
+.day-scene .ground { stroke:#777966; stroke-width:2; }
+.day-scene .disc { fill:#f4b63f; stroke:#9b5200; stroke-width:2.5; }
+.day-scene .rays { stroke:#9b5200; stroke-width:3; stroke-linecap:round; }
+.day-scene .direction { fill:none; stroke:#9b5200; stroke-width:3.5; stroke-linecap:round; stroke-linejoin:round; }
+.day-midday .sky { fill:#fbefc8; }
+.day-evening .sky { fill:#f2d3bb; }
+.day-evening .disc { fill:#ec8a4a; }
+.day-night .sky { fill:#2f3d66; }
+.day-night .ground { stroke:#8d97b8; }
+.day-night .moon { fill:#f3ecc8; }
+.day-night .star { fill:#f3ecc8; }
+.option:disabled:not(.is-answer) .day-scene { filter:grayscale(.6); }
 .analog { width:min(100%,clamp(120px,21vh,200px)); height:auto; }
 .analog .face { fill:#fffdf8; stroke:#26324a; stroke-width:3; }
 .analog .numeral { fill:#26324a; font-size:10.5px; font-weight:700; text-anchor:middle; dominant-baseline:central; font-family:system-ui,sans-serif; }

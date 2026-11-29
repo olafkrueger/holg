@@ -15,16 +15,14 @@ const seeded = seed => () => (seed = (seed * 1664525 + 1013904223) % 4294967296)
 const choose = (n, k) => { let result = 1; for (let i = 1; i <= k; i++) result = result * (n - k + i) / i; return result; };
 const atLeast = (n, k, p) => Array.from({length:n - k + 1}, (_, i) => choose(n, k + i) * p ** (k + i) * (1 - p) ** (n - k - i)).reduce((a, b) => a + b);
 
-test('the shipped pictures, counters and parts of the day are complete', () => {
+test('the shipped pictures and counters are complete', () => {
   assert.deepEqual(validateBank(bank), []);
   const broken = structuredClone(bank);
   delete broken.pictures[0].word.en;
   broken.pictures[1].id = broken.pictures[2].id;
-  delete broken.phases.night;
   const problems = validateBank(broken).join();
   assert.match(problems, /missing word\.en/);
   assert.match(problems, /duplicate id/);
-  assert.match(problems, /phases needs/);
 });
 
 test('"can do" cannot be reached by guessing, and a capable person with a slip still reaches it', () => {
