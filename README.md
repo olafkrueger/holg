@@ -12,9 +12,9 @@ The shell defaults to German; use DE / EN in the header to change its language. 
 
 ## Configure a dedicated installation
 
-Each installation serves one person's HOLG from the same codebase. Copy `shell/config.example.json` **outside the repository**, set the display name, default language (`de` or `en`) and which sections are visible (`communicate` may be left out of older files and is then shown), and set `HOLG_CONFIG_PATH` to its absolute path before starting the server. Restart after changes. Without this variable, the example values for Holger are used. Invalid or unreadable configuration stops the server rather than silently using another person's settings. The language switch on a device overrides the configured default.
+Each installation serves one person's HOLG from the same codebase. Copy `shell/config.example.json` **outside the repository**, set the display name, default language (`de` or `en`) and which sections are visible (`communicate` and `skills` may be left out of older files and are then shown), and set `HOLG_CONFIG_PATH` to its absolute path before starting the server. Restart after changes. Without this variable, the example values for Holger are used. Invalid or unreadable configuration stops the server rather than silently using another person's settings. The language switch on a device overrides the configured default.
 
-Configuration is public to anyone who can reach the server and is cached on the device for offline use. Do not put credentials, invitation links, medical information, training results or other sensitive data in it. Use a separate deployment, `DB_PATH`, cookie secret and persistent data volume for each person; configuration is not an account or an access-control boundary. Back up the database securely. The future sections remain placeholders even when enabled; no training or game data is collected by this frame.
+Configuration is public to anyone who can reach the server and is cached on the device for offline use. Do not put credentials, invitation links, medical information, training results or other sensitive data in it. Use a separate deployment, `DB_PATH`, cookie secret and persistent data volume for each person; configuration is not an account or an access-control boundary. Back up the database securely. The future sections remain placeholders even when enabled; no game data is collected. Only **Was ich kann** stores results (see below).
 
 To connect visits, a caregiver opens Sókn at `/`, signs in, creates the calendar once and saves the displayed administration link securely. In the administration page, create a one-time pairing link and open it on the person's tablet. After pairing, **Besuche** opens that calendar directly. An unpaired tablet sees a request for help rather than a creation form. Existing visitor links, accounts and calendars remain valid. Pairing is device-specific; clearing cookies or changing devices requires pairing again. Keep administration and pairing links private.
 
@@ -28,12 +28,21 @@ The pictures and sentences live in `shell/app/communicate/menu.json`, in German 
 
 Speech uses the browser's built-in voices, which work offline when the device has a German voice installed (on Android, install the German voice in the system's text-to-speech settings). If no voice is available, the page says so and shows the sentence only. Nothing that is tapped is recorded.
 
+## Was ich kann
+
+Was ich kann (`/holg/skills/`) finds out what someone can do today, without making them feel tested. There are six short rounds: pictures, numbers, letters, reading words, the clock face and the digital clock. Each round has four questions. Each question is read aloud and offers three pictures plus **Weiß ich nicht** (I don't know). Reading questions never speak the word. A round ends early after two misses in a row. After each answer the right one is shown and spoken. Nothing is marked red or wrong. At the end the person sees a star for each correct answer, the solutions, and on the overview the stars from their latest round in each area.
+
+Pictures and words live in `shell/app/skills/items.json`. Numbers, letters and times are generated. The question logic is in `shell/app/skills/check.js` and is tested by `npm test` in `sokn/api`. Bump the shell's service-worker cache version when these files change.
+
+Each finished round is kept on the tablet and sent to `POST /api/skills/rounds`. Only a paired tablet can save. On an unpaired or offline tablet, rounds wait on the device (up to 50) and are sent later. The server stores every answer: the question, the options in the order shown, the position tapped, whether it was right, wrong or "I don't know", and the time taken. Recording the position helps spot a person who consistently misses one side of the screen. Members of the calendar and the paired tablet can read the rounds at `GET /api/circles/<circleId>/skills`. There is no caregiver page yet. These results are personal health-related data: keep them in the database, never in the public configuration, and back them up securely.
+
 ## Sub-app convention
 
 Each sub-app lives in its own directory at the repository root:
 
 - `shell/app/` – shared starting point, translations, manifest and scoped service worker
 - `shell/app/play/` – the **Spielen** section (`/holg/play/`), listing the games
+- `shell/app/skills/` – the **Was ich kann** section (`/holg/skills/`): short rounds that show what someone can do
 - `shell/app/communicate/` – the **Mitteilen** section (`/holg/communicate/`): tap a picture and the device says the sentence aloud (see below)
 - `shell/app/speech.js` – shared speech output for sections that speak
 - `chess/app/` – the first game, Chess (Schach), served at `/chess/`, playable with one hand against the computer

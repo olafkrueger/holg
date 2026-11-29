@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#faf8f2">
+  <meta name="description" content="HOLG – Was ich kann">
+  <title>Was ich kann – HOLG</title>
+  <link rel="manifest" href="/holg/manifest.webmanifest">
+  <link rel="icon" href="/holg/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/holg/shell.css">
+  <link rel="stylesheet" href="/holg/skills/skills.css">
+</head>
+<body class="skills-page" data-title="skills" data-page-section="skills">
+  <header class="topbar">
+    <a class="brand" href="/holg/" aria-label="HOLG Start / Home"><span class="brand-symbol" aria-hidden="true">✳</span><span>HOLG</span></a>
+    <div class="language" aria-label="Sprache / Language">
+      <button type="button" data-language="de" aria-pressed="true" lang="de">DE</button>
+      <button type="button" data-language="en" aria-pressed="false" lang="en">EN</button>
+    </div>
+  </header>
+  <main>
+    <p class="config-error" role="alert" hidden data-text="configError">HOLG konnte nicht geladen werden. Bitte versuche es erneut oder bitte jemanden um Hilfe.</p>
+    <p class="config-error items-error" role="alert" hidden></p>
+    <noscript>Bitte JavaScript aktivieren, um HOLG zu öffnen.</noscript>
+
+    <section class="overview" aria-labelledby="skills-title">
+      <a class="back" href="/holg/" aria-label="Zurück zum Start" data-label="backLabel"><span aria-hidden="true">←</span> <span data-text="back">Zurück</span></a>
+      <div class="intro skills-intro">
+        <div>
+          <p class="eyebrow" data-text="skillsEyebrow">SCHAU MAL, WAS DU KANNST</p>
+          <h1 id="skills-title" data-text="skills">Was ich kann</h1>
+          <p class="intro-copy" data-text="skillsIntro">Tippe auf ein Bild. Jede Runde hat nur wenige Fragen.</p>
+        </div>
+        <span class="intro-decoration" aria-hidden="true">⭐</span>
+      </div>
+      <p class="no-voice" hidden></p>
+      <div class="areas" role="list"></div>
+    </section>
+
+    <section class="question" hidden aria-live="polite">
+      <div class="question-bar">
+        <button type="button" class="leave"><span aria-hidden="true">←</span> <span class="leave-label">Aufhören</span></button>
+        <ol class="progress" aria-label="Fortschritt"></ol>
+        <button type="button" class="replay"><span aria-hidden="true">🔊</span> <span class="replay-label">Nochmal hören</span></button>
+      </div>
+      <p class="prompt"></p>
+      <div class="stimulus" hidden></div>
+      <div class="options" role="group"></div>
+      <div class="answer-row">
+        <button type="button" class="unknown"><span aria-hidden="true">🤷</span> <span class="unknown-label">Weiß ich nicht</span></button>
+        <p class="feedback" hidden></p>
+        <button type="button" class="next" hidden><span class="next-label">Weiter</span> <span aria-hidden="true">→</span></button>
+      </div>
+    </section>
+
+    <section class="done" hidden aria-live="polite">
+      <div class="done-card">
+        <p class="done-stars" aria-hidden="true"></p>
+        <h2 class="done-title"></h2>
+        <p class="done-message"></p>
+      </div>
+      <h3 class="solutions-title"></h3>
+      <ol class="solutions"></ol>
+      <div class="done-actions">
+        <button type="button" class="to-overview"><span aria-hidden="true">⭐</span> <span class="to-overview-label">Zur Übersicht</span></button>
+      </div>
+      <p class="saved"></p>
+    </section>
+  </main>
+  <script type="module" src="/holg/shell.js"></script>
+  <script type="module" src="/holg/skills/skills.js"></script>
+</body>
+</html>

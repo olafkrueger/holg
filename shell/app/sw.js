@@ -1,7 +1,9 @@
-const CACHE = 'holg-shell-v5';
+const CACHE = 'holg-shell-v6';
 const CORE = ['/holg/', '/holg/play/', '/holg/shell.css', '/holg/shell.js', '/holg/speech.js',
   '/holg/communicate/', '/holg/communicate/communicate.css', '/holg/communicate/communicate.js',
-  '/holg/communicate/menu.js', '/holg/communicate/menu.json', '/holg/manifest.webmanifest',
+  '/holg/communicate/menu.js', '/holg/communicate/menu.json',
+  '/holg/skills/', '/holg/skills/skills.css', '/holg/skills/skills.js', '/holg/skills/check.js', '/holg/skills/items.json',
+  '/holg/manifest.webmanifest',
   '/holg/icon.svg', '/holg/icon-192.png', '/holg/icon-512.png', '/css/tokens.css', '/holg/config.json'];
 
 self.addEventListener('install', event => {

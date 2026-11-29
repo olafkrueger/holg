@@ -3,7 +3,7 @@ import fs from 'node:fs';
 const defaults = {
   displayName: 'Holger',
   defaultLanguage: 'de',
-  sections: {communicate:true, visits:true, speaking:true, practice:true, play:true}
+  sections: {communicate:true, visits:true, speaking:true, practice:true, play:true, skills:true}
 };
 
 export function loadHolgConfig(filePath) {
@@ -24,14 +24,17 @@ export function loadHolgConfig(filePath) {
   if (!['de','en'].includes(value.defaultLanguage)) {
     throw new Error('Invalid HOLG configuration: defaultLanguage must be de or en');
   }
-  // communicate was added later, so configurations written before it stay valid and show it.
+  // communicate and skills were added later, so configurations written before them stay valid and show them.
+  const later = ['communicate','skills'];
   if (!value.sections || typeof value.sections !== 'object' || Array.isArray(value.sections) ||
       Object.keys(value.sections).some(key => !(key in defaults.sections)) ||
-      Object.keys(defaults.sections).some(key => key !== 'communicate' && typeof value.sections[key] !== 'boolean') ||
-      !['boolean','undefined'].includes(typeof value.sections.communicate)) {
-    throw new Error('Invalid HOLG configuration: sections must contain visits, speaking, practice and play booleans, and may contain communicate');
+      Object.keys(defaults.sections).some(key => later.includes(key)
+        ? !['boolean','undefined'].includes(typeof value.sections[key])
+        : typeof value.sections[key] !== 'boolean')) {
+    throw new Error('Invalid HOLG configuration: sections must contain visits, speaking, practice and play booleans, and may contain communicate and skills');
   }
   const sections = {communicate:value.sections.communicate ?? true, visits:value.sections.visits,
-    speaking:value.sections.speaking, practice:value.sections.practice, play:value.sections.play};
+    speaking:value.sections.speaking, practice:value.sections.practice, play:value.sections.play,
+    skills:value.sections.skills ?? true};
   return {displayName:value.displayName.trim(),defaultLanguage:value.defaultLanguage,sections};
 }

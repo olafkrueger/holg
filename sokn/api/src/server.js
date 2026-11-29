@@ -362,6 +362,34 @@ export async function buildServer(overrides = {}) {
     return {circle:{id:device.circle_id,name:device.circle_name},holger:true};
   });
 
+  // "Was ich kann": the paired tablet sends each finished round; the circle's members and the tablet can read them back.
+  app.post('/api/skills/rounds', async(request,reply)=>{
+    const device=deviceAuth(request);
+    if(!device) return reply.code(404).send({error:'not_paired'});
+    const round=readSkillRound(request.body);
+    if(!round) return reply.code(400).send({error:'invalid_round'});
+    const existing=db.prepare('SELECT circle_id FROM skill_rounds WHERE id=?').get(round.id);
+    if(existing) return existing.circle_id===device.circle_id ? {ok:true,duplicate:true} : reply.code(400).send({error:'invalid_round'});
+    const correct=round.answers.filter(a=>a.outcome==='correct').length, unknown=round.answers.filter(a=>a.outcome==='unknown').length;
+    db.transaction(()=>{
+      db.prepare(`INSERT INTO skill_rounds(id,circle_id,device_id,area,language,started_at,finished_at,ending,asked,correct,unknown,received_at)
+        VALUES(?,?,?,?,?,?,?,?,?,?,?,?)`).run(round.id,device.circle_id,device.id,round.area,round.language,round.startedAt,round.finishedAt,
+        round.ending,round.answers.length,correct,unknown,now());
+      const insert=db.prepare('INSERT INTO skill_answers(round_id,position,question_id,kind,options,answer,chosen,outcome,ms) VALUES(?,?,?,?,?,?,?,?,?)');
+      for(const [position,a] of round.answers.entries()) insert.run(round.id,position,a.questionId,a.kind,JSON.stringify(a.options),a.answer,a.chosen,a.outcome,a.ms);
+    })();
+    request.log.info({round:round.id,area:round.area,asked:round.answers.length,correct,unknown,ending:round.ending},'skills round saved');
+    return {ok:true};
+  });
+  app.get('/api/circles/:circleId/skills', async(request,reply)=>{
+    const circleId=request.params.circleId;
+    if(!canViewCircle(request,circleId)) return reply.code(404).send({error:'not_found'});
+    const rounds=db.prepare(`SELECT id,area,language,started_at,finished_at,ending,asked,correct,unknown FROM skill_rounds
+      WHERE circle_id=? ORDER BY finished_at DESC LIMIT 200`).all(circleId);
+    const answers=db.prepare('SELECT question_id,kind,options,answer,chosen,outcome,ms FROM skill_answers WHERE round_id=? ORDER BY position');
+    return {rounds:rounds.map(r=>({...r,answers:answers.all(r.id).map(a=>({...a,options:JSON.parse(a.options)}))}))};
+  });
+
   app.get('/api/circles/:circleId/people', async(request,reply)=>{
     const circleId=request.params.circleId;
     const auth=requireMember(request,reply,circleId); if(!auth)return;
@@ -522,6 +550,32 @@ export async function buildServer(overrides = {}) {
   }
   app.decorate('config',config);
   return app;
+}
+
+const SKILL_AREAS=['pictures','numbers','letters','reading','clock','digital'];
+const isIndex=(value,length)=>Number.isInteger(value) && value>=0 && value<length;
+const isTimestamp=value=>typeof value==='string' && value.length<=40 && !Number.isNaN(Date.parse(value));
+// Checks a round sent by the tablet. The outcome of each answer is worked out here, not taken from the device.
+export function readSkillRound(body){
+  if(!body || typeof body!=='object') return null;
+  const {id,area,language,startedAt,finishedAt,ending,answers}=body;
+  if(typeof id!=='string' || !/^[A-Za-z0-9-]{8,64}$/.test(id)) return null;
+  if(!SKILL_AREAS.includes(area) || !['de','en'].includes(language) || !['done','misses','left'].includes(ending)) return null;
+  if(!isTimestamp(startedAt) || !isTimestamp(finishedAt)) return null;
+  if(!Array.isArray(answers) || answers.length<1 || answers.length>10) return null;
+  const checked=[];
+  for(const a of answers){
+    if(!a || typeof a!=='object') return null;
+    if(typeof a.questionId!=='string' || !/^[a-z]+:[A-Za-z0-9:/-]{1,40}$/.test(a.questionId) || !a.questionId.startsWith(`${area}:`)) return null;
+    if(!['pick','match'].includes(a.kind)) return null;
+    if(!Array.isArray(a.options) || a.options.length<2 || a.options.length>4 ||
+       a.options.some(o=>typeof o!=='string' || !/^[A-Za-z0-9:-]{1,16}$/.test(o))) return null;
+    if(!isIndex(a.answer,a.options.length) || (a.chosen!==null && !isIndex(a.chosen,a.options.length))) return null;
+    if(!Number.isInteger(a.ms) || a.ms<0 || a.ms>3600000) return null;
+    checked.push({questionId:a.questionId,kind:a.kind,options:a.options,answer:a.answer,chosen:a.chosen,ms:a.ms,
+      outcome:a.chosen===null?'unknown':a.chosen===a.answer?'correct':'wrong'});
+  }
+  return {id,area,language,startedAt,finishedAt,ending,answers:checked};
 }
 
 async function pushCircle(db,circleId,payload){
