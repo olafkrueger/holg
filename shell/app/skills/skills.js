@@ -41,7 +41,10 @@ let language = document.documentElement.lang === 'en' ? 'en' : 'de';
 let bank = null;
 let screen = 'overview';
 let run = null; // {id, test, index, answers:[{index, chosen, ms}], startedAt, shownAt, answered, ending, results, saved}
+// Double taps are ignored per control (answers, "Next", the rest), so "Next" right after an answer works on the first tap.
 const guard = tapGuard();
+const guardNext = tapGuard();
+const guardOther = tapGuard();
 const t = () => text[language];
 const pictureOf = id => bank.pictures.find(item => item.id === id);
 
@@ -108,7 +111,7 @@ function dayScene(value) {
     for (const [cx, cy] of STARS) svgElement('circle', {cx, cy, r:1.8, class:'star'}, svg);
   }
   svgElement('path', {d:`M0 ${GROUND}H160`, class:'ground'}, svg);
-  const x = Math.min(146, Math.max(14, hour / 24 * 160));
+  const x = hour / 24 * 160; // exactly on the time axis, so sun and moon always sit on their arcs
   if (night) {
     const t = ((hour - 18 + 24) % 24) / 12;
     svgElement('path', {d:'M9 6A11 11 0 0 1-6-9 11.5 11.5 0 1 0 9 6Z', class:'moon', transform:`translate(${x} ${arcY(t) - 4})`}, svg);
@@ -332,11 +335,11 @@ async function sync() {
   return true;
 }
 
-view.start.addEventListener('click', () => { if (bank && guard()) startTest(); });
-view.leave.addEventListener('click', () => { if (guard()) finish('left'); });
+view.start.addEventListener('click', () => { if (bank && guardOther()) startTest(); });
+view.leave.addEventListener('click', () => { if (guardOther()) finish('left'); });
 view.unknown.addEventListener('click', () => { if (run && !run.answered && guard()) answerWith(null); });
-view.next.addEventListener('click', () => { if (guard()) nextQuestion(); });
-view.toOverview.addEventListener('click', () => { if (!guard()) return; run = null; show('overview'); renderOverview(); });
+view.next.addEventListener('click', () => { if (guardNext()) nextQuestion(); });
+view.toOverview.addEventListener('click', () => { if (!guardOther()) return; run = null; show('overview'); renderOverview(); });
 document.addEventListener('holg:language', event => {
   language = event.detail;
   if (!bank) return;
