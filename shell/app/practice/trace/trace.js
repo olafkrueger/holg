@@ -28,7 +28,6 @@ const text = {
   }
 };
 const LOG = 'holg-trace-log';
-const CHOICE = 'holg-trace-choice';
 const GRID = 150;            // the letter is scored on a grid about this many cells high
 const CURSIVE_FONT = '"Playwrite DE VA", cursive';
 const PRINT_FONT = 'system-ui, -apple-system, "Segoe UI", sans-serif';
@@ -52,8 +51,11 @@ function writeStore(key, value) {
 let language = document.documentElement.lang === 'en' ? 'en' : 'de';
 const t = () => text[language];
 const guard = tapGuard();
-const saved = readStore(CHOICE, {});
-let choice = {script:saved.script === 'cursive' ? 'cursive' : 'print', case:saved.case === 'lower' ? 'lower' : 'upper'};
+// Weiter appears where Fertig was: a short guard only stops a double tap on Fertig from skipping the stars.
+const nextGuard = tapGuard(250);
+// Every visit starts with capital print letters.
+let choice = {script:'print', case:'upper'};
+try { localStorage.removeItem('holg-trace-choice'); } catch {} // remembered by the first version
 let screen = 'choose';
 // The letter being traced: index into the current letters, the finger lines in board pixels, and the layout.
 let current = null; // {index, strokes:[[{x,y}]], startedAt, layout, done}
@@ -115,7 +117,6 @@ function renderChoose() {
 }
 function choose(next) {
   choice = {...choice, ...next};
-  writeStore(CHOICE, choice);
   renderChoose();
 }
 
@@ -160,21 +161,15 @@ function drawGuide() {
   const {letter, script, width, height, size, x, baseline, tolerance} = current.layout;
   const context = setupCanvas(view.guide, width, height);
   context.clearRect(0, 0, width, height);
-  context.strokeStyle = '#e3ddd0';
-  context.lineWidth = 2;
-  context.beginPath(); context.moveTo(24, baseline); context.lineTo(width - 24, baseline); context.stroke();
+  // One dimmed area, the letter with a soft margin, shows where the finger should go. Nothing else,
+  // because parallel outlines are hard to read. Scoring allows a little more than the visible margin.
   context.font = fontFor(script, size);
   context.lineJoin = 'round';
   context.lineCap = 'round';
-  // A pale track around the letter shows where the finger should go.
-  context.strokeStyle = context.fillStyle = '#f1e7cc';
-  context.lineWidth = tolerance * 2;
+  context.strokeStyle = context.fillStyle = '#e4d9bd';
+  context.lineWidth = tolerance * 1.2;
   context.strokeText(letter, x, baseline);
   context.fillText(letter, x, baseline);
-  context.fillStyle = context.strokeStyle = '#a7987a';
-  context.lineWidth = script === 'cursive' ? 2 : 0;
-  context.fillText(letter, x, baseline);
-  if (script === 'cursive') context.strokeText(letter, x, baseline);
 }
 
 function drawInk() {
@@ -374,9 +369,9 @@ view.start.addEventListener('click', () => {
 view.openReport.addEventListener('click', () => { if (!guard()) return; show('report'); renderReport(); });
 view.closeReport.addEventListener('click', () => { if (!guard()) return; show('choose'); renderChoose(); });
 view.leave.addEventListener('click', () => { if (guard()) leave(); });
-view.clear.addEventListener('click', () => { if (current && guard()) clearLetter(); });
-view.check.addEventListener('click', () => { if (guard()) check(); });
-view.next.addEventListener('click', () => { if (current && guard()) nextLetter(); });
+view.clear.addEventListener('click', () => { if (current && nextGuard()) clearLetter(); });
+view.check.addEventListener('click', () => { if (guard()) { check(); nextGuard(); } });
+view.next.addEventListener('click', () => { if (current && nextGuard()) nextLetter(); });
 document.addEventListener('holg:language', event => {
   language = event.detail;
   if (screen === 'choose') renderChoose();
