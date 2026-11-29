@@ -9,6 +9,7 @@ export const CAN_DO = 5; // 5 of 6 with 4 options: pure guessing gets there in f
 export const PARTLY = 3;
 export const PHASES = ['morning', 'midday', 'evening', 'night'];
 // Hours that clearly belong to one part of the day, so a digital time has exactly one fitting picture.
+// They lie inside the parts of the day of the sun view in the visits calendar (morning 6–10, day 10–17, evening 17–21).
 const PHASE_HOURS = {morning:[6, 7, 8], midday:[12, 13], evening:[18, 19, 20], night:[23, 0, 1, 2]};
 // Capital letters whose small letter looks different, and small letters that are easily mixed up with each other.
 const LETTERS = 'ABDEGHNQRTFM'.split('');
@@ -169,9 +170,6 @@ export function validateBank(bank) {
   }
   if (!Array.isArray(bank.counters) || !bank.counters.length || bank.counters.some(symbol => typeof symbol !== 'string' || !symbol.trim())) {
     problems.push('counters must list at least one symbol to count');
-  }
-  if (!bank.phases || PHASES.some(phase => typeof bank.phases[phase] !== 'string' || !bank.phases[phase].trim())) {
-    problems.push(`phases needs a picture for ${PHASES.join(', ')}`);
   }
   return problems;
 }

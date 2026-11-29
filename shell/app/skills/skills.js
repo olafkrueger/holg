@@ -77,6 +77,36 @@ function analogClock(value) {
   svgElement('circle', {cx:50, cy:50, r:3.5, class:'pin'}, svg);
   return svg;
 }
+// The day as a sun arc, the same picture as the sun view in the visits calendar: the day runs from left to right,
+// the sun rises on the left and sets on the right, and the night is dark with the moon.
+const SUN = {morning:0.12, midday:0.5, evening:0.88}; // where the sun stands on its arc
+const SUN_RAYS = 'M0-19v-5M0 19v5M-19 0h-5M19 0h5M-13.4-13.4l-3.5-3.5M13.4 13.4l3.5 3.5M13.4-13.4l3.5-3.5M-13.4 13.4l-3.5 3.5';
+function dayScene(phase) {
+  const svg = svgElement('svg', {viewBox:'0 0 160 120', class:`day-scene day-${phase}`, 'aria-hidden':'true'});
+  svgElement('rect', {width:160, height:120, class:'sky'}, svg);
+  if (phase === 'night') {
+    svgElement('path', {d:'M95 58A24 24 0 0 1 62 25 25 25 0 1 0 95 58Z', class:'moon', transform:'translate(8 6)'}, svg);
+    for (const [x, y, r] of [[30, 28, 2.5], [128, 22, 3], [116, 70, 2], [40, 76, 2], [140, 50, 1.8]]) svgElement('circle', {cx:x, cy:y, r, class:'star'}, svg);
+    svgElement('path', {d:'M0 100H160', class:'ground'}, svg);
+    return svg;
+  }
+  svgElement('path', {d:'M0 0H28V100H0zM132 0H160V100H132z', class:'night-side'}, svg);
+  svgElement('path', {d:'M28 100Q80-4 132 100', class:'arc'}, svg);
+  svgElement('path', {d:'M0 100H160', class:'ground'}, svg);
+  const t = SUN[phase];
+  const x = (1 - t) ** 2 * 28 + 2 * (1 - t) * t * 80 + t ** 2 * 132;
+  const y = (1 - t) ** 2 * 100 + 2 * (1 - t) * t * -4 + t ** 2 * 100;
+  const sun = svgElement('g', {transform:`translate(${x} ${y - 6})`, class:'sun'}, svg);
+  svgElement('path', {d:SUN_RAYS, class:'rays'}, sun);
+  svgElement('circle', {r:13, class:'disc'}, sun);
+  if (phase !== 'midday') {
+    const up = phase === 'morning';
+    svgElement('path', {d:up ? 'M0 28V8M-7 15 0 8 7 15' : 'M0 8V28M-7 21 0 28 7 21', class:'direction',
+      transform:`translate(${x + (up ? 30 : -30)} ${y - 26})`}, svg);
+  }
+  return svg;
+}
+
 function span(className, content) {
   const element = document.createElement('span');
   element.className = className;
@@ -103,7 +133,7 @@ function optionContent(option, question) {
     }
     case 'small': return span('option-letter', option.value);
     case 'analog': return analogClock(option.value);
-    case 'phase': return span('option-picture', bank.phases[option.value]);
+    case 'phase': return dayScene(option.value);
   }
 }
 
