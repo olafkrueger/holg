@@ -1,0 +1,22 @@
+{
+  "pictures": [
+    {"id":"dog", "icon":"🐕", "word":{"de":"HUND", "en":"DOG"}, "say":{"de":"den Hund", "en":"the dog"}},
+    {"id":"cat", "icon":"🐈", "word":{"de":"KATZE", "en":"CAT"}, "say":{"de":"die Katze", "en":"the cat"}},
+    {"id":"house", "icon":"🏠", "word":{"de":"HAUS", "en":"HOUSE"}, "say":{"de":"das Haus", "en":"the house"}},
+    {"id":"tree", "icon":"🌳", "word":{"de":"BAUM", "en":"TREE"}, "say":{"de":"den Baum", "en":"the tree"}},
+    {"id":"car", "icon":"🚗", "word":{"de":"AUTO", "en":"CAR"}, "say":{"de":"das Auto", "en":"the car"}},
+    {"id":"apple", "icon":"🍎", "word":{"de":"APFEL", "en":"APPLE"}, "say":{"de":"den Apfel", "en":"the apple"}},
+    {"id":"ball", "icon":"⚽", "word":{"de":"BALL", "en":"BALL"}, "say":{"de":"den Ball", "en":"the ball"}},
+    {"id":"sun", "icon":"☀️", "word":{"de":"SONNE", "en":"SUN"}, "say":{"de":"die Sonne", "en":"the sun"}},
+    {"id":"fish", "icon":"🐟", "word":{"de":"FISCH", "en":"FISH"}, "say":{"de":"den Fisch", "en":"the fish"}},
+    {"id":"bread", "icon":"🍞", "word":{"de":"BROT", "en":"BREAD"}, "say":{"de":"das Brot", "en":"the bread"}},
+    {"id":"book", "icon":"📖", "word":{"de":"BUCH", "en":"BOOK"}, "say":{"de":"das Buch", "en":"the book"}},
+    {"id":"key", "icon":"🔑", "word":{"de":"SCHLÜSSEL", "en":"KEY"}, "say":{"de":"den Schlüssel", "en":"the key"}},
+    {"id":"flower", "icon":"🌸", "word":{"de":"BLUME", "en":"FLOWER"}, "say":{"de":"die Blume", "en":"the flower"}},
+    {"id":"bike", "icon":"🚲", "word":{"de":"FAHRRAD", "en":"BIKE"}, "say":{"de":"das Fahrrad", "en":"the bike"}},
+    {"id":"moon", "icon":"🌙", "word":{"de":"MOND", "en":"MOON"}, "say":{"de":"den Mond", "en":"the moon"}},
+    {"id":"bed", "icon":"🛏️", "word":{"de":"BETT", "en":"BED"}, "say":{"de":"das Bett", "en":"the bed"}},
+    {"id":"cup", "icon":"☕", "word":{"de":"TASSE", "en":"CUP"}, "say":{"de":"die Tasse", "en":"the cup"}},
+    {"id":"phone", "icon":"📞", "word":{"de":"TELEFON", "en":"PHONE"}, "say":{"de":"das Telefon", "en":"the phone"}}
+  ]
+}

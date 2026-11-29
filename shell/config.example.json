@@ -6,6 +6,7 @@
     "visits": true,
     "speaking": true,
     "practice": true,
-    "play": true
+    "play": true,
+    "skills": true
   }
 }
