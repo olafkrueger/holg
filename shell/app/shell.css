@@ -103,6 +103,7 @@ h1 span { display:inline-block; color:var(--holg-aurora-2); font-size:.62em; ver
 .skills { --tint:var(--holg-tint-gold); --tint-ink:var(--holg-tint-gold-ink); }
 .chess { --tint:var(--holg-tint-lilac); --tint-ink:var(--holg-tint-lilac-ink); }
 .stars { --tint:var(--holg-tint-sea); --tint-ink:var(--holg-tint-sea-ink); }
+.parcels { --tint:var(--holg-tint-gold); --tint-ink:var(--holg-tint-gold-ink); }
 .icon-fill { fill:currentColor; stroke:none; }
 
 .back { display:inline-flex; align-items:center; gap:8px; min-height:50px; margin-bottom:14px; padding:0 20px; border-radius:999px; background:color-mix(in srgb,var(--md-sys-color-surface-bright) 70%,transparent); backdrop-filter:blur(14px); border:1px solid color-mix(in srgb,var(--md-sys-color-on-surface) 8%,transparent); box-shadow:var(--holg-shadow-sm); color:var(--md-sys-color-on-surface); font-size:17px; font-weight:800; text-decoration:none; transition:transform 300ms var(--holg-spring); }

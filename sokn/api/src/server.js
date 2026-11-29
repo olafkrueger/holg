@@ -542,6 +542,9 @@ export async function buildServer(overrides = {}) {
     if (fs.existsSync(config.starsDir)) {
       await app.register(fastifyStatic,{root:config.starsDir,prefix:'/stars/',decorateReply:false,wildcard:false});
     }
+    if (fs.existsSync(config.parcelsDir)) {
+      await app.register(fastifyStatic,{root:config.parcelsDir,prefix:'/parcels/',decorateReply:false,wildcard:false});
+    }
     app.setNotFoundHandler((request,reply)=>{
       if(request.url.startsWith('/api/')||request.url.startsWith('/auth/')) return reply.code(404).send({error:'not_found'});
       if(request.url.startsWith('/c/')||request.url.startsWith('/pair/')) {

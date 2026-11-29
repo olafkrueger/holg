@@ -87,6 +87,7 @@ Each sub-app lives in its own directory at the repository root:
 - `shell/app/speech.js` – shared speech output for sections that speak
 - `chess/app/` – the first game, Chess (Schach), served at `/chess/`, playable with one hand against the computer
 - `stars/app/` – the second game, Stars (Sterne), served at `/stars/`, an arcade space shooter steered with one finger
+- `parcels/app/` – the third game, Parcels (Paketzentrale), served at `/parcels/`: sort parcels by the word on their label into the chute with the matching picture, reading practice as an arcade game ([README](parcels/README.md))
 - `<app>/app/` – static frontend
 - `<app>/api/` – backend, only when needed
 - `<app>/README.md` – run, environment and deployment notes

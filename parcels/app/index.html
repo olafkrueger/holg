@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#faf8f2">
+  <meta name="description" content="HOLG – Paketzentrale">
+  <title>Paketzentrale – HOLG</title>
+  <link rel="icon" href="/holg/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/parcels/css/parcels.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="back" href="/holg/play/" aria-label="Zurück zu Spielen" data-label="backLabel"><span aria-hidden="true">←</span> <span data-text="back">Zurück</span></a>
+  </header>
+
+  <main>
+    <div id="stage" class="stage">
+      <canvas id="field" class="field" role="img" aria-label="Spielfeld" data-label="fieldLabel"></canvas>
+    </div>
+  </main>
+
+  <nav class="controls" aria-label="Spiel" data-label="controlsLabel">
+    <button type="button" class="control control-main" id="pause" aria-label="Pause" data-label="pauseLabel">
+      <svg class="icon-pause" viewBox="0 0 48 48" aria-hidden="true"><path d="M17 11v26M31 11v26"/></svg>
+      <svg class="icon-play" viewBox="0 0 48 48" aria-hidden="true"><path d="M16 10v28l22-14z"/></svg>
+    </button>
+    <button type="button" class="control" id="level" aria-label="Tempo" data-label="levelLabel">
+      <span class="level-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+    </button>
+    <button type="button" class="control" id="sound" aria-label="Ton" data-label="soundOnLabel">
+      <svg class="icon-sound" viewBox="0 0 48 48" aria-hidden="true"><path d="M8 19h8l10-8v26l-10-8H8z"/><path d="M32 18a8 8 0 0 1 0 12M36 13a14 14 0 0 1 0 22"/></svg>
+      <svg class="icon-muted" viewBox="0 0 48 48" aria-hidden="true"><path d="M8 19h8l10-8v26l-10-8H8z"/><path d="M33 19l10 10M43 19L33 29"/></svg>
+    </button>
+    <button type="button" class="control" id="new-game" aria-label="Neues Spiel" data-label="newLabel">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M38 24a14 14 0 1 1-4-9.9"/><path d="M38 8v8h-8"/></svg>
+    </button>
+    <button type="button" class="control" id="hand" aria-label="Hand wechseln" data-label="handLabel">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M16 26V12a3 3 0 0 1 6 0v10M22 21V8a3 3 0 0 1 6 0v13M28 21V10a3 3 0 0 1 6 0v14M34 22v-5a3 3 0 0 1 6 0v11c0 9-6 15-14 15h-2c-5 0-8-2-11-6l-6-9a3 3 0 0 1 5-3l4 4"/></svg>
+    </button>
+  </nav>
+
+  <dialog id="confirm-new" class="sheet">
+    <span class="sheet-icon" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M38 24a14 14 0 1 1-4-9.9"/><path d="M38 8v8h-8"/></svg></span>
+    <p class="sheet-title" data-text="newQuestion">Neues Spiel?</p>
+    <div class="sheet-actions">
+      <button type="button" class="choice no" value="no" aria-label="Nein" data-label="no">✕</button>
+      <button type="button" class="choice yes" value="yes" aria-label="Ja" data-label="yes">✓</button>
+    </div>
+  </dialog>
+
+  <dialog id="game-over" class="sheet">
+    <span class="sheet-icon result-icon" aria-hidden="true"></span>
+    <p class="sheet-title result-text"></p>
+    <div class="sheet-actions">
+      <button type="button" class="choice look" value="look" aria-label="Spielfeld ansehen" data-label="lookLabel">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M4 24s7-12 20-12 20 12 20 12-7 12-20 12S4 24 4 24z"/><circle cx="24" cy="24" r="5"/></svg>
+      </button>
+      <button type="button" class="choice yes" value="again" aria-label="Nochmal spielen" data-label="againLabel">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M38 24a14 14 0 1 1-4-9.9"/><path d="M38 8v8h-8"/></svg>
+      </button>
+    </div>
+  </dialog>
+
+  <noscript>Bitte JavaScript aktivieren, um die Paketzentrale zu spielen.</noscript>
+  <script type="module" src="/parcels/js/parcels.js"></script>
+</body>
+</html>

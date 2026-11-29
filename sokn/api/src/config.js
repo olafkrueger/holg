@@ -16,6 +16,7 @@ export function loadConfig(overrides = {}) {
     shellDir: e.SHELL_DIR || path.join(here, '..', '..', '..', 'shell', 'app'),
     chessDir: e.CHESS_DIR || path.join(here, '..', '..', '..', 'chess', 'app'),
     starsDir: e.STARS_DIR || path.join(here, '..', '..', '..', 'stars', 'app'),
+    parcelsDir: e.PARCELS_DIR || path.join(here, '..', '..', '..', 'parcels', 'app'),
     holgConfig: loadHolgConfig(e.HOLG_CONFIG_PATH),
     devLogin: e.DEV_LOGIN === '1' || e.NODE_ENV !== 'production',
     // The public demo (see demo.js): on during development, and in production only with HOLG_DEMO=1.
