@@ -1,6 +1,6 @@
 /* Was ich kann: one test of matching tasks. Large targets, a tick and a cross as feedback, and nothing spoken. */
 /* School handwriting fonts (Playwrite DE, SIL Open Font License, see fonts/OFL.txt), reduced to the letters used here. */
-@font-face { font-family:'Playwrite DE LA'; src:url('/holg/skills/fonts/playwrite-de-la.woff2') format('woff2'); font-display:block; }
+@font-face { font-family:'Playwrite DE Grund'; src:url('/holg/skills/fonts/playwrite-de-grund.woff2') format('woff2'); font-display:block; }
 @font-face { font-family:'Playwrite DE VA'; src:url('/holg/skills/fonts/playwrite-de-va.woff2') format('woff2'); font-display:block; }
 @font-face { font-family:'Playwrite DE SAS'; src:url('/holg/skills/fonts/playwrite-de-sas.woff2') format('woff2'); font-display:block; }
 :where(.skills-page) button { font:inherit; color:inherit; cursor:pointer; -webkit-tap-highlight-color:transparent; touch-action:manipulation; }
@@ -43,7 +43,7 @@
 .show-word { font-size:clamp(44px,7vw,80px); letter-spacing:.06em; }
 /* Handwriting needs its letters joined: no extra spacing and its normal weight. */
 .stimulus > .show-word.cursive { font-size:clamp(40px,6.4vw,72px); font-weight:400; letter-spacing:0; line-height:1.6; padding-top:4px; padding-bottom:16px; }
-.script-la { font-family:'Playwrite DE LA', cursive; }
+.script-grund { font-family:'Playwrite DE Grund', cursive; }
 .script-va { font-family:'Playwrite DE VA', cursive; }
 .script-sas { font-family:'Playwrite DE SAS', cursive; }
 .show-picture { font-size:clamp(72px,11vw,112px); }
@@ -68,11 +68,13 @@
 .options.revealed .option:not(.is-answer):not(.is-wrong) { opacity:.35; }
 .option-picture { font-size:clamp(60px,9vw,104px); line-height:1; }
 .options-5 { grid-template-columns:repeat(4,minmax(0,1fr)) minmax(0,.8fr); }
-.option-none { display:flex; flex-direction:column; align-items:center; gap:6px; color:var(--md-sys-color-on-surface-variant); }
-.option-none svg { width:clamp(56px,8vw,88px); height:auto; }
-.option-none .none-frame { fill:none; stroke:currentColor; stroke-width:4; stroke-dasharray:8 6; }
-.option-none .none-strike { stroke:currentColor; stroke-width:5; stroke-linecap:round; }
-.none-label { font-size:clamp(18px,2.2vw,24px); font-weight:800; }
+.option-none { display:flex; flex-direction:column; align-items:center; gap:8px; color:var(--md-sys-color-on-surface); }
+.none-picture { position:relative; display:grid; place-items:center; width:clamp(64px,8vw,92px); aspect-ratio:1; }
+.none-icon { font-size:clamp(46px,6vw,68px); line-height:1; opacity:.4; filter:grayscale(.5); }
+.none-strike { position:absolute; inset:0; width:100%; height:100%; }
+.none-strike path { stroke:#26324a; stroke-width:6; stroke-linecap:round; }
+.none-label { font-size:clamp(17px,2vw,22px); font-weight:850; line-height:1.1; text-align:center; }
+.option:has(.option-none) { background:var(--md-sys-color-surface-container-low); box-shadow:inset 0 0 0 3px var(--md-sys-color-outline-variant); }
 .option-letter { font-size:clamp(72px,10vw,120px); font-weight:700; line-height:1; }
 /* Counted things sit in rows of three, like the dots on a dice, so small amounts can be seen at a glance. */
 .option-count { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; font-size:clamp(26px,3.6vw,40px); line-height:1; }
@@ -90,9 +92,10 @@
 .day-dusk .disc, .day-dawn .disc { fill:#ec9a4a; }
 .day-night .sky { fill:#5a6893; }
 .day-night .night-side { fill:#2f3d66; }
-.day-night .arc { stroke:#8d97b8; }
+.day-night .arc { stroke:#8d97b8; opacity:.35; }
 .day-night .ground { stroke:#8d97b8; }
 .day-night .moon { fill:#f3ecc8; }
+.day-night .moon-arc { fill:none; stroke:#c9cfe4; stroke-width:2.5; stroke-dasharray:6 5; }
 .day-night .star { fill:#f3ecc8; }
 .options.revealed .option:not(.is-answer):not(.is-wrong) .day-scene { filter:grayscale(.6); }
 .analog { width:min(100%,clamp(120px,21vh,200px)); height:auto; }
@@ -119,6 +122,9 @@
 .done-message { margin:8px 0 0; font-size:clamp(19px,2.2vw,24px); }
 .done-actions { display:flex; justify-content:center; margin-top:24px; }
 .to-overview { display:inline-flex; align-items:center; gap:12px; min-height:72px; padding:0 40px; border:0; border-radius:999px; background:var(--md-sys-color-primary); color:var(--md-sys-color-on-primary)!important; font-size:22px; font-weight:850; }
+.confetti { position:fixed; inset:0; z-index:50; overflow:hidden; pointer-events:none; }
+.confetti span { position:absolute; top:-20px; left:var(--x); width:12px; height:16px; border-radius:3px; animation:confetti-fall var(--fall) var(--delay) cubic-bezier(.25,.6,.5,1) forwards; }
+@keyframes confetti-fall { to { transform:translate(var(--drift), 110vh) rotate(var(--turn)); } }
 .saved { margin:16px 0 0; text-align:center; color:var(--md-sys-color-on-surface-variant); font-size:15px; }
 
 @media(max-width:760px) {

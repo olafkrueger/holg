@@ -7,7 +7,7 @@ const text = {
     areas:{pictures:'Bilder', cursive:'Schreibschrift', reading:'Wörter', numbers:'Zahlen', letters:'Buchstaben', analog:'Uhr', digital:'Digitale Uhr'},
     start:'Los geht’s', pause:'Pause', unknown:'Weiß ich nicht', next:'Weiter', options:'Antworten', progress:'Fortschritt',
     correct:'Richtig.', look:'Nicht richtig. Die passende Antwort ist grün markiert.', unknownSaid:'Die passende Antwort ist grün markiert.',
-    doneTitle:'Geschafft!', pausedTitle:'Gut gemacht!', pausedMessage:'Du kannst jederzeit neu anfangen.', none:'Keins',
+    doneTitle:'Geschafft!', pausedTitle:'Gut gemacht!', pausedMessage:'Du kannst jederzeit neu anfangen.', none:'Nicht dabei',
     canDo:'Kann ich!', finish:'Fertig', latest:date => `Zuletzt am ${date}`,
     saved:'Gespeichert ✓', pending:'Auf diesem Gerät gespeichert. Wird übertragen, sobald das Tablet verbunden ist.',
     error:'Was ich kann konnte nicht geladen werden. Bitte versuche es erneut oder bitte jemanden um Hilfe.'
@@ -16,7 +16,7 @@ const text = {
     areas:{pictures:'Pictures', cursive:'Handwriting', reading:'Words', numbers:'Numbers', letters:'Letters', analog:'Clock', digital:'Digital clock'},
     start:'Let’s go', pause:'Pause', unknown:'I don’t know', next:'Next', options:'Answers', progress:'Progress',
     correct:'Right.', look:'Not right. The match is marked green.', unknownSaid:'The match is marked green.',
-    doneTitle:'Done!', pausedTitle:'Well done!', pausedMessage:'You can start again at any time.', none:'None',
+    doneTitle:'Done!', pausedTitle:'Well done!', pausedMessage:'You can start again at any time.', none:'Not here',
     canDo:'I can do this!', finish:'Done', latest:date => `Last time on ${date}`,
     saved:'Saved ✓', pending:'Saved on this device. It will be sent once the tablet is connected.',
     error:'What I can do could not be loaded. Please try again or ask someone for help.'
@@ -78,10 +78,23 @@ function analogClock(value) {
   return svg;
 }
 // One hour of the day as a sun picture, laid out like the sun view in the visits calendar: the day runs from
-// midnight on the left to midnight on the right, the sun climbs its arc from 6 to 18 o'clock, and at night the moon
-// stands in the dark part of the day at the same place along it.
+// midnight on the left to midnight on the right. The sun climbs its arc from 6 to 18 o'clock. At night the moon
+// runs a schematic arc of its own, like a full moon: it rises on the right at 18 o'clock, is highest at midnight,
+// where the picture wraps from the right edge to the left, and sets on the left at 6 o'clock.
 const SUN_RAYS = 'M0-19v-5M0 19v5M-19 0h-5M19 0h5M-13.4-13.4l-3.5-3.5M13.4 13.4l3.5 3.5M13.4-13.4l3.5-3.5M-13.4 13.4l-3.5 3.5';
 const GROUND = 100;
+const arcY = t => (1 - t) ** 2 * GROUND + 2 * (1 - t) * t * -4 + t ** 2 * GROUND; // t from 0 (rise) to 1 (set)
+const STARS = [[70, 20], [96, 34], [58, 56], [108, 66], [84, 82]];
+function moonArc(from, to, shift) {
+  // Part of the moon's arc: x runs from 120 (18 o'clock) to 200 (6 o'clock); the part after midnight is drawn
+  // shifted left by the width of the picture, so it continues at the left edge.
+  const points = [];
+  for (let step = 0; step <= 12; step++) {
+    const t = from + (to - from) * step / 12;
+    points.push(`${(120 + 80 * t - shift).toFixed(1)} ${arcY(t).toFixed(1)}`);
+  }
+  return `M${points.join('L')}`;
+}
 function dayScene(value) {
   const hour = Number(value.split(':')[0]);
   const night = isNight(hour);
@@ -90,16 +103,19 @@ function dayScene(value) {
   svgElement('rect', {width:160, height:120, class:'sky'}, svg);
   svgElement('path', {d:`M0 0H40V${GROUND}H0zM120 0H160V${GROUND}H120z`, class:'night-side'}, svg);
   svgElement('path', {d:`M40 ${GROUND}Q80-4 120 ${GROUND}`, class:'arc'}, svg);
+  if (night) {
+    svgElement('path', {d:`${moonArc(0, 0.5, 0)}${moonArc(0.5, 1, 160)}`, class:'moon-arc'}, svg);
+    for (const [cx, cy] of STARS) svgElement('circle', {cx, cy, r:1.8, class:'star'}, svg);
+  }
   svgElement('path', {d:`M0 ${GROUND}H160`, class:'ground'}, svg);
   const x = Math.min(146, Math.max(14, hour / 24 * 160));
   if (night) {
-    svgElement('path', {d:'M9 6A11 11 0 0 1-6-9 11.5 11.5 0 1 0 9 6Z', class:'moon', transform:`translate(${x} 46)`}, svg);
-    for (const [starX, starY] of [[x - 4, 18], [x + 9, 72], [x - 10, 80]]) svgElement('circle', {cx:Math.min(156, Math.max(4, starX)), cy:starY, r:1.8, class:'star'}, svg);
+    const t = ((hour - 18 + 24) % 24) / 12;
+    svgElement('path', {d:'M9 6A11 11 0 0 1-6-9 11.5 11.5 0 1 0 9 6Z', class:'moon', transform:`translate(${x} ${arcY(t) - 4})`}, svg);
     return svg;
   }
   const t = (x - 40) / 80; // the arc is a curve from 6 to 18 o'clock; x runs evenly along it
-  const y = (1 - t) ** 2 * GROUND + 2 * (1 - t) * t * -4 + t ** 2 * GROUND;
-  const sun = svgElement('g', {transform:`translate(${x} ${y - 6})`, class:'sun'}, svg);
+  const sun = svgElement('g', {transform:`translate(${x} ${arcY(t) - 6})`, class:'sun'}, svg);
   svgElement('path', {d:SUN_RAYS, class:'rays'}, sun);
   svgElement('circle', {r:13, class:'disc'}, sun);
   return svg;
@@ -135,12 +151,14 @@ function optionContent(option, question) {
     }
     case 'letter': return span('option-letter', option.value);
     case 'none': {
-      // An empty, crossed-out frame: "none of these pictures".
+      // The picture from the top, faded and crossed out: "this picture is not here".
       const holder = span('option-none');
-      const svg = svgElement('svg', {viewBox:'0 0 64 64', 'aria-hidden':'true'});
-      svgElement('rect', {x:6, y:6, width:52, height:52, rx:10, class:'none-frame'}, svg);
-      svgElement('path', {d:'M14 50 50 14', class:'none-strike'}, svg);
-      holder.append(svg, span('none-label', t().none));
+      const crossed = span('none-picture');
+      crossed.append(span('none-icon', pictureOf(question.show.value).icon));
+      const svg = svgElement('svg', {viewBox:'0 0 64 64', class:'none-strike', 'aria-hidden':'true'});
+      svgElement('path', {d:'M10 54 54 10'}, svg);
+      crossed.append(svg);
+      holder.append(crossed, span('none-label', t().none));
       return holder;
     }
     case 'analog': return analogClock(option.value);
@@ -257,8 +275,31 @@ async function finish(ending) {
   run.saved = null;
   show('done');
   renderDone();
+  if (ending === 'done') confetti();
   run.saved = await sync();
   if (screen === 'done') renderDone();
+}
+
+// A short burst of confetti when the whole test is done. Left out when the device asks for less motion.
+const CONFETTI_COLOURS = ['#e0b84a', '#e9a293', '#4c63b8', '#3e7a5c', '#cc6550', '#9fb6e8'];
+function confetti() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const layer = document.createElement('div');
+  layer.className = 'confetti';
+  layer.setAttribute('aria-hidden', 'true');
+  for (let index = 0; index < 90; index++) {
+    const piece = document.createElement('span');
+    piece.style.setProperty('--x', `${Math.random() * 100}vw`);
+    piece.style.setProperty('--drift', `${(Math.random() - 0.5) * 30}vw`);
+    piece.style.setProperty('--turn', `${(Math.random() - 0.5) * 1440}deg`);
+    piece.style.setProperty('--delay', `${Math.random() * 0.6}s`);
+    piece.style.setProperty('--fall', `${2.2 + Math.random() * 1.6}s`);
+    piece.style.background = CONFETTI_COLOURS[index % CONFETTI_COLOURS.length];
+    if (index % 3 === 0) piece.style.borderRadius = '50%';
+    layer.append(piece);
+  }
+  document.body.append(layer);
+  setTimeout(() => layer.remove(), 4800);
 }
 
 function renderDone() {

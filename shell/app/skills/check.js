@@ -2,9 +2,10 @@
 // Nothing is spoken: every task shows something at the top and four answers to choose from, plus "I don't know".
 // No DOM access, so the same code is tested in sokn/api/test/skills.test.js.
 export const AREAS = ['pictures', 'reading', 'numbers', 'letters', 'analog', 'digital', 'cursive'];
-// German school handwriting: Lateinische Ausgangsschrift, Vereinfachte Ausgangsschrift and Schulausgangsschrift (GDR).
-// Which one a person learnt depends on where and when they went to school, so all three are mixed.
-export const SCRIPTS = ['la', 'va', 'sas'];
+// Handwriting: Vereinfachte Ausgangsschrift (West) and Schulausgangsschrift (GDR), the joined scripts taught from the
+// 1970s, and Grundschrift, which looks like how many adults write today. All three are mixed, because which one
+// a person knows depends on where and when they went to school.
+export const SCRIPTS = ['va', 'sas', 'grund'];
 export const PER_AREA = 6;
 export const OPTIONS = 4;
 export const MAX_MISSES = 3; // after three misses an area cannot reach "can do" any more, so it gets no further tasks

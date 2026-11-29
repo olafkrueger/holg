@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { AREAS, PER_AREA, OPTIONS, CAN_DO, PARTLY, MAX_MISSES, MIN_HOURS_APART, isNight, buildTest, outcome, areaResults, level, nextIndex, remaining, record, validateBank }
+import { AREAS, SCRIPTS, PER_AREA, OPTIONS, CAN_DO, PARTLY, MAX_MISSES, MIN_HOURS_APART, isNight, buildTest, outcome, areaResults, level, nextIndex, remaining, record, validateBank }
   from '../../../shell/app/skills/check.js';
 import { buildServer, readSkillTest, skillLevel, SKILLS } from '../src/server.js';
 import { openDb } from '../src/db.js';
@@ -58,7 +58,7 @@ test('one test takes turns between all areas, with four distinct options and one
     assert.equal(pictures.filter(task => task.options[task.answer].type === 'none').length, PER_AREA / 2, 'half of the picture tasks have no fitting card');
     const cursive = tasks.filter(task => task.area === 'cursive');
     assert.deepEqual(cursive.map(task => task.show.value).sort(), tasks.filter(task => task.area === 'reading').map(task => task.show.value).sort(), 'handwriting uses the printed words');
-    assert.deepEqual(cursive.map(task => task.show.script).sort(), ['la', 'la', 'sas', 'sas', 'va', 'va']);
+    assert.deepEqual(cursive.map(task => task.show.script).sort(), SCRIPTS.flatMap(script => [script, script]).sort(), 'two words in each script');
     for (const task of cursive) {
       const printed = tasks.findIndex(other => other.area === 'reading' && other.show.value === task.show.value);
       assert.ok(Math.abs(tasks.indexOf(task) - printed) >= 2 * AREAS.length, `${task.id} comes too soon after or before its printed word`);
