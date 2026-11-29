@@ -15,6 +15,7 @@
 /* Results per area, shown at the end and on the overview */
 .area-results { display:grid; gap:10px; margin:0; padding:0; list-style:none; }
 .area-result { display:grid; grid-template-columns:auto minmax(120px,auto) 1fr auto; align-items:center; gap:16px; min-height:72px; padding:10px 20px 10px 12px; border-radius:22px; background:var(--md-sys-color-surface-container); }
+.area-result.area-question { background:#f9ddd5; }
 .area-result.area-reading { background:#f5eacb; }
 .area-result.area-numbers { background:#dee5fa; }
 .area-result.area-letters { background:#e1ecdf; }
@@ -35,22 +36,26 @@
 .stimulus { display:flex; justify-content:center; }
 .stimulus > span { display:inline-flex; align-items:center; justify-content:center; min-width:min(100%,280px); min-height:130px; padding:12px 40px; border-radius:28px; background:var(--md-sys-color-surface-bright); box-shadow:inset 0 0 0 3px var(--md-sys-color-outline-variant); font-weight:850; line-height:1; }
 .show-word { font-size:clamp(44px,7vw,80px); letter-spacing:.06em; }
+.show-picture { font-size:clamp(72px,11vw,112px); }
 .show-big { font-size:clamp(72px,11vw,120px); }
 .show-time { font-size:clamp(56px,9vw,100px); font-variant-numeric:tabular-nums; }
 .stimulus > .show-digital { background:#26324a; box-shadow:none; color:#e8f3ea; font-family:ui-monospace,"Cascadia Mono",Consolas,monospace; font-size:clamp(52px,8.4vw,92px); font-weight:700; letter-spacing:.04em; }
 .match-hint { margin:-6px 0; text-align:center; font-size:30px; line-height:1; color:var(--md-sys-color-on-surface-variant); }
 
-.options { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:clamp(10px,1.8vw,18px); }
+.options { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:clamp(16px,2.2vw,24px); padding-top:10px; }
 .option { position:relative; display:grid; place-items:center; min-height:clamp(140px,24vh,230px); padding:12px; border:0; border-radius:26px; background:var(--md-sys-color-surface-container); box-shadow:0 1px 3px #26324a1a; transition:transform 120ms ease, background 200ms ease, opacity 200ms ease; }
 .option:active:not(:disabled) { transform:scale(.97); background:var(--md-sys-color-surface-container-high); }
 .option:disabled { cursor:default; color:inherit; }
-/* Feedback comes in two steps: first the person's own choice (blue, 👆), then the match (green, ⭐).
-   A wrong choice keeps its blue frame and is not greyed out, so it is clear what was chosen without marking it as bad. */
-.option.chosen { background:var(--md-sys-color-primary-container); box-shadow:inset 0 0 0 5px var(--md-sys-color-primary); }
-.option.chosen::before { content:'👆'; position:absolute; top:8px; left:12px; font-size:28px; }
-.option.is-answer { background:#d6eadf; box-shadow:inset 0 0 0 5px #3e7a5c; }
-.option.is-answer::after { content:'⭐'; position:absolute; top:8px; right:12px; font-size:28px; }
-.options.revealed .option:not(.is-answer):not(.chosen) { opacity:.35; }
+/* Feedback comes in two steps: first the tapped card is framed, then a green tick marks the match and,
+   if the tapped card was not the match, a red cross marks it. No text is needed to understand it. */
+.option.chosen, .unknown.chosen { background:var(--md-sys-color-primary-container); box-shadow:inset 0 0 0 5px var(--md-sys-color-primary); }
+.option.is-answer, .unknown.is-answer { background:#d6eadf; box-shadow:inset 0 0 0 6px #2e7d4f; }
+.option.is-wrong { background:#fde3de; box-shadow:inset 0 0 0 6px #ba1a1a; }
+.option.is-answer::after, .option.is-wrong::after, .unknown.is-answer::after { position:absolute; top:-14px; right:-14px; display:grid; place-items:center; width:56px; height:56px; border-radius:50%; color:#fff; font-size:34px; font-weight:900; line-height:1; box-shadow:0 2px 6px #26324a40; }
+.option.is-answer::after, .unknown.is-answer::after { content:'✓'; background:#2e7d4f; }
+.option.is-wrong::after { content:'✗'; background:#ba1a1a; }
+.visually-hidden { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+.options.revealed .option:not(.is-answer):not(.is-wrong) { opacity:.35; }
 .option-picture { font-size:clamp(60px,9vw,104px); line-height:1; }
 .option-letter { font-size:clamp(72px,10vw,120px); font-weight:700; line-height:1; }
 /* Counted things sit in rows of three, like the dots on a dice, so small amounts can be seen at a glance. */
@@ -71,7 +76,7 @@
 .day-night .ground { stroke:#8d97b8; }
 .day-night .moon { fill:#f3ecc8; }
 .day-night .star { fill:#f3ecc8; }
-.options.revealed .option:not(.is-answer):not(.chosen) .day-scene { filter:grayscale(.6); }
+.options.revealed .option:not(.is-answer):not(.is-wrong) .day-scene { filter:grayscale(.6); }
 .analog { width:min(100%,clamp(120px,21vh,200px)); height:auto; }
 .analog .face { fill:#fffdf8; stroke:#26324a; stroke-width:3; }
 .analog .numeral { fill:#26324a; font-size:10.5px; font-weight:700; text-anchor:middle; dominant-baseline:central; font-family:system-ui,sans-serif; }
@@ -79,9 +84,11 @@
 .analog .minute-hand { stroke:#4c63b8; stroke-width:3.5; stroke-linecap:round; }
 .analog .pin { fill:#26324a; }
 
-.answer-row { display:flex; align-items:center; justify-content:center; gap:16px; min-height:76px; }
-.unknown { display:inline-flex; align-items:center; gap:12px; min-height:72px; padding:0 30px; border:2px dashed var(--md-sys-color-outline); border-radius:999px; background:transparent; font-size:20px; font-weight:800; }
-.unknown span:first-child { font-size:34px; }
+.answer-row { display:flex; align-items:center; justify-content:center; gap:16px; min-height:76px; margin-top:6px; }
+.unknown { position:relative; display:inline-flex; align-items:center; gap:14px; min-height:76px; padding:0 30px 0 12px; border:0; border-radius:999px; background:transparent; box-shadow:inset 0 0 0 3px var(--md-sys-color-outline); font-size:20px; font-weight:800; transition:opacity 200ms ease; }
+.unknown-mark { display:grid; place-items:center; width:54px; height:54px; border-radius:50%; background:#26324a; color:#fff; font-size:36px; font-weight:900; line-height:1; }
+.unknown:disabled { cursor:default; color:inherit; }
+.unknown.faded { opacity:.35; }
 .feedback { flex:1; margin:0; font-size:clamp(20px,2.6vw,28px); font-weight:800; }
 .next { flex:none; display:inline-flex; align-items:center; gap:10px; min-height:72px; padding:0 34px; border:0; border-radius:999px; background:var(--md-sys-color-primary); color:var(--md-sys-color-on-primary)!important; font-size:22px; font-weight:850; }
 .next span:last-child { font-size:28px; }

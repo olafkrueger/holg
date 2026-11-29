@@ -553,7 +553,7 @@ export async function buildServer(overrides = {}) {
 }
 
 // Must match AREAS, PER_AREA, CAN_DO, PARTLY and MAX_MISSES in shell/app/skills/check.js (a test checks this).
-export const SKILLS={areas:['reading','numbers','letters','analog','digital'],perArea:6,canDo:5,partly:3,maxMisses:3};
+export const SKILLS={areas:['question','reading','numbers','letters','analog','digital'],perArea:6,canDo:5,partly:3,maxMisses:3};
 const isIndex=(value,length)=>Number.isInteger(value) && value>=0 && value<length;
 const isTimestamp=value=>typeof value==='string' && value.length<=40 && !Number.isNaN(Date.parse(value));
 export function skillLevel(asked,correct){
@@ -576,10 +576,12 @@ export function readSkillTest(body){
     seen.add(a.questionId);
     if(!Array.isArray(a.options) || a.options.length<2 || a.options.length>4 ||
        a.options.some(o=>typeof o!=='string' || !/^[A-Za-z0-9:-]{1,16}$/.test(o))) return null;
-    if(!isIndex(a.answer,a.options.length) || (a.chosen!==null && !isIndex(a.chosen,a.options.length))) return null;
+    // In the "question" area a task may have no fitting card (answer -1); then "?" (chosen null) is right.
+    const none=a.area==='question' && a.answer===-1;
+    if((!none && !isIndex(a.answer,a.options.length)) || (a.chosen!==null && !isIndex(a.chosen,a.options.length))) return null;
     if(!Number.isInteger(a.ms) || a.ms<0 || a.ms>3600000) return null;
     checked.push({area:a.area,questionId:a.questionId,options:a.options,answer:a.answer,chosen:a.chosen,ms:a.ms,
-      outcome:a.chosen===null?'unknown':a.chosen===a.answer?'correct':'wrong'});
+      outcome:none ? (a.chosen===null?'correct':'wrong') : a.chosen===null?'unknown':a.chosen===a.answer?'correct':'wrong'});
   }
   const results=SKILLS.areas.map(area=>{
     const mine=checked.filter(a=>a.area===area);
