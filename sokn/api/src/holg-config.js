@@ -1,5 +1,8 @@
 import fs from 'node:fs';
 
+// Must match THEMES in sokn/app/css/theme.js.
+export const THEMES = ['sand','nacht','wald','konfetti','kontrast'];
+
 const defaults = {
   displayName: 'Holger',
   defaultLanguage: 'de',
@@ -15,7 +18,7 @@ export function loadHolgConfig(filePath) {
     throw new Error(`Cannot read HOLG configuration at ${filePath}: ${error.message}`, {cause:error});
   }
   if (!value || typeof value !== 'object' || Array.isArray(value) ||
-      Object.keys(value).some(key => !['displayName','defaultLanguage','sections'].includes(key))) {
+      Object.keys(value).some(key => !['displayName','defaultLanguage','sections','theme'].includes(key))) {
     throw new Error('Invalid HOLG configuration: expected displayName, defaultLanguage and sections');
   }
   if (typeof value.displayName !== 'string' || !value.displayName.trim() || value.displayName.trim().length > 80) {
@@ -23,6 +26,9 @@ export function loadHolgConfig(filePath) {
   }
   if (!['de','en'].includes(value.defaultLanguage)) {
     throw new Error('Invalid HOLG configuration: defaultLanguage must be de or en');
+  }
+  if (value.theme !== undefined && !THEMES.includes(value.theme)) {
+    throw new Error(`Invalid HOLG configuration: theme must be one of ${THEMES.join(', ')}`);
   }
   // communicate and skills were added later, so configurations written before them stay valid and show them.
   const later = ['communicate','skills'];
@@ -36,5 +42,7 @@ export function loadHolgConfig(filePath) {
   const sections = {communicate:value.sections.communicate ?? true, visits:value.sections.visits,
     speaking:value.sections.speaking, practice:value.sections.practice, play:value.sections.play,
     skills:value.sections.skills ?? true};
-  return {displayName:value.displayName.trim(),defaultLanguage:value.defaultLanguage,sections};
+  const profile = {displayName:value.displayName.trim(),defaultLanguage:value.defaultLanguage,sections};
+  if (value.theme) profile.theme = value.theme;
+  return profile;
 }

@@ -1,6 +1,6 @@
 // Offline support for HOLG Chess. Scope /chess/; the cache prefix keeps it apart from the shell's and Sókn's caches.
 // Bump the version when the list or any listed file changes.
-const CACHE = 'holg-chess-v1';
+const CACHE = 'holg-chess-v2';
 const CB = '/chess/vendor/cm-chessboard';
 const CORE = [
   '/chess/', '/chess/css/chess.css', '/chess/js/chess.js', '/chess/js/game.js',
@@ -11,7 +11,7 @@ const CORE = [
   `${CB}/src/extensions/markers/Markers.js`,
   `${CB}/assets/chessboard.css`, `${CB}/assets/pieces/standard.svg`,
   `${CB}/assets/extensions/markers/markers.css`, `${CB}/assets/extensions/markers/markers.svg`,
-  '/css/tokens.css', '/holg/icon.svg'
+  '/css/tokens.css', '/css/theme.js', '/holg/icon.svg'
 ];
 
 self.addEventListener('install', event => {
