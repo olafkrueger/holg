@@ -6,7 +6,7 @@ const text = {
   de: {
     areas:{reading:'Wörter', numbers:'Zahlen', letters:'Buchstaben', analog:'Uhr', digital:'Digitale Uhr'},
     start:'Los geht’s', pause:'Pause', unknown:'Weiß ich nicht', next:'Weiter', options:'Antworten', progress:'Fortschritt',
-    correct:'Genau!', look:'So passt es.', unknownSaid:'Kein Problem. So passt es.',
+    correct:'Genau!', look:'Nicht ganz. 👆 deine Wahl, ⭐ passt.', unknownSaid:'Kein Problem. ⭐ passt.',
     doneTitle:'Geschafft!', doneMessage:'Danke fürs Mitmachen. Das kannst du schon:', tried:'Danke fürs Mitmachen! Jeder Versuch hilft.', pausedTitle:'Gut gemacht!', pausedMessage:'Du kannst jederzeit neu anfangen.',
     canDo:'Kann ich!', finish:'Fertig', latest:date => `Zuletzt am ${date}`,
     saved:'Gespeichert ✓', pending:'Auf diesem Gerät gespeichert. Wird übertragen, sobald das Tablet verbunden ist.',
@@ -15,7 +15,7 @@ const text = {
   en: {
     areas:{reading:'Words', numbers:'Numbers', letters:'Letters', analog:'Clock', digital:'Digital clock'},
     start:'Let’s go', pause:'Pause', unknown:'I don’t know', next:'Next', options:'Answers', progress:'Progress',
-    correct:'Exactly!', look:'This is the match.', unknownSaid:'No problem. This is the match.',
+    correct:'Exactly!', look:'Not quite. 👆 your choice, ⭐ is the match.', unknownSaid:'No problem. ⭐ is the match.',
     doneTitle:'Done!', doneMessage:'Thank you for taking part. This is what you can already do:', tried:'Thank you for taking part! Every try helps.', pausedTitle:'Well done!', pausedMessage:'You can start again at any time.',
     canDo:'I can do this!', finish:'Done', latest:date => `Last time on ${date}`,
     saved:'Saved ✓', pending:'Saved on this device. It will be sent once the tablet is connected.',
@@ -40,7 +40,8 @@ const view = {
 let language = document.documentElement.lang === 'en' ? 'en' : 'de';
 let bank = null;
 let screen = 'overview';
-let run = null; // {id, test, index, answers:[{index, chosen, ms}], startedAt, shownAt, answered, ending, results, saved}
+let run = null; // {id, test, index, answers:[{index, chosen, ms}], startedAt, shownAt, answered, revealed, ending, results, saved}
+const REVEAL_AFTER = 900; // the person first sees their own choice on its own, then the solution
 const guard = tapGuard();
 const t = () => text[language];
 const pictureOf = id => bank.pictures.find(item => item.id === id);
@@ -200,16 +201,18 @@ function renderQuestion() {
     button.append(optionContent(option, question));
     if (answer) {
       button.disabled = true;
-      if (index === question.answer) button.classList.add('is-answer');
-      else if (index === answer.chosen) button.classList.add('was-chosen');
+      if (index === answer.chosen) button.classList.add('chosen');
+      if (run.revealed && index === question.answer) button.classList.add('is-answer');
     }
     button.addEventListener('click', () => { if (!run.answered && guard()) answerWith(index); });
     return button;
   }));
+  const revealed = Boolean(answer) && run.revealed;
+  view.options.classList.toggle('revealed', revealed);
   view.unknown.hidden = Boolean(answer);
-  view.next.hidden = !answer;
-  view.feedback.hidden = !answer;
-  if (answer) {
+  view.next.hidden = !revealed;
+  view.feedback.hidden = !revealed;
+  if (revealed) {
     const result = outcome(question, answer.chosen);
     view.feedback.textContent = result === 'correct' ? `${t().correct} ⭐` : result === 'unknown' ? t().unknownSaid : t().look;
   }
@@ -218,16 +221,25 @@ function renderQuestion() {
 function answerWith(chosen) {
   run.answers.push({index:run.index, chosen, ms:Math.max(0, Math.round(performance.now() - run.shownAt))});
   run.answered = true;
+  run.revealed = false;
   renderQuestion();
-  view.next.focus({preventScroll:true});
+  const current = run;
+  const index = run.index;
+  setTimeout(() => {
+    if (run !== current || run.index !== index || screen !== 'question') return;
+    run.revealed = true;
+    renderQuestion();
+    view.next.focus({preventScroll:true});
+  }, REVEAL_AFTER);
 }
 
 function nextQuestion() {
-  if (!run?.answered) return;
+  if (!run?.revealed) return;
   const next = nextIndex(run.test, outcomes(), run.index + 1);
   if (next < 0) return finish('done');
   run.index = next;
   run.answered = false;
+  run.revealed = false;
   renderQuestion();
   run.shownAt = performance.now();
 }

@@ -44,9 +44,13 @@
 .option { position:relative; display:grid; place-items:center; min-height:clamp(140px,24vh,230px); padding:12px; border:0; border-radius:26px; background:var(--md-sys-color-surface-container); box-shadow:0 1px 3px #26324a1a; transition:transform 120ms ease, background 200ms ease, opacity 200ms ease; }
 .option:active:not(:disabled) { transform:scale(.97); background:var(--md-sys-color-surface-container-high); }
 .option:disabled { cursor:default; color:inherit; }
+/* Feedback comes in two steps: first the person's own choice (blue, 👆), then the match (green, ⭐).
+   A wrong choice keeps its blue frame and is not greyed out, so it is clear what was chosen without marking it as bad. */
+.option.chosen { background:var(--md-sys-color-primary-container); box-shadow:inset 0 0 0 5px var(--md-sys-color-primary); }
+.option.chosen::before { content:'👆'; position:absolute; top:8px; left:12px; font-size:28px; }
 .option.is-answer { background:#d6eadf; box-shadow:inset 0 0 0 5px #3e7a5c; }
 .option.is-answer::after { content:'⭐'; position:absolute; top:8px; right:12px; font-size:28px; }
-.option:disabled:not(.is-answer) { opacity:.4; }
+.options.revealed .option:not(.is-answer):not(.chosen) { opacity:.35; }
 .option-picture { font-size:clamp(60px,9vw,104px); line-height:1; }
 .option-letter { font-size:clamp(72px,10vw,120px); font-weight:700; line-height:1; }
 /* Counted things sit in rows of three, like the dots on a dice, so small amounts can be seen at a glance. */
@@ -67,7 +71,7 @@
 .day-night .ground { stroke:#8d97b8; }
 .day-night .moon { fill:#f3ecc8; }
 .day-night .star { fill:#f3ecc8; }
-.option:disabled:not(.is-answer) .day-scene { filter:grayscale(.6); }
+.options.revealed .option:not(.is-answer):not(.chosen) .day-scene { filter:grayscale(.6); }
 .analog { width:min(100%,clamp(120px,21vh,200px)); height:auto; }
 .analog .face { fill:#fffdf8; stroke:#26324a; stroke-width:3; }
 .analog .numeral { fill:#26324a; font-size:10.5px; font-weight:700; text-anchor:middle; dominant-baseline:central; font-family:system-ui,sans-serif; }
