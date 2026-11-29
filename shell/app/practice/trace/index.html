@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#faf8f2">
+  <meta name="description" content="HOLG – Buchstaben nachspuren">
+  <title>Buchstaben – HOLG</title>
+  <link rel="manifest" href="/holg/manifest.webmanifest">
+  <link rel="icon" href="/holg/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/holg/shell.css">
+  <link rel="stylesheet" href="/holg/practice/trace/trace.css">
+</head>
+<body class="trace-page" data-title="trace" data-page-section="practice">
+  <header class="topbar">
+    <a class="brand" href="/holg/" aria-label="HOLG Start / Home"><span class="brand-symbol" aria-hidden="true">✳</span><span>HOLG</span></a>
+    <div class="language" aria-label="Sprache / Language">
+      <button type="button" data-language="de" aria-pressed="true" lang="de">DE</button>
+      <button type="button" data-language="en" aria-pressed="false" lang="en">EN</button>
+    </div>
+  </header>
+  <main>
+    <p class="config-error" role="alert" hidden data-text="configError">HOLG konnte nicht geladen werden. Bitte versuche es erneut oder bitte jemanden um Hilfe.</p>
+    <noscript>Bitte JavaScript aktivieren, um HOLG zu öffnen.</noscript>
+
+    <section class="choose" aria-labelledby="trace-title">
+      <a class="back" href="/holg/practice/" aria-label="Zurück zu Üben" data-label="backToPractice"><span aria-hidden="true">←</span> <span data-text="back">Zurück</span></a>
+      <h1 id="trace-title" class="visually-hidden" data-text="trace">Buchstaben</h1>
+      <div class="choices">
+        <div class="segmented script-choice" role="group" aria-label="Schrift">
+          <button type="button" data-script="print" aria-pressed="true"><span class="sample script-print" aria-hidden="true">Aa</span><span class="choice-label">Druckschrift</span></button>
+          <button type="button" data-script="cursive" aria-pressed="false"><span class="sample script-cursive" aria-hidden="true">Aa</span><span class="choice-label">Schreibschrift</span></button>
+        </div>
+        <div class="segmented case-choice" role="group" aria-label="Groß oder klein">
+          <button type="button" data-case="upper" aria-pressed="true"><span class="sample" aria-hidden="true">ABC</span><span class="choice-label">Groß</span></button>
+          <button type="button" data-case="lower" aria-pressed="false"><span class="sample" aria-hidden="true">abc</span><span class="choice-label">Klein</span></button>
+        </div>
+      </div>
+      <div class="start-row">
+        <button type="button" class="start"><span aria-hidden="true">▶</span> <span class="start-label">Los geht’s</span></button>
+      </div>
+      <div class="letter-grid" role="group"></div>
+      <div class="report-row">
+        <button type="button" class="open-report"><span aria-hidden="true">📋</span> <span class="open-report-label">Ergebnisse</span></button>
+      </div>
+    </section>
+
+    <section class="trace" hidden>
+      <div class="trace-bar">
+        <button type="button" class="leave"><span aria-hidden="true">▦</span> <span class="leave-label">Alle Buchstaben</span></button>
+        <span class="position" aria-hidden="true"></span>
+      </div>
+      <div class="board">
+        <canvas class="guide" aria-hidden="true"></canvas>
+        <canvas class="ink" role="img"></canvas>
+        <div class="result" hidden><span class="result-stars" aria-hidden="true"></span></div>
+      </div>
+      <p class="status visually-hidden" role="status"></p>
+      <div class="trace-actions">
+        <button type="button" class="clear"><span aria-hidden="true">↺</span> <span class="clear-label">Nochmal</span></button>
+        <button type="button" class="check" disabled><span aria-hidden="true">✓</span> <span class="check-label">Fertig</span></button>
+        <button type="button" class="next" hidden><span class="next-label">Weiter</span> <span aria-hidden="true">→</span></button>
+      </div>
+    </section>
+
+    <section class="report" hidden aria-labelledby="report-title">
+      <button type="button" class="close-report back-button"><span aria-hidden="true">←</span> <span class="close-report-label">Zurück</span></button>
+      <h1 id="report-title" class="report-title">Ergebnisse</h1>
+      <p class="report-intro"></p>
+      <div class="report-body"></div>
+    </section>
+  </main>
+  <script type="module" src="/holg/shell.js"></script>
+  <script type="module" src="/holg/practice/trace/trace.js"></script>
+</body>
+</html>
