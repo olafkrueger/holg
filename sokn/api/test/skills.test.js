@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { AREAS, SCRIPTS, PER_AREA, OPTIONS, CAN_DO, PARTLY, MAX_MISSES, MIN_HOURS_APART, SUN_HOURS, isNight, buildTest, outcome, areaResults, level, nextIndex, remaining, record, validateBank }
+import { AREAS, SCRIPTS, PER_AREA, OPTIONS, CAN_DO, PARTLY, MAX_MISSES, MIN_HOURS_APART, isNight, buildTest, outcome, areaResults, level, nextIndex, remaining, record, validateBank }
   from '../../../shell/app/skills/check.js';
 import { buildServer, readSkillTest, skillLevel, SKILLS } from '../src/server.js';
 import { openDb } from '../src/db.js';
@@ -98,7 +98,6 @@ test('each task has one fitting answer', () => {
       const hours = task.options.map(option => Number(option.value.slice(0, 2)));
       for (const a of hours) for (const b of hours) if (a !== b) assert.ok(Math.min(Math.abs(a - b), 24 - Math.abs(a - b)) >= MIN_HOURS_APART, `${task.id}: ${a} and ${b} look alike`);
       assert.ok(hours.filter(isNight).length <= 1, `${task.id}: two night pictures`);
-      assert.ok(hours.every(hour => SUN_HOURS.includes(hour)), `${task.id}: the moon would be cut off at the edge`);
     }
   }
 });

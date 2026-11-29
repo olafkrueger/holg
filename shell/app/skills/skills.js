@@ -5,19 +5,19 @@ import { AREAS, isNight, buildTest, outcome, areaResults, nextIndex, remaining, 
 const text = {
   de: {
     areas:{pictures:'Bilder', cursive:'Schreibschrift', reading:'Wörter', numbers:'Zahlen', letters:'Buchstaben', analog:'Uhr', digital:'Digitale Uhr'},
-    start:'Los geht’s', pause:'Pause', unknown:'Weiß ich nicht', next:'Weiter', options:'Antworten', progress:'Fortschritt',
+    start:'Starten', pause:'Pause', unknown:'Weiß ich nicht', next:'Weiter', options:'Antworten', progress:'Fortschritt',
     correct:'Richtig.', look:'Nicht richtig. Die passende Antwort ist grün markiert.', unknownSaid:'Die passende Antwort ist grün markiert.',
-    doneTitle:'Geschafft!', pausedTitle:'Gut gemacht!', pausedMessage:'Du kannst jederzeit neu anfangen.', none:'Nicht dabei',
-    canDo:'Kann ich!', finish:'Fertig', latest:date => `Zuletzt am ${date}`,
+    doneTitle:'Geschafft!', pausedTitle:'Pausiert', none:'Nicht dabei',
+    canDo:'Sicher', finish:'Fertig', latest:date => `Zuletzt: ${date}`,
     saved:'Gespeichert ✓', pending:'Auf diesem Gerät gespeichert. Wird übertragen, sobald das Tablet verbunden ist.',
     error:'Was ich kann konnte nicht geladen werden. Bitte versuche es erneut oder bitte jemanden um Hilfe.'
   },
   en: {
     areas:{pictures:'Pictures', cursive:'Handwriting', reading:'Words', numbers:'Numbers', letters:'Letters', analog:'Clock', digital:'Digital clock'},
-    start:'Let’s go', pause:'Pause', unknown:'I don’t know', next:'Next', options:'Answers', progress:'Progress',
+    start:'Start', pause:'Pause', unknown:'I don’t know', next:'Next', options:'Answers', progress:'Progress',
     correct:'Right.', look:'Not right. The match is marked green.', unknownSaid:'The match is marked green.',
-    doneTitle:'Done!', pausedTitle:'Well done!', pausedMessage:'You can start again at any time.', none:'Not here',
-    canDo:'I can do this!', finish:'Done', latest:date => `Last time on ${date}`,
+    doneTitle:'Done!', pausedTitle:'Paused', none:'Not here',
+    canDo:'Solid', finish:'Done', latest:date => `Last: ${date}`,
     saved:'Saved ✓', pending:'Saved on this device. It will be sent once the tablet is connected.',
     error:'What I can do could not be loaded. Please try again or ask someone for help.'
   }
@@ -80,45 +80,30 @@ function analogClock(value) {
   svgElement('circle', {cx:50, cy:50, r:3.5, class:'pin'}, svg);
   return svg;
 }
-// One hour of the day as a sun picture, laid out like the sun view in the visits calendar: the day runs from
-// midnight on the left to midnight on the right. The sun climbs its arc from 6 to 18 o'clock. At night the moon
-// runs a schematic arc of its own, like a full moon: it rises on the right at 18 o'clock, is highest at midnight,
-// where the picture wraps from the right edge to the left, and sets on the left at 6 o'clock.
+// One hour as a picture of the sky. Day and night each have their own picture with one arc across the whole width:
+// by day the sun climbs from the left at 6 o'clock to the top at noon and sets on the right at 18 o'clock; at night the
+// moon does the same from 18 o'clock (left) over midnight (top) to 6 o'clock (right), like a full moon.
 const SUN_RAYS = 'M0-19v-5M0 19v5M-19 0h-5M19 0h5M-13.4-13.4l-3.5-3.5M13.4 13.4l3.5 3.5M13.4-13.4l3.5-3.5M-13.4 13.4l-3.5 3.5';
 const GROUND = 100;
-const arcY = t => (1 - t) ** 2 * GROUND + 2 * (1 - t) * t * -4 + t ** 2 * GROUND; // t from 0 (rise) to 1 (set)
-const STARS = [[70, 20], [96, 34], [58, 56], [108, 66], [84, 82]];
-function moonArc(from, to, shift) {
-  // Part of the moon's arc: x runs from 120 (18 o'clock) to 200 (6 o'clock); the part after midnight is drawn
-  // shifted left by the width of the picture, so it continues at the left edge.
-  const points = [];
-  for (let step = 0; step <= 12; step++) {
-    const t = from + (to - from) * step / 12;
-    points.push(`${(120 + 80 * t - shift).toFixed(1)} ${arcY(t).toFixed(1)}`);
-  }
-  return `M${points.join('L')}`;
-}
+const ARC = {left:30, right:130, top:-6}; // the arc's ends on the ground and the height of its control point
+const arcPoint = t => ({x:ARC.left + (ARC.right - ARC.left) * t, y:(1 - t) ** 2 * GROUND + 2 * (1 - t) * t * ARC.top + t ** 2 * GROUND});
+const STARS = [[16, 20], [44, 12], [116, 12], [144, 22], [12, 62], [148, 66]]; // clear of the arc
 function dayScene(value) {
   const hour = Number(value.split(':')[0]);
   const night = isNight(hour);
   const part = night ? 'night' : hour <= 8 ? 'dawn' : hour >= 16 ? 'dusk' : 'day';
   const svg = svgElement('svg', {viewBox:'0 0 160 120', class:`day-scene day-${part}`, 'aria-hidden':'true'});
   svgElement('rect', {width:160, height:120, class:'sky'}, svg);
-  svgElement('path', {d:`M0 0H40V${GROUND}H0zM120 0H160V${GROUND}H120z`, class:'night-side'}, svg);
-  svgElement('path', {d:`M40 ${GROUND}Q80-4 120 ${GROUND}`, class:'arc'}, svg);
-  if (night) {
-    svgElement('path', {d:`${moonArc(0, 0.5, 0)}${moonArc(0.5, 1, 160)}`, class:'moon-arc'}, svg);
-    for (const [cx, cy] of STARS) svgElement('circle', {cx, cy, r:1.8, class:'star'}, svg);
-  }
+  if (night) for (const [cx, cy] of STARS) svgElement('circle', {cx, cy, r:1.8, class:'star'}, svg);
+  svgElement('path', {d:`M${ARC.left} ${GROUND}Q80 ${ARC.top} ${ARC.right} ${GROUND}`, class:'arc'}, svg);
   svgElement('path', {d:`M0 ${GROUND}H160`, class:'ground'}, svg);
-  const x = hour / 24 * 160; // exactly on the time axis, so sun and moon always sit on their arcs
+  // How far along its arc the sun or moon is: 0 when it rises, 0.5 at the top, 1 when it sets.
+  const {x, y} = arcPoint(night ? ((hour - 18 + 24) % 24) / 12 : (hour - 6) / 12);
   if (night) {
-    const t = ((hour - 18 + 24) % 24) / 12;
-    svgElement('path', {d:'M9 6A11 11 0 0 1-6-9 11.5 11.5 0 1 0 9 6Z', class:'moon', transform:`translate(${x} ${arcY(t) - 4})`}, svg);
+    svgElement('path', {d:'M9 6A11 11 0 0 1-6-9 11.5 11.5 0 1 0 9 6Z', class:'moon', transform:`translate(${x} ${y - 4})`}, svg);
     return svg;
   }
-  const t = (x - 40) / 80; // the arc is a curve from 6 to 18 o'clock; x runs evenly along it
-  const sun = svgElement('g', {transform:`translate(${x} ${arcY(t) - 6})`, class:'sun'}, svg);
+  const sun = svgElement('g', {transform:`translate(${x} ${y - 6})`, class:'sun'}, svg);
   svgElement('path', {d:SUN_RAYS, class:'rays'}, sun);
   svgElement('circle', {r:13, class:'disc'}, sun);
   return svg;
@@ -178,14 +163,14 @@ function show(next) {
   window.scrollTo(0, 0);
 }
 
-// Only what went well is shown to the person: a star for each right answer, and "I can do this!" where it is clear.
+// Only what went well is shown to the person: a star for each right answer, and "Sicher" where the result is clear.
 function renderResults(list, results) {
   list.replaceChildren(...AREAS.map(area => {
     const result = results[area];
     const item = document.createElement('li');
     item.className = `area-result area-${area}`;
     item.append(span('area-icon', AREA_ICONS[area]), span('area-name', t().areas[area]),
-      span('area-stars', result?.correct ? '⭐'.repeat(result.correct) : '🌱'));
+      span('area-stars', result?.correct ? '⭐'.repeat(result.correct) : ''));
     if (result?.level === 'can') item.append(span('area-can', t().canDo));
     return item;
   }));
@@ -308,8 +293,7 @@ function confetti() {
 function renderDone() {
   const paused = run.ending === 'left';
   view.doneTitle.textContent = paused ? t().pausedTitle : t().doneTitle;
-  view.doneMessage.textContent = paused ? t().pausedMessage : '';
-  view.doneMessage.hidden = !paused;
+  view.doneMessage.hidden = true;
   renderResults(view.doneResults, run.results);
   view.toOverview.querySelector('.to-overview-label').textContent = t().finish;
   view.saved.textContent = run.saved === null ? '' : run.saved ? t().saved : t().pending;

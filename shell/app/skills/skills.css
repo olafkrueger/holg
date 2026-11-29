@@ -48,6 +48,7 @@
 .script-sas { font-family:'Playwrite DE SAS', cursive; }
 .show-picture { font-size:clamp(72px,11vw,112px); }
 .show-big { font-size:clamp(72px,11vw,120px); }
+.stimulus > .show-big { line-height:1.3; }
 .show-time { font-size:clamp(56px,9vw,100px); font-variant-numeric:tabular-nums; }
 .stimulus > .show-digital { background:#26324a; box-shadow:none; color:#e8f3ea; font-family:ui-monospace,"Cascadia Mono",Consolas,monospace; font-size:clamp(52px,8.4vw,92px); font-weight:700; letter-spacing:.04em; }
 .match-hint { margin:-6px 0; text-align:center; font-size:30px; line-height:1; color:var(--md-sys-color-on-surface-variant); }
@@ -75,13 +76,13 @@
 .none-strike path { stroke:#26324a; stroke-width:6; stroke-linecap:round; }
 .none-label { font-size:clamp(17px,2vw,22px); font-weight:850; line-height:1.1; text-align:center; }
 .option:has(.option-none) { background:var(--md-sys-color-surface-container-low); box-shadow:inset 0 0 0 3px var(--md-sys-color-outline-variant); }
-.option-letter { font-size:clamp(72px,10vw,120px); font-weight:700; line-height:1; }
+/* Enough line height for the parts of g, p and q below the line. */
+.option-letter { font-size:clamp(72px,10vw,120px); font-weight:700; line-height:1.3; margin-top:-.15em; }
 /* Counted things sit in rows of three, like the dots on a dice, so small amounts can be seen at a glance. */
 .option-count { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; font-size:clamp(26px,3.6vw,40px); line-height:1; }
 .count-1 { grid-template-columns:1fr; } .count-2, .count-4 { grid-template-columns:repeat(2,1fr); }
 .day-scene { width:100%; max-width:230px; height:auto; border-radius:18px; }
 .day-scene .sky { fill:#f8e9ca; }
-.day-scene .night-side { fill:#dce4f2; }
 .day-scene .arc { fill:none; stroke:#a46725; stroke-width:2.5; stroke-dasharray:6 5; }
 .day-scene .ground { stroke:#777966; stroke-width:2; }
 .day-scene .disc { fill:#f4b63f; stroke:#9b5200; stroke-width:2.5; }
@@ -90,12 +91,10 @@
 .day-day .sky { fill:#fbefc8; }
 .day-dusk .sky { fill:#f2d3bb; }
 .day-dusk .disc, .day-dawn .disc { fill:#ec9a4a; }
-.day-night .sky { fill:#5a6893; }
-.day-night .night-side { fill:#2f3d66; }
-.day-night .arc { stroke:#8d97b8; opacity:.35; }
+.day-night .sky { fill:#2f3d66; }
+.day-night .arc { stroke:#c9cfe4; }
 .day-night .ground { stroke:#8d97b8; }
 .day-night .moon { fill:#f3ecc8; }
-.day-night .moon-arc { fill:none; stroke:#c9cfe4; stroke-width:2.5; stroke-dasharray:6 5; }
 .day-night .star { fill:#f3ecc8; }
 .options.revealed .option:not(.is-answer):not(.is-wrong) .day-scene { filter:grayscale(.6); }
 .analog { width:min(100%,clamp(120px,21vh,200px)); height:auto; }
