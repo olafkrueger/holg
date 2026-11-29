@@ -30,11 +30,21 @@ Speech uses the browser's built-in voices, which work offline when the device ha
 
 ## Was ich kann
 
-Was ich kann (`/holg/skills/`) finds out what someone can do today, without making them feel tested. There are six short rounds: pictures, numbers, letters, reading words, the clock face and the digital clock. Each round has four questions. Each question is read aloud and offers three pictures plus **Weiß ich nicht** (I don't know). Reading questions never speak the word. A round ends early after two misses in a row. After each answer the right one is shown and spoken. Nothing is marked red or wrong. At the end the person sees a star for each correct answer, the solutions, and on the overview the stars from their latest round in each area.
+Was ich kann (`/holg/skills/`) finds out what someone can still do, for example after a stroke, without making it feel like an exam. It is one test with five kinds of matching task, taking turns. Nothing is spoken and no instructions need to be read: each task shows one thing at the top and four answers below, plus **Weiß ich nicht** (I don't know).
 
-Pictures and words live in `shell/app/skills/items.json`. Numbers, letters and times are generated. The question logic is in `shell/app/skills/check.js` and is tested by `npm test` in `sokn/api`. Bump the shell's service-worker cache version when these files change.
+| Area | At the top | Four answers |
+|---|---|---|
+| Wörter (reading) | a written word | pictures |
+| Zahlen (numbers) | a digit 1–9 | groups of that many things, with neighbouring amounts as distractors |
+| Buchstaben (letters) | a capital letter | small letters, including look-alikes such as b, d, p and q |
+| Uhr (clock face) | a written time such as 3:30 | clock faces, including swapped hands and the hour one off |
+| Digitale Uhr | a 24-hour time such as 19:00 | morning, midday, evening, night |
 
-Each finished round is kept on the tablet and sent to `POST /api/skills/rounds`. Only a paired tablet can save. On an unpaired or offline tablet, rounds wait on the device (up to 50) and are sent later. The server stores every answer: the question, the options in the order shown, the position tapped, whether it was right, wrong or "I don't know", and the time taken. Recording the position helps spot a person who consistently misses one side of the screen. Members of the calendar and the paired tablet can read the rounds at `GET /api/circles/<circleId>/skills`. There is no caregiver page yet. These results are personal health-related data: keep them in the database, never in the public configuration, and back them up securely.
+Each area has six tasks. With four answers, someone who guesses gets five or six right in fewer than 1 of 200 tests, so **can** (5–6 right) is a reliable result; 3–4 is **partly** and 0–2 is **not yet**. After three misses an area can no longer reach "can", so it gets no further tasks; this keeps the test short (at most 30 tasks) for someone who finds an area hard. After each answer the right one is shown with a star. Nothing is marked red. At the end, and on the start page of the section, the person sees only stars for right answers and **Kann ich!** where the result is clear.
+
+Pictures, words, the things to count and the pictures for the parts of the day live in `shell/app/skills/items.json`. Tasks are generated and scored in `shell/app/skills/check.js`, which `npm test` in `sokn/api` checks, including the guessing odds above. The server repeats the scoring rules (`SKILLS` in `sokn/api/src/server.js`), and a test keeps both in step. Bump the shell's service-worker cache version when these files change.
+
+Each finished or paused test is kept on the tablet and sent to `POST /api/skills/tests`. Only a paired tablet can save. On an unpaired or offline tablet, tests wait on the device (up to 30) and are sent later. The server works out each answer's outcome and each area's level itself, then stores them with every answer: the task, the four options in the order shown, the position tapped, right, wrong or "I don't know", and the time taken. Recording the position helps notice when someone consistently misses one side of the screen. Members of the calendar and the paired tablet can read the tests at `GET /api/circles/<circleId>/skills`. There is no caregiver page yet. These results are personal health-related data: keep them in the database, never in the public configuration, and back them up securely.
 
 ## Sub-app convention
 
@@ -42,7 +52,7 @@ Each sub-app lives in its own directory at the repository root:
 
 - `shell/app/` – shared starting point, translations, manifest and scoped service worker
 - `shell/app/play/` – the **Spielen** section (`/holg/play/`), listing the games
-- `shell/app/skills/` – the **Was ich kann** section (`/holg/skills/`): short rounds that show what someone can do
+- `shell/app/skills/` – the **Was ich kann** section (`/holg/skills/`): one picture-matching test that shows what someone can do
 - `shell/app/communicate/` – the **Mitteilen** section (`/holg/communicate/`): tap a picture and the device says the sentence aloud (see below)
 - `shell/app/speech.js` – shared speech output for sections that speak
 - `chess/app/` – the first game, Chess (Schach), served at `/chess/`, playable with one hand against the computer

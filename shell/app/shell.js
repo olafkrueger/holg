@@ -9,7 +9,7 @@ const translations = {
     gamesHeading:'Deine Spiele', chess:'Schach', chessDescription:'Ein Spiel zum Nachdenken', chessLabel:'Schach öffnen',
     stars:'Sterne', starsDescription:'Ein Spiel für schnelle Augen', starsLabel:'Sterne öffnen',
     skills:'Was ich kann', skillsDescription:'Zeigen, was du schon kannst', skillsLabel:'Was ich kann öffnen',
-    skillsEyebrow:'SCHAU MAL, WAS DU KANNST', skillsIntro:'Tippe auf ein Bild. Jede Runde hat nur wenige Fragen.',
+    skillsEyebrow:'SCHAU MAL, WAS DU KANNST', skillsIntro:'Finde, was zusammenpasst.',
     footer:'Schritt für Schritt, in deinem Tempo.',
     configError:'HOLG konnte nicht geladen werden. Bitte versuche es erneut oder bitte jemanden um Hilfe.'
   },
@@ -23,7 +23,7 @@ const translations = {
     gamesHeading:'Your games', chess:'Chess', chessDescription:'A game for thinking', chessLabel:'Open Chess',
     stars:'Stars', starsDescription:'A game for quick eyes', starsLabel:'Open Stars',
     skills:'What I can do', skillsDescription:'Show what you already know', skillsLabel:'Open What I can do',
-    skillsEyebrow:'LOOK WHAT YOU CAN DO', skillsIntro:'Tap a picture. Each round has only a few questions.',
+    skillsEyebrow:'LOOK WHAT YOU CAN DO', skillsIntro:'Find what goes together.',
     footer:'Step by step, at your own pace.',
     configError:'HOLG could not be loaded. Please try again or ask someone for help.'
   }

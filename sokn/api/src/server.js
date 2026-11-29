@@ -362,32 +362,32 @@ export async function buildServer(overrides = {}) {
     return {circle:{id:device.circle_id,name:device.circle_name},holger:true};
   });
 
-  // "Was ich kann": the paired tablet sends each finished round; the circle's members and the tablet can read them back.
-  app.post('/api/skills/rounds', async(request,reply)=>{
+  // "Was ich kann": the paired tablet sends each finished test; the circle's members and the tablet can read them back.
+  app.post('/api/skills/tests', async(request,reply)=>{
     const device=deviceAuth(request);
     if(!device) return reply.code(404).send({error:'not_paired'});
-    const round=readSkillRound(request.body);
-    if(!round) return reply.code(400).send({error:'invalid_round'});
-    const existing=db.prepare('SELECT circle_id FROM skill_rounds WHERE id=?').get(round.id);
-    if(existing) return existing.circle_id===device.circle_id ? {ok:true,duplicate:true} : reply.code(400).send({error:'invalid_round'});
-    const correct=round.answers.filter(a=>a.outcome==='correct').length, unknown=round.answers.filter(a=>a.outcome==='unknown').length;
+    const skillTest=readSkillTest(request.body);
+    if(!skillTest) return reply.code(400).send({error:'invalid_test'});
+    const existing=db.prepare('SELECT circle_id FROM skill_tests WHERE id=?').get(skillTest.id);
+    if(existing) return existing.circle_id===device.circle_id ? {ok:true,duplicate:true} : reply.code(400).send({error:'invalid_test'});
     db.transaction(()=>{
-      db.prepare(`INSERT INTO skill_rounds(id,circle_id,device_id,area,language,started_at,finished_at,ending,asked,correct,unknown,received_at)
-        VALUES(?,?,?,?,?,?,?,?,?,?,?,?)`).run(round.id,device.circle_id,device.id,round.area,round.language,round.startedAt,round.finishedAt,
-        round.ending,round.answers.length,correct,unknown,now());
-      const insert=db.prepare('INSERT INTO skill_answers(round_id,position,question_id,kind,options,answer,chosen,outcome,ms) VALUES(?,?,?,?,?,?,?,?,?)');
-      for(const [position,a] of round.answers.entries()) insert.run(round.id,position,a.questionId,a.kind,JSON.stringify(a.options),a.answer,a.chosen,a.outcome,a.ms);
+      db.prepare(`INSERT INTO skill_tests(id,circle_id,device_id,language,started_at,finished_at,ending,received_at) VALUES(?,?,?,?,?,?,?,?)`)
+        .run(skillTest.id,device.circle_id,device.id,skillTest.language,skillTest.startedAt,skillTest.finishedAt,skillTest.ending,now());
+      const result=db.prepare('INSERT INTO skill_test_results(test_id,area,asked,correct,unknown,level) VALUES(?,?,?,?,?,?)');
+      for(const r of skillTest.results) result.run(skillTest.id,r.area,r.asked,r.correct,r.unknown,r.level);
+      const answer=db.prepare('INSERT INTO skill_test_answers(test_id,position,area,question_id,options,answer,chosen,outcome,ms) VALUES(?,?,?,?,?,?,?,?,?)');
+      for(const [position,a] of skillTest.answers.entries()) answer.run(skillTest.id,position,a.area,a.questionId,JSON.stringify(a.options),a.answer,a.chosen,a.outcome,a.ms);
     })();
-    request.log.info({round:round.id,area:round.area,asked:round.answers.length,correct,unknown,ending:round.ending},'skills round saved');
+    request.log.info({test:skillTest.id,ending:skillTest.ending,results:Object.fromEntries(skillTest.results.map(r=>[r.area,`${r.correct}/${r.asked} ${r.level}`]))},'skills test saved');
     return {ok:true};
   });
   app.get('/api/circles/:circleId/skills', async(request,reply)=>{
     const circleId=request.params.circleId;
     if(!canViewCircle(request,circleId)) return reply.code(404).send({error:'not_found'});
-    const rounds=db.prepare(`SELECT id,area,language,started_at,finished_at,ending,asked,correct,unknown FROM skill_rounds
-      WHERE circle_id=? ORDER BY finished_at DESC LIMIT 200`).all(circleId);
-    const answers=db.prepare('SELECT question_id,kind,options,answer,chosen,outcome,ms FROM skill_answers WHERE round_id=? ORDER BY position');
-    return {rounds:rounds.map(r=>({...r,answers:answers.all(r.id).map(a=>({...a,options:JSON.parse(a.options)}))}))};
+    const tests=db.prepare(`SELECT id,language,started_at,finished_at,ending FROM skill_tests WHERE circle_id=? ORDER BY finished_at DESC LIMIT 100`).all(circleId);
+    const results=db.prepare('SELECT area,asked,correct,unknown,level FROM skill_test_results WHERE test_id=?');
+    const answers=db.prepare('SELECT area,question_id,options,answer,chosen,outcome,ms FROM skill_test_answers WHERE test_id=? ORDER BY position');
+    return {tests:tests.map(test=>({...test,results:results.all(test.id),answers:answers.all(test.id).map(a=>({...a,options:JSON.parse(a.options)}))}))};
   });
 
   app.get('/api/circles/:circleId/people', async(request,reply)=>{
@@ -552,30 +552,42 @@ export async function buildServer(overrides = {}) {
   return app;
 }
 
-const SKILL_AREAS=['pictures','numbers','letters','reading','clock','digital'];
+// Must match AREAS, PER_AREA, CAN_DO, PARTLY and MAX_MISSES in shell/app/skills/check.js (a test checks this).
+export const SKILLS={areas:['reading','numbers','letters','analog','digital'],perArea:6,canDo:5,partly:3,maxMisses:3};
 const isIndex=(value,length)=>Number.isInteger(value) && value>=0 && value<length;
 const isTimestamp=value=>typeof value==='string' && value.length<=40 && !Number.isNaN(Date.parse(value));
-// Checks a round sent by the tablet. The outcome of each answer is worked out here, not taken from the device.
-export function readSkillRound(body){
+export function skillLevel(asked,correct){
+  if(correct>=SKILLS.canDo) return 'can';
+  if(asked<SKILLS.perArea && asked-correct<SKILLS.maxMisses) return 'open';
+  return correct>=SKILLS.partly ? 'partly' : 'not-yet';
+}
+// Checks a test sent by the tablet. Outcomes and levels are worked out here, not taken from the device.
+export function readSkillTest(body){
   if(!body || typeof body!=='object') return null;
-  const {id,area,language,startedAt,finishedAt,ending,answers}=body;
+  const {id,language,startedAt,finishedAt,ending,answers}=body;
   if(typeof id!=='string' || !/^[A-Za-z0-9-]{8,64}$/.test(id)) return null;
-  if(!SKILL_AREAS.includes(area) || !['de','en'].includes(language) || !['done','misses','left'].includes(ending)) return null;
+  if(!['de','en'].includes(language) || !['done','left'].includes(ending)) return null;
   if(!isTimestamp(startedAt) || !isTimestamp(finishedAt)) return null;
-  if(!Array.isArray(answers) || answers.length<1 || answers.length>10) return null;
-  const checked=[];
+  if(!Array.isArray(answers) || answers.length<1 || answers.length>SKILLS.areas.length*SKILLS.perArea) return null;
+  const checked=[], seen=new Set();
   for(const a of answers){
-    if(!a || typeof a!=='object') return null;
-    if(typeof a.questionId!=='string' || !/^[a-z]+:[A-Za-z0-9:/-]{1,40}$/.test(a.questionId) || !a.questionId.startsWith(`${area}:`)) return null;
-    if(!['pick','match'].includes(a.kind)) return null;
+    if(!a || typeof a!=='object' || !SKILLS.areas.includes(a.area)) return null;
+    if(typeof a.questionId!=='string' || !/^[a-z]+:[A-Za-z0-9:-]{1,16}$/.test(a.questionId) || !a.questionId.startsWith(`${a.area}:`) || seen.has(a.questionId)) return null;
+    seen.add(a.questionId);
     if(!Array.isArray(a.options) || a.options.length<2 || a.options.length>4 ||
        a.options.some(o=>typeof o!=='string' || !/^[A-Za-z0-9:-]{1,16}$/.test(o))) return null;
     if(!isIndex(a.answer,a.options.length) || (a.chosen!==null && !isIndex(a.chosen,a.options.length))) return null;
     if(!Number.isInteger(a.ms) || a.ms<0 || a.ms>3600000) return null;
-    checked.push({questionId:a.questionId,kind:a.kind,options:a.options,answer:a.answer,chosen:a.chosen,ms:a.ms,
+    checked.push({area:a.area,questionId:a.questionId,options:a.options,answer:a.answer,chosen:a.chosen,ms:a.ms,
       outcome:a.chosen===null?'unknown':a.chosen===a.answer?'correct':'wrong'});
   }
-  return {id,area,language,startedAt,finishedAt,ending,answers:checked};
+  const results=SKILLS.areas.map(area=>{
+    const mine=checked.filter(a=>a.area===area);
+    const correct=mine.filter(a=>a.outcome==='correct').length;
+    return {area,asked:mine.length,correct,unknown:mine.filter(a=>a.outcome==='unknown').length,level:skillLevel(mine.length,correct)};
+  });
+  if(results.some(r=>r.asked>SKILLS.perArea)) return null;
+  return {id,language,startedAt,finishedAt,ending,answers:checked,results};
 }
 
 async function pushCircle(db,circleId,payload){
