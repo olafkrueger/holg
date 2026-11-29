@@ -31,22 +31,30 @@
         <div>
           <p class="eyebrow" data-text="skillsEyebrow">SCHAU MAL, WAS DU KANNST</p>
           <h1 id="skills-title" data-text="skills">Was ich kann</h1>
-          <p class="intro-copy" data-text="skillsIntro">Tippe auf ein Bild. Jede Runde hat nur wenige Fragen.</p>
+          <p class="intro-copy" data-text="skillsIntro">Finde, was zusammenpasst.</p>
         </div>
         <span class="intro-decoration" aria-hidden="true">⭐</span>
       </div>
-      <p class="no-voice" hidden></p>
-      <div class="areas" role="list"></div>
+      <div class="start-row">
+        <div class="example" aria-hidden="true">
+          <span class="example-top">7</span><span class="example-arrow">↓</span>
+          <span class="example-options"><span>●●●</span><span class="example-answer">●●●●●●●</span><span>●●●●</span></span>
+        </div>
+        <button type="button" class="start"><span aria-hidden="true">▶</span> <span class="start-label">Los geht’s</span></button>
+      </div>
+      <section class="latest" hidden>
+        <h2 class="latest-title"></h2>
+        <ul class="area-results"></ul>
+      </section>
     </section>
 
-    <section class="question" hidden aria-live="polite">
+    <section class="question" hidden>
       <div class="question-bar">
-        <button type="button" class="leave"><span aria-hidden="true">←</span> <span class="leave-label">Aufhören</span></button>
-        <ol class="progress" aria-label="Fortschritt"></ol>
-        <button type="button" class="replay"><span aria-hidden="true">🔊</span> <span class="replay-label">Nochmal hören</span></button>
+        <button type="button" class="leave"><span aria-hidden="true">⏸</span> <span class="leave-label">Pause</span></button>
+        <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100"><span class="progress-fill"></span></div>
       </div>
-      <p class="prompt"></p>
-      <div class="stimulus" hidden></div>
+      <div class="stimulus"></div>
+      <p class="match-hint" aria-hidden="true">↓</p>
       <div class="options" role="group"></div>
       <div class="answer-row">
         <button type="button" class="unknown"><span aria-hidden="true">🤷</span> <span class="unknown-label">Weiß ich nicht</span></button>
@@ -57,14 +65,13 @@
 
     <section class="done" hidden aria-live="polite">
       <div class="done-card">
-        <p class="done-stars" aria-hidden="true"></p>
+        <p class="done-icon" aria-hidden="true">🎉</p>
         <h2 class="done-title"></h2>
         <p class="done-message"></p>
       </div>
-      <h3 class="solutions-title"></h3>
-      <ol class="solutions"></ol>
+      <ul class="area-results done-results"></ul>
       <div class="done-actions">
-        <button type="button" class="to-overview"><span aria-hidden="true">⭐</span> <span class="to-overview-label">Zur Übersicht</span></button>
+        <button type="button" class="to-overview"><span aria-hidden="true">✓</span> <span class="to-overview-label">Fertig</span></button>
       </div>
       <p class="saved"></p>
     </section>
