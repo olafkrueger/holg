@@ -1,5 +1,5 @@
 // HOLG Stars screen: canvas drawing, one-finger steering, controls and dialogs. Game rules live in game.js.
-import { Game, LEVELS, W, H, PLAYER_Y, BOSS, POWER } from './game.js';
+import { Game, LEVELS, W, H, PLAYER_Y, BOSS, POWER, ENERGY } from './game.js';
 import { createSound } from './sound.js';
 
 const translations = {
@@ -29,9 +29,10 @@ const COLORS = {
   skyTop:'#161d36', skyBottom:'#26304f', ship:'#f4ecd8', cockpit:'#5b7fd6', accent:'#cc6550',
   drone:'#8fc79a', wing:'#b9a7e6', wingLight:'#ddd3f7', leader:'#e9c46a', hurt:'#e58a74',
   splitter:'#6cc7c9', splitterDark:'#2f7f84', shard:'#9be3e3',
-  shot:'#fff3c4', bullet:'#f29a85', beam:'#9fb7ff', text:'#f4ecd8', gold:'#e9c46a', eye:'#1d2540', captive:'#f29a85',
+  shot:'#fff3c4', bullet:'#f29a85', text:'#f4ecd8', gold:'#e9c46a', eye:'#1d2540',
+  energy:'#9be3e3', energyLow:'#f29a85', energyEmpty:'#3a4366',
   hull:'#7c86a8', hullDark:'#4b5475', core:'#f2795e', coreDead:'#2b3150',
-  triple:'#e9c46a', shield:'#7fb2ff', slow:'#8fc79a'
+  triple:'#e9c46a', shield:'#7fb2ff', slow:'#8fc79a', battery:'#9be3e3'
 };
 
 const store = {
@@ -54,7 +55,7 @@ let highAtStart = high;
 let paused = false, countdown = 0, resultTimer = null, pausedBeforeDialog = false;
 let pointerId = null, pointerX = null, smoothX = null, pendingFire = null;
 const keys = {left:false, right:false};
-let particles = [], popups = [], shake = 0;
+let particles = [], popups = [], shake = 0, emptyFlash = 0;
 const sound = createSound();
 sound.enabled = store.get(KEYS.sound) !== 'off';
 
@@ -126,7 +127,7 @@ function frame(now) {
     while (acc >= STEP) { game.update(STEP, input()); acc -= STEP; }
     handleEvents(game.drainEvents());
   }
-  if (!paused) { moveStars(elapsed); moveParticles(elapsed); shake = Math.max(0, shake - elapsed); }
+  if (!paused) { moveStars(elapsed); moveParticles(elapsed); shake = Math.max(0, shake - elapsed); emptyFlash = Math.max(0, emptyFlash - elapsed); }
   draw();
   requestAnimationFrame(frame);
 }
@@ -139,6 +140,7 @@ function handleEvents(events) {
       case 'enemyHit': burst(event.x, event.y, COLORS.hurt, 4); break;
       case 'enemyDown': burst(event.x, event.y, COLORS[event.kind], 10); popup(`+${event.points}`, event.x, event.y); break;
       case 'shipHit': burst(event.x, event.y, COLORS.ship, 16); shakeField(.35); break;
+      case 'empty': emptyFlash = .5; break;
       case 'shieldHit': burst(event.x, event.y, COLORS.shield, 12); break;
       case 'powerUp': burst(event.x, event.y, COLORS[event.kind], 12); break;
       case 'comboUp': popup(`×${event.multiplier}`, game.ship.x, PLAYER_Y - 26, COLORS.gold, 14); break;
@@ -320,7 +322,6 @@ function draw() {
   ctx.globalAlpha = 1;
 
   if (game.boss) drawBoss(game.boss);
-  for (const e of game.enemies) if (e.state === 'beam') drawBeam(e);
   for (const e of game.enemies) if (game.visible(e)) drawEnemy(e);
   for (const d of game.drops) drawDrop(d);
   ctx.fillStyle = COLORS.shot;
@@ -329,8 +330,6 @@ function draw() {
   }
   ctx.fillStyle = COLORS.bullet;
   for (const b of game.bullets) circle(b.x, b.y, 2);
-  if (game.carry) drawShip(game.carry.x, game.carry.y, {color:COLORS.captive, rotate:reduceMotion ? 0 : game.time * 4});
-  if (game.rescue) drawShip(game.rescue.x, game.rescue.y);
   drawAim();
   drawPlayer();
   for (const p of particles) { ctx.globalAlpha = Math.max(0, p.life / .6); ctx.fillStyle = p.color; circle(p.x, p.y, 1.5); }
@@ -382,6 +381,11 @@ function powerIcon(kind, x, y, r) {
     ctx.beginPath();
     ctx.moveTo(0, -r); ctx.lineTo(r * .85, -r * .55); ctx.lineTo(r * .7, r * .35); ctx.lineTo(0, r); ctx.lineTo(-r * .7, r * .35); ctx.lineTo(-r * .85, -r * .55);
     ctx.closePath(); ctx.stroke();
+  } else if (kind === 'battery') { // a battery: energy full
+    ctx.lineWidth = r * .22;
+    ctx.strokeRect(-r * .55, -r * .75, r * 1.1, r * 1.7);
+    ctx.fillRect(-r * .25, -r, r * .5, r * .25);
+    ctx.fillRect(-r * .35, -r * .1, r * .7, r * .7);
   } else { // an hourglass: everything slower
     polygon([[-r * .7, -r], [r * .7, -r], [0, 0]]);
     polygon([[-r * .7, r], [r * .7, r], [0, 0]]);
@@ -469,13 +473,13 @@ function drawPlayer() {
   // Blinks while it cannot be hit: 2.5 times a second, below the 3-per-second flash limit.
   let alpha = 1;
   if (s.invulnerable > 0) alpha = reduceMotion ? .5 : (Math.floor(game.time * 5) % 2 ? .3 : 1);
-  for (const x of game.shipXs()) drawShip(x, PLAYER_Y, {alpha});
-  if (s.shield) { // a steady blue ring around the ship(s)
+  drawShip(s.x, PLAYER_Y, {alpha});
+  if (s.shield) { // a steady blue ring around the ship
     ctx.save();
     ctx.globalAlpha = .7;
     ctx.strokeStyle = COLORS.shield;
     ctx.lineWidth = 1.5;
-    ctx.beginPath(); ctx.ellipse(s.x, PLAYER_Y, s.twin ? 22 : 14, 13, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(s.x, PLAYER_Y, 14, 13, 0, 0, Math.PI * 2); ctx.stroke();
     ctx.restore();
   }
 }
@@ -520,28 +524,6 @@ function drawEnemy(e) {
   circle(-1.8, 2, 1);
   circle(1.8, 2, 1);
   ctx.restore();
-  if (e.captive) {
-    const bx = e.x - Math.cos(e.angle) * 12, by = e.y - Math.sin(e.angle) * 12;
-    drawShip(bx, by, {color:COLORS.captive, rotate:e.angle + Math.PI / 2});
-  }
-}
-
-function drawBeam(e) {
-  const half = game.beamWidth(e);
-  if (half <= 0) return;
-  const top = e.y + 6, bottom = PLAYER_Y + 10, height = bottom - top;
-  ctx.save();
-  ctx.globalAlpha = .25;
-  ctx.fillStyle = COLORS.beam;
-  polygon([[e.x - 4, top], [e.x + 4, top], [e.x + half, bottom], [e.x - half, bottom]]);
-  ctx.globalAlpha = .45;
-  ctx.strokeStyle = COLORS.beam;
-  ctx.lineWidth = 1.5;
-  for (let i = 0; i < 6; i++) {
-    const f = (i / 6 + (reduceMotion ? 0 : game.time * .8)) % 1, y = top + f * height, w = 4 + (half - 4) * f;
-    ctx.beginPath(); ctx.moveTo(e.x - w, y); ctx.lineTo(e.x + w, y); ctx.stroke();
-  }
-  ctx.restore();
 }
 
 function flag(x, y, size, color) {
@@ -567,6 +549,7 @@ function drawHud() {
   // Active power-ups below the score: icon and a bar for the time left.
   let px = 14;
   for (const kind of POWER.kinds) {
+    if (kind === 'battery') continue; // works at once, shows in the energy bar
     const left = kind === 'shield' ? (game.ship.shield ? 1 : 0) : game.power[kind] / POWER[kind];
     if (left <= 0) continue;
     powerIcon(kind, px, 28, 4.5);
@@ -587,6 +570,24 @@ function drawHud() {
   ctx.fillText(String(game.wave), W - 8, 6);
   flag(W - 8 - ctx.measureText(String(game.wave)).width - 12, 16, 9, COLORS.text);
   for (let i = 0; i < Math.max(0, game.lives - 1); i++) drawShip(12 + i * 14, H - 9, {size:.6});
+  drawEnergy();
+}
+
+// Energy, bottom right: a bolt and one cell per shot. Coral when low; lights up once when a tap finds it empty.
+// In bonus waves shots are free and the bar is shown faded.
+function drawEnergy() {
+  const cell = 6, gap = 2, right = W - 8, top = H - 13, left = right - ENERGY.max * (cell + gap) + gap;
+  const low = game.energy < ENERGY.low;
+  ctx.save();
+  if (!game.usesEnergy()) ctx.globalAlpha = .35;
+  ctx.fillStyle = low ? COLORS.energyLow : COLORS.energy;
+  polygon([[left - 9, top - 1], [left - 13, top + 4], [left - 10, top + 4], [left - 12, top + 9], [left - 6, top + 2], [left - 9, top + 2], [left - 7, top - 1]]);
+  if (emptyFlash > 0) { ctx.fillStyle = '#f29a8555'; roundRect(left - 15, top - 3, right - left + 18, 14, 3); }
+  for (let i = 0; i < ENERGY.max; i++) {
+    ctx.fillStyle = i < game.energy ? (low ? COLORS.energyLow : COLORS.energy) : COLORS.energyEmpty;
+    roundRect(left + i * (cell + gap), top, cell, 8, 1.5);
+  }
+  ctx.restore();
 }
 
 function centerText(value, y, size, color = COLORS.text) {

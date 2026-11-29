@@ -7,15 +7,15 @@ Stars is the second game in HOLG's **Spielen** (Play) section: an arcade space s
 - **Tap to fire.** Each tap (anywhere on the field or beside it) is one shot at that place: the ship glides below the tapped place and fires when it gets there. A small ring marks where a waiting shot will go. If the ship cannot get there within 2 seconds, it fires from where it is.
 - **Hold and drag to steer** without firing more. The finger's movement is smoothed, so a trembling hand does not make the ship jitter. Only the first finger counts; a second touch (thumb, palm) is ignored.
 - Two volleys can be in the air at once, so wild tapping does not help, aiming does.
+- **Energy** (bar of 10 cells, bottom right): every volley costs one cell, every hit gives it back, and shooting down a leader, a splitter or a mothership core gives one more. So only misses cost. Below 3 cells the bar turns coral and refills by itself, one cell every 1 s / 1.5 s / 2 s depending on the speed level, so nobody is stuck without shots. Tapping with an empty bar only clicks and lights the bar up once. The bar is full at the start of every wave and after a lost ship; in bonus waves shots are free (the bar is faded).
 - **Combo:** hits in a row without a miss raise a multiplier (×2 after 5 hits, ×3 after 10, up to ×5), shown in gold next to the score. A volley that hits nothing ends it, and so does losing a ship. Shots swallowed by the mothership's hull count as neither.
-- **Power-ups:** now and then a shot-down enemy (leaders more often) drops a capsule. Fly below it to catch it: **three shots** fanning out (10 s), a **shield** that takes one hit (blue ring), or **slow time** (6 s, enemies and bullets at half speed, the field turns slightly green). Active ones are shown below the score.
+- **Power-ups:** now and then a shot-down enemy (leaders more often) drops a capsule. Fly below it to catch it: **three shots** fanning out (10 s), a **shield** that takes one hit (blue ring), **slow time** (6 s, enemies and bullets at half speed, the field turns slightly green) or a **battery** that fills the energy bar. Active ones are shown below the score.
 - **Splitters** (turquoise, the middle row from wave 2) break into two fast shards when shot. The shards rush down past the ship on both sides and leave at the bottom.
 - Enemies fly in along curved paths, settle into a swaying formation at the top and break off to dive at the ship. Green and lilac enemies need one hit; gold leaders need two and turn coral after the first. Every enemy is worth double while it is out of the formation.
-- **Capture and rescue:** a leader may dive, stop and lower a blue beam. If the ship stays in the beam, it is carried to the formation (that costs a ship). Shooting that leader frees the ship, which then flies along beside the player's ship as a **twin**: two shots at a time, a wider target. A hit on the twin costs only that half, not a life.
 - **Every 6th wave brings the mothership:** a wide ship swaying at the top with three glowing cores, escorted by one row of drones. Shots on the hull are swallowed; each core needs several hits (more on faster levels and on later visits) and grows darker as it wears down. It fires fans of bullets. Shooting out all three cores gives a large bonus.
 - **Every 4th wave is a bonus wave:** enemies only fly past and never shoot. Afterwards the field shows how many were hit (e.g. `18 / 24`); hitting all of them gives extra points.
 - Start with 3 ships (spare ships are shown bottom left). An extra ship comes at 1,500 points and then every 5,000.
-- After losing a ship, at the start of each wave and after a twin hit, the ship blinks and cannot be hit for a moment.
+- After losing a ship, at the start of each wave and after a shield hit, the ship blinks and cannot be hit for a moment.
 - When the last ship is lost, a large card shows 🏆 (new record) or ★ and the score, with a button to look at the field and one to play again.
 
 On screen there are only numbers and icons: score with combo multiplier and active power-ups (top left), record ★ (top centre), wave with a flag (top right). Points won rise as small numbers from where they were won.
@@ -53,7 +53,7 @@ app/
 ├── css/stars.css     # layout, HOLG look, controls, dialogs
 ├── js/stars.js       # screen: canvas drawing, steering and tapping, controls, dialogs, frame loop
 ├── js/sound.js       # sounds made with WebAudio
-└── js/game.js        # game state without DOM: ship, aimed shots, flights, formation, dives, capture/rescue,
+└── js/game.js        # game state without DOM: ship, aimed shots, energy, flights, formation, dives,
                       # splitters, mothership, power-ups, combo, hits, waves, save
 ```
 

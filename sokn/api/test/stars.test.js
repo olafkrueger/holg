@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { Game, BOSS, COMBO, FORMATION_SIZE, PLAYER_Y, POWER, SHIP, SHOT, TIME, W } from '../../../stars/app/js/game.js';
+import { Game, BOSS, COMBO, ENERGY, FORMATION_SIZE, PLAYER_Y, POWER, SHIP, SHOT, TIME, TUNING, W } from '../../../stars/app/js/game.js';
 import { buildServer } from '../src/server.js';
 import { openDb } from '../src/db.js';
 
@@ -77,11 +77,58 @@ test('the ship fires only when tapped, and keeps to the shot limit', () => {
   assert.equal(game.stats.shots, 0, 'no firing without a tap');
   let most = 0;
   for (let i = 0; i < 180; i++) { game.update(STEP, {fire:true}); most = Math.max(most, game.shots.length); }
-  assert.equal(most, 2, 'two shots at most for one ship');
-  game.ship.twin = true;
-  most = 0;
-  for (let i = 0; i < 180; i++) { game.update(STEP, {fire:true}); most = Math.max(most, game.shots.length); }
-  assert.equal(most, 4, 'twin ship fires two at a time');
+  assert.equal(most, 2, 'two shots at most');
+});
+
+test('each volley costs energy, a hit gives it back, and an empty ship only clicks', () => {
+  const game = playing(0, ['drone']);
+  game.update(STEP);
+  assert.equal(game.energy, ENERGY.max);
+  game.update(STEP, {fire:true});
+  assert.equal(game.energy, ENERGY.max - 1, 'a shot costs one');
+  game.shots = [];
+  const drone = game.enemies[0];
+  game.update(STEP, {fire:drone.x, targetX:drone.x});
+  run(game, 1.5, g => ({targetX:drone.x}));
+  assert.equal(game.enemies.length, 0);
+  assert.equal(game.energy, ENERGY.max - 1, 'the hit gave its energy back');
+
+  game.energy = 0;
+  game.update(STEP, {fire:true});
+  assert.equal(game.shots.length, 0, 'no shot without energy');
+  assert.ok(game.drainEvents().some(e => e.type === 'empty'));
+});
+
+test('low energy refills slowly by itself, faster on the slow level', () => {
+  const refilled = level => {
+    const game = playing(level, ['drone']);
+    game.enemies[0].state = 'wait';
+    game.energy = 0;
+    run(game, 3);
+    return game.energy;
+  };
+  assert.equal(refilled(0), Math.floor(3 / TUNING[0].refill));
+  assert.ok(refilled(0) > refilled(2));
+  const game = playing(0, ['drone']);
+  game.enemies[0].state = 'wait';
+  game.energy = ENERGY.low;
+  run(game, 5);
+  assert.equal(game.energy, ENERGY.low, 'it never refills above the low mark by itself');
+});
+
+test('energy is full at each wave, after a lost ship, and not used in bonus waves', () => {
+  const game = playing(0, ['drone']);
+  game.enemies[0].state = 'wait';
+  game.energy = 1;
+  game.bullets = [{x:game.ship.x, y:PLAYER_Y, vx:0, vy:0}];
+  game.update(STEP);
+  run(game, TIME.respawn + .1);
+  assert.equal(game.energy, ENERGY.max, 'a new ship starts full');
+  const bonus = new Game({rng:seeded(4), from:{wave:4, score:0, lives:3, nextExtra:1500}});
+  run(bonus, TIME.ready + .1);
+  bonus.update(STEP, {fire:true});
+  assert.equal(bonus.shots.length, 1);
+  assert.equal(bonus.energy, ENERGY.max, 'shots are free in a bonus wave');
 });
 
 test('a tap sends the ship below the tapped place and fires once it is there', () => {
@@ -150,6 +197,11 @@ test('power-ups fall, are caught by flying below them and work', () => {
   game.update(STEP);
   assert.equal(game.lives, 3, 'the shield takes the hit');
   assert.equal(game.ship.shield, false);
+
+  game.energy = 2;
+  game.drops = [{x:game.ship.x, y:PLAYER_Y - 2, kind:'battery'}];
+  game.update(STEP);
+  assert.equal(game.energy, ENERGY.max, 'the battery fills the energy');
 
   game.drops = [{x:game.ship.x, y:PLAYER_Y - 2, kind:'slow'}];
   game.update(STEP);
@@ -224,28 +276,6 @@ test('losing a ship costs a life, then the new ship cannot be hit for a while', 
   game.update(STEP);
   assert.equal(game.lives, 2, 'not hit while invulnerable');
   assert.equal(game.ship.state, 'alive');
-});
-
-test('a leader can capture the ship, and shooting it frees the ship as a twin', () => {
-  const game = playing(0, ['leader']);
-  const boss = game.enemies[0];
-  Object.assign(boss, {state:'beam', beam:1, capture:true, x:game.ship.x, y:160});
-  game.update(STEP);
-  assert.equal(game.ship.state, 'captured');
-  run(game, 4);
-  assert.equal(boss.captive, true, 'the leader holds the captured ship');
-  assert.equal(game.lives, 2, 'the captured ship counts as lost');
-  for (let i = 0; i < 60 * 25 && !game.ship.twin; i++) game.update(STEP, {targetX:game.enemies[0]?.x ?? W / 2, fire:game.enemies[0]?.x});
-  assert.ok(!game.enemies.includes(boss), 'leader shot down');
-  assert.equal(game.ship.twin, true, 'freed ship joined as a twin');
-  assert.equal(game.shipXs().length, 2);
-
-  game.phase = 'play';
-  game.ship.invulnerable = 0;
-  game.bullets = [{x:game.shipXs()[0], y:PLAYER_Y, vx:0, vy:0}];
-  game.update(STEP);
-  assert.equal(game.ship.twin, false, 'a hit on the twin loses only one ship');
-  assert.equal(game.lives, 2);
 });
 
 test('a wave is cleared when every enemy is gone, then the next one starts', () => {

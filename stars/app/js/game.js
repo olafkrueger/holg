@@ -1,4 +1,4 @@
-// HOLG Stars – game state without DOM: ship, aimed shots, enemy flights, formation, dives, capture and rescue,
+// HOLG Stars – game state without DOM: ship, aimed shots, energy, enemy flights, formation, dives,
 // splitters, the mothership, power-ups, combo, collisions, waves, scoring and save/restore.
 // Runs on a fixed time step in a logical field of W × H units.
 // Random numbers come from an injectable source, so a run can be repeated exactly in tests.
@@ -17,25 +17,29 @@ export const KINDS = {
 };
 // Per speed level. Level 0 is meant for slow reactions: one diver at a time, few and slow bullets.
 export const TUNING = [
-  {pace:.55, diveEvery:4.5, divers:1, shootChance:.35, shots:1, bulletSpeed:55, bullets:2, captureChance:.3, coreHp:3, salvoEvery:3.4, salvo:3},
-  {pace:.75, diveEvery:3, divers:2, shootChance:.65, shots:1, bulletSpeed:75, bullets:4, captureChance:.3, coreHp:4, salvoEvery:2.5, salvo:4},
-  {pace:1, diveEvery:1.8, divers:3, shootChance:.9, shots:2, bulletSpeed:100, bullets:6, captureChance:.35, coreHp:5, salvoEvery:1.8, salvo:5}
+  {pace:.55, diveEvery:4.5, divers:1, shootChance:.35, shots:1, bulletSpeed:55, bullets:2, refill:1, coreHp:3, salvoEvery:3.4, salvo:3},
+  {pace:.75, diveEvery:3, divers:2, shootChance:.65, shots:1, bulletSpeed:75, bullets:4, refill:1.5, coreHp:4, salvoEvery:2.5, salvo:4},
+  {pace:1, diveEvery:1.8, divers:3, shootChance:.9, shots:2, bulletSpeed:100, bullets:6, refill:2, coreHp:5, salvoEvery:1.8, salvo:5}
 ];
 // The ship is hit only inside a box smaller than its drawing; enemies are hit generously.
-export const SHIP = {speed:130, deadZone:1, margin:12, twinGap:8, hitX:4, hitY:5};
-export const TIME = {ready:2, cleared:2.2, respawn:2, invulnerable:3, twinHit:1.5, shieldHit:1.2, beam:3, beamOpen:.6, beamClose:.3};
+export const SHIP = {speed:130, deadZone:1, margin:12, hitX:4, hitY:5};
+export const TIME = {ready:2, cleared:2.2, respawn:2, invulnerable:3, shieldHit:1.2};
 // A tap asks for one shot at the tapped place: it is fired once the ship is below it (or after `aimWait`).
 // At most `volleys` volleys are in the air at once, so wild tapping does not help, aiming does.
 export const SHOT = {speed:260, every:.12, volleys:2, aimTolerance:3, aimWait:2, spread:55};
 // Falling power-ups: caught by flying below them.
-export const POWER = {kinds:['triple', 'shield', 'slow'], chance:.08, leaderChance:.3, fall:42, catchX:12, catchY:10, triple:10, slow:6, slowFactor:.5};
+export const POWER = {kinds:['triple', 'shield', 'slow', 'battery'], chance:.08, leaderChance:.3, fall:42, catchX:12, catchY:10, triple:10, slow:6, slowFactor:.5};
+// Energy: each volley costs one, each hit gives one back (a kill of a leader, splitter or mothership core one more),
+// so only misses cost. Below `low` it slowly refills by itself (every `refill` seconds of the level), so nobody is
+// stuck without shots. Full at the start of each wave and after a lost ship; bonus waves do not use it.
+export const ENERGY = {max:10, low:3};
 // Hits in a row without a miss raise the multiplier by one every `step` hits.
 export const COMBO = {step:5, max:5};
 export const BOSS = {y:70, enterSpeed:40, sway:62, swaySpeed:.55, cores:[-20, 0, 20], coreY:7, coreR:6, hullX:32, hullY:13,
   corePoints:100, points:500, down:1.4};
 const LIVES = 3, MAX_LIVES = 6, FIRST_EXTRA = 1500, EXTRA_EVERY = 5000, PERFECT_BONUS = 300;
-const BEAM_Y = 160, BEAM_HALF = 22, TOP = 44, COL = 18, ROW = 18;
-const VISIBLE = new Set(['enter', 'home', 'formation', 'dive', 'beam']);
+const TOP = 44, COL = 18, ROW = 18;
+const VISIBLE = new Set(['enter', 'home', 'formation', 'dive']);
 
 const cols = n => Array.from({length:n}, (_, i) => i - (n - 1) / 2);
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
@@ -81,7 +85,9 @@ export class Game {
     this.lives = from?.lives ?? LIVES;
     this.wave = from?.wave ?? 1;
     this.nextExtra = from?.nextExtra ?? FIRST_EXTRA;
-    this.ship = {x:W / 2, state:'alive', twin:!!from?.twin, shield:false, invulnerable:0, respawn:0};
+    this.ship = {x:W / 2, state:'alive', shield:false, invulnerable:0, respawn:0};
+    this.energy = ENERGY.max;
+    this.energyTime = 0;
     this.time = 0;
     this.sway = 0;
     this.fireTime = 0;
@@ -102,20 +108,8 @@ export class Game {
   emit(type, data = {}) { this.events.push({type, ...data}); }
   drainEvents() { const events = this.events; this.events = []; return events; }
   slotPos(slot) { return {x:W / 2 + slot.col * COL + this.sway, y:TOP + slot.row * ROW}; }
-  shipXs() {
-    const {x, twin} = this.ship;
-    return twin ? [x - SHIP.twinGap, x + SHIP.twinGap] : [x];
-  }
-  shipEdge() { return SHIP.margin + (this.ship.twin ? SHIP.twinGap : 0); }
   visible(enemy) { return VISIBLE.has(enemy.state); }
-
-  // Half-width of a leader's beam at the ship's height; 0 while closed.
-  beamWidth(enemy) {
-    if (enemy.state !== 'beam') return 0;
-    if (this.carry?.leader === enemy.id) return BEAM_HALF;
-    const open = clamp(enemy.beam / TIME.beamOpen, 0, 1), close = clamp((TIME.beam - enemy.beam) / TIME.beamClose, 0, 1);
-    return BEAM_HALF * Math.min(open, close);
-  }
+  usesEnergy() { return !this.bonus; }
 
   // ---- Waves ----
   startWave() {
@@ -130,13 +124,13 @@ export class Game {
     this.bullets = [];
     this.drops = [];
     this.aim = null;
-    this.carry = null;
-    this.rescue = null;
+    this.energy = ENERGY.max;
+    this.energyTime = 0;
     this.phase = 'ready';
     this.phaseTime = TIME.ready;
     this.diveTime = this.tuning().diveEvery;
     Object.assign(this.ship, {state:'alive', invulnerable:TIME.ready + 1, respawn:0});
-    this.snapshot = {wave:this.wave, score:this.score, lives:this.lives, twin:this.ship.twin, nextExtra:this.nextExtra};
+    this.snapshot = {wave:this.wave, score:this.score, lives:this.lives, nextExtra:this.nextExtra};
     this.emit('waveStart', {wave:this.wave, bonus:this.bonus, boss:this.bossWave});
   }
 
@@ -168,7 +162,7 @@ export class Game {
   makeEnemy(kind, {slot = null, path, delay = 0, hp = KINDS[kind].hp}) {
     return {
       id:this.nextId++, kind, hp, hit:false, slot, x:path.pts[0].x, y:path.pts[0].y, angle:Math.PI / 2,
-      state:'wait', wait:delay, path, dist:0, seg:0, exit:!slot, captive:false, capture:false, beam:0, shotsLeft:0, fireY:0
+      state:'wait', wait:delay, path, dist:0, seg:0, exit:!slot, shotsLeft:0, fireY:0
     };
   }
 
@@ -199,6 +193,7 @@ export class Game {
     if (this.phase === 'ready' && (this.phaseTime -= dt) <= 0) this.phase = 'play';
     if (this.phase === 'cleared' && (this.phaseTime -= dt) <= 0) { this.wave++; this.startWave(); return; }
     this.tickPowers(dt);
+    this.refill(dt);
     if (input.fire !== undefined && input.fire !== null && input.fire !== false) this.requestFire(input.fire);
     this.moveShip(dt, input);
     this.fire(dt);
@@ -208,10 +203,8 @@ export class Game {
     this.moveBoss(dt);
     this.moveBullets(dt);
     this.moveDrops(dt);
-    this.moveCarry(dt);
-    this.moveRescue(dt);
     this.collide();
-    if (this.phase === 'play' && !this.enemies.length && !this.boss && !this.carry && !this.rescue) this.clearWave();
+    if (this.phase === 'play' && !this.enemies.length && !this.boss) this.clearWave();
   }
 
   // ---- Ship ----
@@ -221,6 +214,7 @@ export class Game {
     if (s.state === 'dead' && (s.respawn -= dt) <= 0) {
       Object.assign(s, {state:'alive', x:W / 2, invulnerable:TIME.invulnerable});
       this.bullets = [];
+      this.energy = ENERGY.max;
       this.emit('respawn');
     }
     if (s.state !== 'alive') return;
@@ -230,15 +224,13 @@ export class Game {
       const dx = targetX - s.x;
       if (Math.abs(dx) > SHIP.deadZone) s.x += Math.sign(dx) * Math.min(Math.abs(dx), max);
     }
-    const edge = this.shipEdge();
-    s.x = clamp(s.x, edge, W - edge);
+    s.x = clamp(s.x, SHIP.margin, W - SHIP.margin);
   }
 
   // A tap asks for a shot; a newer tap replaces one that is still waiting.
   requestFire(at) {
     if (this.ship.state !== 'alive') return;
-    const edge = this.shipEdge();
-    this.aim = {x: typeof at === 'number' ? clamp(at, edge, W - edge) : null, wait:SHOT.aimWait};
+    this.aim = {x: typeof at === 'number' ? clamp(at, SHIP.margin, W - SHIP.margin) : null, wait:SHOT.aimWait};
   }
 
   // Fires the waiting shot once the ship is below the tapped place, the cooldown is over and a volley is free.
@@ -256,10 +248,14 @@ export class Game {
       return;
     }
     this.aim = null;
+    if (this.usesEnergy()) {
+      if (this.energy < 1) { this.emit('empty'); return; } // out of energy: the tap only clicks
+      this.energy--;
+    }
     const volley = {left:0, hit:false, blocked:false};
     const spread = this.power.triple > 0 ? [-1, 0, 1] : [0];
-    for (const x of this.shipXs()) for (const side of spread) {
-      this.shots.push({x, y:PLAYER_Y - 9, vx:side * SHOT.spread, volley});
+    for (const side of spread) {
+      this.shots.push({x:this.ship.x, y:PLAYER_Y - 9, vx:side * SHOT.spread, volley});
       volley.left++;
     }
     this.fireTime = SHOT.every;
@@ -286,8 +282,21 @@ export class Game {
     }
   }
 
-  // A hit by the player's shot counts toward the combo.
+  // Below the low mark, energy slowly comes back by itself.
+  refill(dt) {
+    if (!this.usesEnergy() || this.energy >= ENERGY.low || this.ship.state !== 'alive') { this.energyTime = 0; return; }
+    if ((this.energyTime += dt) < this.tuning().refill) return;
+    this.energyTime = 0;
+    this.gainEnergy(1);
+  }
+
+  gainEnergy(n) {
+    if (this.usesEnergy()) this.energy = Math.min(ENERGY.max, this.energy + n);
+  }
+
+  // A hit by the player's shot counts toward the combo and gives its energy back.
   scoreHit() {
+    this.gainEnergy(1);
     const before = this.multiplier();
     this.combo++;
     const now = this.multiplier();
@@ -296,7 +305,7 @@ export class Game {
 
   loseShip() {
     this.lives--;
-    Object.assign(this.ship, {state:'dead', respawn:TIME.respawn, twin:false, shield:false});
+    Object.assign(this.ship, {state:'dead', respawn:TIME.respawn, shield:false});
     this.shots = [];
     this.aim = null;
     this.combo = 0;
@@ -308,8 +317,8 @@ export class Game {
     }
   }
 
-  shipHit(index) {
-    const s = this.ship, x = this.shipXs()[index];
+  shipHit() {
+    const s = this.ship, x = s.x;
     if (s.shield) { // the shield takes the hit and is gone
       s.shield = false;
       s.invulnerable = TIME.shieldHit;
@@ -317,12 +326,6 @@ export class Game {
       return;
     }
     this.emit('shipHit', {x, y:PLAYER_Y});
-    if (s.twin) { // the other ship flies on alone
-      s.x = this.shipXs()[1 - index];
-      s.twin = false;
-      s.invulnerable = TIME.twinHit;
-      return;
-    }
     this.loseShip();
   }
 
@@ -335,7 +338,8 @@ export class Game {
 
   maybeDrop(enemy) {
     if (this.drops.length || this.rng() >= (enemy.kind === 'leader' ? POWER.leaderChance : POWER.chance)) return;
-    const kinds = POWER.kinds.filter(kind => !(kind === 'shield' && this.ship.shield));
+    const kinds = POWER.kinds.filter(kind => !(kind === 'shield' && this.ship.shield) &&
+      !(kind === 'battery' && (!this.usesEnergy() || this.energy >= ENERGY.max - 2)));
     this.drops.push({x:enemy.x, y:enemy.y, kind:kinds[Math.floor(this.rng() * kinds.length)]});
     this.emit('drop');
   }
@@ -344,8 +348,7 @@ export class Game {
     const s = this.ship;
     for (const drop of [...this.drops]) {
       drop.y += POWER.fall * dt;
-      const caught = s.state === 'alive' && Math.abs(drop.y - PLAYER_Y) < POWER.catchY &&
-        this.shipXs().some(x => Math.abs(x - drop.x) < POWER.catchX);
+      const caught = s.state === 'alive' && Math.abs(drop.y - PLAYER_Y) < POWER.catchY && Math.abs(s.x - drop.x) < POWER.catchX;
       if (caught) { this.drops.splice(this.drops.indexOf(drop), 1); this.catchPower(drop); }
     }
     this.drops = this.drops.filter(drop => drop.y < H + 10);
@@ -353,6 +356,7 @@ export class Game {
 
   catchPower(drop) {
     if (drop.kind === 'shield') this.ship.shield = true;
+    else if (drop.kind === 'battery') this.energy = ENERGY.max;
     else this.power[drop.kind] = POWER[drop.kind];
     this.emit('powerUp', {kind:drop.kind, x:drop.x, y:drop.y});
   }
@@ -388,29 +392,20 @@ export class Game {
     if (this.bonus || this.ship.state !== 'alive' || (this.diveTime -= dt) > 0) return;
     const tune = this.tuning();
     this.diveTime = tune.diveEvery * (.7 + this.rng() * .6) / (1 + Math.min(this.wave - 1, 10) * .05);
-    if (this.enemies.filter(e => e.kind !== 'shard' && (e.state === 'dive' || e.state === 'beam')).length >= tune.divers) return;
+    if (this.enemies.filter(e => e.kind !== 'shard' && e.state === 'dive').length >= tune.divers) return;
     const ready = this.enemies.filter(e => e.state === 'formation');
     if (!ready.length) return;
-    const enemy = ready[Math.floor(this.rng() * ready.length)];
-    const canCapture = enemy.kind === 'leader' && !this.ship.twin && !this.carry && !this.rescue &&
-      !this.enemies.some(e => e.captive || e.capture);
-    this.dive(enemy, canCapture && this.rng() < tune.captureChance);
+    this.dive(ready[Math.floor(this.rng() * ready.length)]);
   }
 
-  dive(enemy, capture = false) {
+  dive(enemy) {
     const side = enemy.x < W / 2 ? -1 : 1, {x, y} = enemy, px = this.ship.x;
     const start = [[x, y], [x + side * 10, y - 14], [x + side * 24, y - 2], [x + side * 18, y + 30]];
-    Object.assign(enemy, {capture, beam:0, shotsLeft:0});
-    if (capture) {
-      const bx = clamp(px, 20, W - 20);
-      this.setPath(enemy, [...start, [(x + bx) / 2, BEAM_Y - 40], [bx, BEAM_Y]], 'dive');
-    } else {
-      const tune = this.tuning(), aim = clamp(px + (this.rng() - .5) * 50, 16, W - 16);
-      this.setPath(enemy, [...start, [(x + aim) / 2, 150], [aim, 215], [aim - side * 24, 255], [aim - side * 40, H + 24]], 'dive');
-      enemy.shotsLeft = this.rng() < tune.shootChance ? tune.shots : 0;
-      enemy.fireY = 90 + this.rng() * 50;
-    }
-    this.emit('dive', {id:enemy.id, capture});
+    const tune = this.tuning(), aim = clamp(px + (this.rng() - .5) * 50, 16, W - 16);
+    this.setPath(enemy, [...start, [(x + aim) / 2, 150], [aim, 215], [aim - side * 24, 255], [aim - side * 40, H + 24]], 'dive');
+    enemy.shotsLeft = this.rng() < tune.shootChance ? tune.shots : 0;
+    enemy.fireY = 90 + this.rng() * 50;
+    this.emit('dive', {id:enemy.id});
   }
 
   // A shot splitter breaks into two fast shards that rush past the ship on either side and leave at the bottom.
@@ -450,12 +445,8 @@ export class Game {
         case 'dive':
           if (this.follow(enemy, (enemy.kind === 'shard' ? 150 : 100) * pace * dt)) {
             if (enemy.exit) this.remove(enemy);
-            else if (enemy.capture) Object.assign(enemy, {state:'beam', beam:0, angle:Math.PI / 2});
             else Object.assign(enemy, {x:this.slotPos(enemy.slot).x, y:-16, state:'home'}); // re-enters from the top
           } else this.enemyFire(enemy);
-          break;
-        case 'beam':
-          this.updateBeam(enemy, dt);
           break;
       }
     }
@@ -525,6 +516,7 @@ export class Game {
       if (core.hp > 0) { this.emit('bossHit', {x, y}); return true; }
       const points = BOSS.corePoints * this.multiplier();
       this.addScore(points);
+      this.gainEnergy(1);
       this.emit('bossCore', {x, y, points});
       if (b.cores.every(c => c.hp <= 0)) {
         const bonus = BOSS.points * this.multiplier();
@@ -544,51 +536,6 @@ export class Game {
     return false;
   }
 
-  // ---- Capture and rescue ----
-  updateBeam(enemy, dt) {
-    enemy.beam += dt;
-    if (this.carry?.leader === enemy.id) return; // waits for the ship it caught
-    if (enemy.beam >= TIME.beam) { enemy.capture = false; enemy.state = 'home'; return; }
-    const s = this.ship;
-    if (s.state === 'alive' && !s.twin && s.invulnerable <= 0 && enemy.beam > TIME.beamOpen &&
-        enemy.beam < TIME.beam - TIME.beamClose && Math.abs(s.x - enemy.x) < BEAM_HALF * .8) {
-      s.state = 'captured';
-      this.carry = {x:s.x, y:PLAYER_Y, leader:enemy.id};
-      this.shots = [];
-      this.aim = null;
-      this.emit('capture', {x:s.x});
-    }
-  }
-
-  moveCarry(dt) {
-    if (!this.carry) return;
-    const c = this.carry, leader = this.enemies.find(e => e.id === c.leader);
-    if (!leader) { this.carry = null; this.loseShip(); return; }
-    c.y -= 50 * dt;
-    c.x += clamp(leader.x - c.x, -50 * dt, 50 * dt);
-    if (c.y > leader.y + 10) return;
-    this.carry = null;
-    Object.assign(leader, {captive:true, capture:false, state:'home'});
-    this.emit('captured');
-    this.loseShip();
-  }
-
-  moveRescue(dt) {
-    if (!this.rescue) return;
-    const r = this.rescue, s = this.ship, alive = s.state === 'alive';
-    const ty = alive ? PLAYER_Y : 200;
-    r.y += clamp(ty - r.y, -70 * dt, 70 * dt);
-    if (!alive) return;
-    const tx = s.x + SHIP.twinGap;
-    r.x += clamp(tx - r.x, -70 * dt, 70 * dt);
-    if (Math.abs(r.y - PLAYER_Y) < 1 && Math.abs(r.x - tx) < 2) {
-      this.rescue = null;
-      s.twin = true;
-      s.x = clamp(s.x + SHIP.twinGap, SHIP.margin + SHIP.twinGap, W - SHIP.margin - SHIP.twinGap);
-      this.emit('rescue');
-    }
-  }
-
   // ---- Hits ----
   collide() {
     for (const shot of [...this.shots]) {
@@ -602,17 +549,13 @@ export class Game {
     }
     const s = this.ship;
     if (s.state !== 'alive' || s.invulnerable > 0) return;
-    const xs = this.shipXs();
-    for (let i = 0; i < xs.length; i++) {
-      const bullet = this.bullets.find(b => Math.abs(b.x - xs[i]) < SHIP.hitX && Math.abs(b.y - PLAYER_Y) < SHIP.hitY);
-      const body = this.enemies.find(e => this.visible(e) &&
-        Math.abs(e.x - xs[i]) < SHIP.hitX + 5 && Math.abs(e.y - PLAYER_Y) < SHIP.hitY + 5);
-      if (!bullet && !body) continue;
-      if (bullet) this.bullets.splice(this.bullets.indexOf(bullet), 1);
-      if (body) { body.hp = 1; this.damage(body, false); }
-      this.shipHit(i);
-      return;
-    }
+    const bullet = this.bullets.find(b => Math.abs(b.x - s.x) < SHIP.hitX && Math.abs(b.y - PLAYER_Y) < SHIP.hitY);
+    const body = this.enemies.find(e => this.visible(e) &&
+      Math.abs(e.x - s.x) < SHIP.hitX + 5 && Math.abs(e.y - PLAYER_Y) < SHIP.hitY + 5);
+    if (!bullet && !body) return;
+    if (bullet) this.bullets.splice(this.bullets.indexOf(bullet), 1);
+    if (body) { body.hp = 1; this.damage(body, false); }
+    this.shipHit();
   }
 
   damage(enemy, byShot) {
@@ -623,10 +566,10 @@ export class Game {
     const points = KINDS[enemy.kind].points * (enemy.state === 'formation' ? 1 : 2) * (byShot ? this.multiplier() : 1);
     this.addScore(points);
     if (this.bonus) this.bonusHits++;
-    if (enemy.captive) this.rescue = {x:enemy.x, y:enemy.y - 12};
     this.remove(enemy);
-    this.emit('enemyDown', {x:enemy.x, y:enemy.y, kind:enemy.kind, captive:enemy.captive, points});
+    this.emit('enemyDown', {x:enemy.x, y:enemy.y, kind:enemy.kind, points});
     if (byShot) {
+      if (enemy.kind === 'leader' || enemy.kind === 'splitter') this.gainEnergy(1);
       if (enemy.kind === 'splitter') this.split(enemy);
       this.maybeDrop(enemy);
     }
@@ -653,7 +596,7 @@ export class Game {
       const whole = n => Number.isInteger(n) && n >= 0;
       if (d?.version === 1 && whole(d.wave) && d.wave >= 1 && whole(d.score) && whole(d.lives) && d.lives >= 1 &&
           d.lives <= MAX_LIVES && whole(d.nextExtra) && d.nextExtra > d.score) {
-        return new Game({...options, from:{wave:d.wave, score:d.score, lives:d.lives, twin:d.twin === true, nextExtra:d.nextExtra}});
+        return new Game({...options, from:{wave:d.wave, score:d.score, lives:d.lives, nextExtra:d.nextExtra}});
       }
     } catch { /* unreadable save: start fresh */ }
     return new Game(options);
