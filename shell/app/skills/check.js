@@ -13,12 +13,10 @@ export const CAN_DO = 5; // 5 of 6 with 4 options: pure guessing gets there in f
 export const PARTLY = 3;
 // The sun is up from 6 to 18 o'clock in the sun pictures, as in the sun view of the visits calendar.
 export const isNight = hour => hour < 6 || hour > 18;
-// Around midnight the moon stands at the very edge of the picture and would be cut off, so these hours are not used.
-export const SUN_HOURS = [...Array(24).keys()].filter(hour => ![23, 0, 1, 2].includes(hour));
 export const MIN_HOURS_APART = 4; // sun pictures closer together than this are hard to tell apart
 const hoursApart = (a, b) => Math.min(Math.abs(a - b), 24 - Math.abs(a - b));
 // Target hours for the six digital clock tasks: spread over the whole day.
-const DAY_PARTS = [[6, 7, 8, 9], [10, 11, 12], [13, 14, 15, 16], [17, 18], [19, 20, 21, 22], [3, 4, 5]];
+const DAY_PARTS = [[6, 7, 8, 9], [10, 11, 12], [13, 14, 15, 16], [17, 18], [19, 20, 21, 22], [23, 0, 1, 2, 3, 4, 5]];
 // Capital letters whose small letter looks different, and small letters that are easily mixed up with each other.
 const LETTERS = 'ABDEGHNQRTFM'.split('');
 const LOOKALIKES = [['b', 'd', 'p', 'q', 'g'], ['n', 'm', 'h', 'u', 'r'], ['a', 'e', 'o', 'c'], ['t', 'f', 'l', 'i']];
@@ -130,7 +128,7 @@ const builders = {
       // Picking at random can run into a corner where no fourth time fits; then it simply starts again.
       do {
         picked = [hour];
-        for (const other of shuffle(SUN_HOURS, random)) {
+        for (const other of shuffle([...Array(24).keys()], random)) {
           if (picked.length === OPTIONS) break;
           if (picked.every(time => hoursApart(time, other) >= MIN_HOURS_APART) &&
               !(isNight(other) && picked.some(isNight))) picked.push(other);

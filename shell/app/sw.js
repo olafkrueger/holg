@@ -1,4 +1,4 @@
-const CACHE = 'holg-shell-v20';
+const CACHE = 'holg-shell-v22';
 const CORE = ['/holg/', '/holg/play/', '/holg/shell.css', '/holg/shell.js', '/holg/speech.js',
   '/holg/communicate/', '/holg/communicate/communicate.css', '/holg/communicate/communicate.js',
   '/holg/communicate/menu.js', '/holg/communicate/menu.json',
