@@ -2,6 +2,8 @@
 // Language buttons and the theme picker in the header come from /holg/shell.js.
 const text = {
   de: {
+    stat1:'Tipps bis zum ganzen Satz', stat2:'Wörter, die man lesen muss', stat3:'Farbwelten zur Wahl', stat4:'Hand reicht für alles',
+    marquee:['Bilder statt Text','Mitteilen','Besuche','Was ich kann','Üben','Schach','Sterne','Offline','Eine Hand reicht'],
     navFeatures:'Funktionen', navHow:'So geht’s', navThemes:'Farben', navFaq:'Fragen',
     heroPill:'Für das Leben nach dem Schlaganfall', heroTitle1:'Sagen, was zählt –', heroTitle2:'auch ohne Worte.',
     heroLead:'HOLG ist eine Sammlung ruhiger Apps für Menschen, die nach einem Schlaganfall nicht mehr sprechen oder lesen können – und für alle, die sie begleiten. Bilder statt Text, ein Tipp statt vieler Schritte.',
@@ -52,6 +54,8 @@ const text = {
     footer:'HOLG – Schritt für Schritt, in deinem Tempo.', footerApp:'Zur App', footerFamily:'Für Angehörige'
   },
   en: {
+    stat1:'taps to a whole sentence', stat2:'words you have to read', stat3:'colour worlds to choose from', stat4:'hand is enough for everything',
+    marquee:['Pictures, not text','Communicate','Visits','What I can do','Practise','Chess','Stars','Offline','One hand is enough'],
     navFeatures:'Features', navHow:'How it works', navThemes:'Colours', navFaq:'Questions',
     heroPill:'For life after a stroke', heroTitle1:'Say what matters –', heroTitle2:'even without words.',
     heroLead:'HOLG is a set of calm apps for people who can no longer speak or read after a stroke – and for everyone who supports them. Pictures instead of text, one tap instead of many steps.',
@@ -111,6 +115,9 @@ let statusKey = '';
 function translate() {
   const words = text[language];
   document.querySelectorAll('[data-w]').forEach(element => { element.textContent = words[element.dataset.w]; });
+  // The band repeats its words twice so it can loop without a gap.
+  const band = words.marquee.map(word => `<span>${word}</span><b>✳</b>`).join('');
+  document.querySelector('.marquee-track').innerHTML = band + band;
   showDemoState();
 }
 document.addEventListener('holg:language', event => { language = event.detail === 'en' ? 'en' : 'de'; translate(); });
@@ -176,12 +183,19 @@ document.querySelectorAll('[data-pick-theme]').forEach(card => card.addEventList
 document.addEventListener('holg:theme', markThemes);
 markThemes();
 
+// A light that follows the pointer over the feature cards.
+document.querySelectorAll('.feature').forEach(card => card.addEventListener('pointermove', event => {
+  const box = card.getBoundingClientRect();
+  card.style.setProperty('--mx', `${event.clientX - box.left}px`);
+  card.style.setProperty('--my', `${event.clientY - box.top}px`);
+}));
+
 // Gentle reveal while scrolling (skipped when the device asks for less motion).
 if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
   const observer = new IntersectionObserver(entries => entries.forEach(entry => {
     if (entry.isIntersecting) { entry.target.classList.add('shown'); observer.unobserve(entry.target); }
   }), {rootMargin:'0px 0px -10% 0px'});
-  document.querySelectorAll('.block, .audience, .demo-panel').forEach(section => { section.classList.add('reveal'); observer.observe(section); });
+  document.querySelectorAll('.block, .audience, .stats, .demo-panel').forEach(section => { section.classList.add('reveal'); observer.observe(section); });
 }
 
 translate();

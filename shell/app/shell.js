@@ -15,7 +15,9 @@ const translations = {
     footer:'Schritt für Schritt, in deinem Tempo.',
     configError:'HOLG konnte nicht geladen werden. Bitte versuche es erneut oder bitte jemanden um Hilfe.',
     themeLabel:'Farben wählen', sand:'Sand', nacht:'Nacht', wald:'Wald', konfetti:'Konfetti', kontrast:'Kontrast',
-    about:'Über HOLG', demoNote:'Demo – alles darf ausprobiert werden', demoEnd:'Demo beenden', demoAbout:'Wie funktioniert HOLG?', demoFamily:'Ansicht für Angehörige'
+    about:'Über HOLG', demoNote:'Demo – alles darf ausprobiert werden', demoEnd:'Demo beenden', demoAbout:'Wie funktioniert HOLG?', demoFamily:'Ansicht für Angehörige',
+    today:'Heute', tomorrow:'Morgen', clock:'Uhr',
+    phrases:[['Ich habe Hunger.','Ja!'],['Ich möchte raus.','Gute Idee.'],['Mir ist kalt.','Ich hole eine Decke.'],['Ich bin müde.','Ruh dich aus.']]
   },
   en: {
     eyebrow:'IT’S GOOD TO SEE YOU', greeting:'Hello', intro:'What would you like to do today?',
@@ -33,7 +35,9 @@ const translations = {
     footer:'Step by step, at your own pace.',
     configError:'HOLG could not be loaded. Please try again or ask someone for help.',
     themeLabel:'Choose colours', sand:'Sand', nacht:'Night', wald:'Forest', konfetti:'Confetti', kontrast:'Contrast',
-    about:'About HOLG', demoNote:'Demo – try anything you like', demoEnd:'End demo', demoAbout:'How does HOLG work?', demoFamily:'Family view'
+    about:'About HOLG', demoNote:'Demo – try anything you like', demoEnd:'End demo', demoAbout:'How does HOLG work?', demoFamily:'Family view',
+    today:'Today', tomorrow:'Tomorrow', clock:'',
+    phrases:[['I’m hungry.','Yes!'],['I’d like to go out.','Good idea.'],['I’m cold.','I’ll get a blanket.'],['I’m tired.','Have a rest.']]
   }
 };
 
@@ -79,6 +83,9 @@ function addThemePicker() {
   document.addEventListener('keydown', event => { if (event.key === 'Escape' && !menu.hidden) { open(false); toggle.focus(); } });
 }
 addThemePicker();
+
+// Every hero panel gets the moving colour light (the start page has it in its markup).
+document.querySelectorAll('.intro:not(:has(.aurora))').forEach(intro => intro.insertAdjacentHTML('afterbegin', '<span class="aurora" aria-hidden="true"><i></i><i></i><i></i></span>'));
 
 // Shown on every page while this device runs a demo (the server says so in config.json).
 function addDemoBar() {
@@ -151,6 +158,92 @@ async function loadProfile() {
   }
 }
 loadProfile();
+
+// Start page: a large clock, example sentences on Mitteilen, the next visit on Besuche, and cards that tilt towards the pointer.
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const pad = n => String(n).padStart(2, '0');
+const dateKey = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+
+function showClock() {
+  const time = document.querySelector('.now-time');
+  if (!time) return;
+  const now = new Date();
+  time.textContent = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
+  time.dateTime = now.toISOString();
+  document.querySelector('.now-date').textContent = now.toLocaleDateString(language === 'en' ? 'en-GB' : 'de-DE', {weekday:'long', day:'numeric', month:'long'});
+}
+
+let phraseIndex = 0;
+function showPhrase(animate) {
+  const [a, b] = [document.querySelector('.phrase-a'), document.querySelector('.phrase-b')];
+  if (!a) return;
+  const pair = translations[language].phrases[phraseIndex % translations[language].phrases.length];
+  a.textContent = pair[0];
+  b.textContent = pair[1];
+  if (animate) for (const [element, delay] of [[a, 0], [b, 450]]) {
+    element.classList.remove('pop');
+    element.style.animationDelay = `${delay}ms`;
+    void element.offsetWidth;
+    element.classList.add('pop');
+  }
+}
+
+let nextVisit = null;
+async function loadNextVisit() {
+  if (!document.querySelector('.next-visit')) return;
+  try {
+    const device = await fetch('/api/device').then(response => response.ok ? response.json() : null);
+    if (!device) return;
+    const {visits} = await fetch(`/api/circles/${device.circle.id}/visits`).then(response => response.json());
+    const now = new Date(), today = dateKey(now), time = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
+    nextVisit = visits.filter(v => v.date > today || (v.date === today && v.end_time >= time))
+      .sort((x, y) => (x.date + x.start_time).localeCompare(y.date + y.start_time))[0] || null;
+    showNextVisit();
+  } catch (error) { console.warn('Next visit unavailable', error); }
+}
+function showNextVisit() {
+  const box = document.querySelector('.next-visit');
+  if (!box || !nextVisit) return;
+  const words = translations[language];
+  const people = nextVisit.people?.length ? nextVisit.people : [{display_name:nextVisit.display_name}];
+  const faces = box.querySelector('.next-faces');
+  faces.replaceChildren(...people.slice(0, 3).map(person => {
+    const face = document.createElement('span');
+    face.textContent = (person.display_name || '?').trim().charAt(0).toUpperCase();
+    return face;
+  }));
+  box.querySelector('.next-name').textContent = people.map(person => person.display_name).join(' + ');
+  const tomorrow = new Date(); tomorrow.setDate(tomorrow.getDate() + 1);
+  const day = nextVisit.date === dateKey(new Date()) ? words.today : nextVisit.date === dateKey(tomorrow) ? words.tomorrow
+    : new Date(`${nextVisit.date}T12:00:00`).toLocaleDateString(language === 'en' ? 'en-GB' : 'de-DE', {weekday:'long'});
+  box.querySelector('.next-when').textContent = `${day} · ${nextVisit.start_time}${words.clock ? ` ${words.clock}` : ''}`;
+  box.hidden = false;
+  box.closest('.card')?.classList.add('has-next');
+}
+
+function tiltCards() {
+  if (!matchMedia('(hover: hover)').matches) return;
+  document.querySelectorAll('a.card').forEach(card => {
+    card.addEventListener('pointermove', event => {
+      const box = card.getBoundingClientRect();
+      const x = (event.clientX - box.left) / box.width, y = (event.clientY - box.top) / box.height;
+      card.style.setProperty('--mx', `${x * 100}%`);
+      card.style.setProperty('--my', `${y * 100}%`);
+      if (calm.matches) return;
+      card.style.setProperty('--rx', `${(0.5 - y) * 6}deg`);
+      card.style.setProperty('--ry', `${(x - 0.5) * 8}deg`);
+    });
+    card.addEventListener('pointerleave', () => { card.style.setProperty('--rx', '0deg'); card.style.setProperty('--ry', '0deg'); });
+  });
+}
+
+document.addEventListener('holg:language', () => { showClock(); showPhrase(false); showNextVisit(); });
+showClock();
+setInterval(showClock, 15_000);
+showPhrase(true);
+if (document.querySelector('.phrases') && !calm.matches) setInterval(() => { phraseIndex++; showPhrase(true); }, 4200);
+loadNextVisit();
+tiltCards();
 
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('/holg/sw.js').catch(error => console.error('HOLG offline registration failed', error));
