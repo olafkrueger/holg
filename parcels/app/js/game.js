@@ -16,8 +16,9 @@ export const SHIFTS = [
   {bins:4, styles:['upper', 'normal', 'script'], similar:true, belt:2, express:.2}
 ];
 export const SCRIPTS = ['va', 'sas', 'grund']; // Vereinfachte Ausgangsschrift, Schulausgangsschrift, Grundschrift
-// Seconds a normal parcel needs for the whole belt, per speed level, in the first shift.
-export const TUNING = [{travel:12}, {travel:9}, {travel:7}];
+// Per level: seconds a normal parcel needs for the whole belt in the first shift, and whether the chutes keep their
+// pictures for the whole shift (level 1, a gentle start) or every parcel brings new ones (levels 2 and 3).
+export const TUNING = [{travel:12, changing:false}, {travel:11, changing:true}, {travel:8, changing:true}];
 export const PACE = .93; // each shift's belt is this much quicker
 export const PARCEL = {w:104, h:56};
 export const BELT = {top:110, height:18, startX:-PARCEL.w / 2, endX:W - PARCEL.w / 2 + 10};
@@ -29,7 +30,7 @@ export const EXPRESS_PACE = .7; // express parcels cross the belt in 70 % of the
 // Right sorts in a row raise the multiplier by one every `step` sorts.
 export const COMBO = {step:5, max:5};
 export const STAR_LIMITS = [3, 6, 9]; // right sorts in a shift for one, two and three stars
-const MISSED_WEIGHT = 2, MISSED_MAX = 6;
+const MISSED_WEIGHT = 2, MISSED_MAX = 6, RECENT = 3;
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 function shuffle(list, rng) {
@@ -68,10 +69,13 @@ export class Game {
     this.beltOffset = 0;
     this.events = [];
     this.stats = {right:0, wrong:0, missed:0};
+    this.recent = []; // the last words, so the same word does not come again straight away
+    this.positions = []; // where the right picture was for the last parcels
     this.startShift(from?.shift ?? 0);
   }
 
   word(id) { return this.pictures.get(id).word[this.language]; }
+  get changing() { return TUNING[this.level].changing; }
   multiplier() { return Math.min(COMBO.max, 1 + Math.floor(this.combo / COMBO.step)); }
   emit(type, data = {}) { this.events.push({type, ...data}); }
   drainEvents() { const e = this.events; this.events = []; return e; }
@@ -80,7 +84,9 @@ export class Game {
   startShift(index) {
     this.shift = index;
     this.config = SHIFTS[index];
-    this.bins = this.chooseBins(this.config);
+    this.shiftBins = this.chooseBins(this.config); // the chutes while they stay the same
+    this.upcoming = this.changing ? this.pickSet() : null; // with changing chutes: those of the first parcel
+    this.bins = this.upcoming?.bins ?? this.shiftBins; // the pictures shown now
     this.rects = binRects(this.bins.length);
     this.binCounts = this.bins.map(() => 0);
     this.plan = this.planParcels();
@@ -116,9 +122,9 @@ export class Game {
 
   // Every chute gets its share of the ten parcels; the rest leans towards missed words. Never three in a row.
   planParcels() {
-    const n = this.bins.length, list = [];
+    const n = this.shiftBins.length, list = [];
     for (let i = 0; i < SHIFT_SIZE - (SHIFT_SIZE % n); i++) list.push(i % n);
-    const weights = this.bins.map(id => 1 + MISSED_WEIGHT * (this.missed[id] ?? 0));
+    const weights = this.shiftBins.map(id => 1 + MISSED_WEIGHT * (this.missed[id] ?? 0));
     const total = weights.reduce((a, b) => a + b, 0);
     while (list.length < SHIFT_SIZE) {
       let r = this.rng() * total, bin = 0;
@@ -140,6 +146,37 @@ export class Game {
     });
   }
 
+  // With changing chutes: a word for the next parcel (missed words more often, not one of the last few), and the
+  // pictures to go with it: the right one in a random place (not three times in the same place), the others from
+  // the bank – from shift 4 first those whose word starts with the same letter.
+  pickSet() {
+    const ids = [...this.pictures.keys()], n = this.config.bins;
+    const candidates = ids.filter(id => !this.recent.includes(id));
+    const weights = candidates.map(id => 1 + MISSED_WEIGHT * (this.missed[id] ?? 0));
+    let r = this.rng() * weights.reduce((a, b) => a + b, 0), k = 0;
+    while (k < candidates.length - 1 && r >= weights[k]) r -= weights[k++];
+    const id = candidates[k], first = this.word(id)[0];
+    let others = shuffle(ids.filter(other => other !== id), this.rng);
+    if (this.config.similar) {
+      const same = other => this.word(other)[0] === first;
+      others = [...others.filter(same), ...others.filter(other => !same(other))];
+    }
+    const bins = others.slice(0, n - 1);
+    let bin = Math.floor(this.rng() * n);
+    const [a, b] = this.positions.slice(-2);
+    if (a === b && bin === a) bin = (bin + 1 + Math.floor(this.rng() * (n - 1))) % n;
+    bins.splice(bin, 0, id);
+    this.recent = [id, ...this.recent].slice(0, Math.min(RECENT, ids.length - n));
+    this.positions = [...this.positions, bin].slice(-2);
+    return {id, bin, bins};
+  }
+
+  setBins(bins) {
+    if (bins === this.bins) return;
+    this.bins = bins;
+    this.emit('chutes');
+  }
+
   // ---- Parcels ----
   travelTime(express) {
     return TUNING[this.level].travel * PACE ** this.shift * (express ? EXPRESS_PACE : 1);
@@ -151,9 +188,20 @@ export class Game {
   spawn() {
     const planned = this.plan[this.spawned++];
     const express = planned.express && this.onBelt().length === 0; // a fast parcel never runs into a slow one
-    const id = this.bins[planned.bin];
+    let id, bin;
+    if (this.changing) {
+      const set = this.upcoming ?? this.pickSet();
+      this.upcoming = null;
+      this.setBins(set.bins);
+      ({id, bin} = set);
+    } else {
+      this.upcoming = null;
+      this.setBins(this.shiftBins);
+      bin = planned.bin;
+      id = this.shiftBins[bin];
+    }
     const parcel = {
-      n:this.spawned, id, bin:planned.bin, style:planned.style, script:planned.script, express,
+      n:this.spawned, id, bin, style:planned.style, script:planned.script, express,
       label:labelText(this.word(id), planned.style === 'upper' ? 'upper' : 'normal'),
       x:BELT.startX, y:PARCEL_Y, speed:(BELT.endX - BELT.startX) / this.travelTime(express),
       state:'belt', scale:1, points:0
@@ -168,6 +216,8 @@ export class Game {
     const belt = this.onBelt();
     if (belt.length === 0) this.sinceEmpty += dt; else this.sinceEmpty = 0;
     if (this.spawned >= SHIFT_SIZE) return;
+    // The chutes only change when no parcel is left on the belt or in the air, so every parcel lands where it belongs.
+    if ((this.changing || this.bins !== this.shiftBins) && this.parcels.length > 0) { this.sinceEmpty = 0; return; }
     if (belt.length === 0) { if (this.sinceEmpty >= TIME.gap) this.spawn(); return; }
     const last = belt.reduce((a, p) => (p.x < a.x ? p : a));
     if (belt.length < this.config.belt && this.sinceSpawn >= this.travelTime(false) * .5 &&

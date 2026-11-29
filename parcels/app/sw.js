@@ -1,6 +1,6 @@
 // Offline support for HOLG Parcels. Scope /parcels/; the cache prefix keeps it apart from the other HOLG caches.
 // Bump the version when the list or any listed file changes.
-const CACHE = 'holg-parcels-v1';
+const CACHE = 'holg-parcels-v2';
 const CORE = [
   '/parcels/', '/parcels/css/parcels.css', '/parcels/js/parcels.js', '/parcels/js/game.js', '/parcels/js/sound.js',
   '/css/tokens.css', '/holg/icon.svg',

@@ -8,7 +8,7 @@ const translations = {
     fieldLabel:'Paketband – ein Paket mit einem Wort kommt; das Fach mit dem passenden Bild antippen',
     pauseLabel:'Pause', resumeLabel:'Weiter spielen', newLabel:'Neues Spiel',
     soundOnLabel:'Ton ist an – tippen zum Ausschalten', soundOffLabel:'Ton ist aus – tippen zum Einschalten',
-    levelLabel:'Tempo {n} von 3 – tippen zum Ändern', handLabel:'Bedienung für die andere Hand',
+    levelLabel:'Stufe {n} von 3 – tippen zum Ändern', handLabel:'Bedienung für die andere Hand',
     newQuestion:'Neues Spiel?', yes:'Ja', no:'Nein', lookLabel:'Spielfeld ansehen', againLabel:'Nochmal spielen',
     scoreLabel:'{n} Punkte', highLabel:'Neuer Rekord: {n} Punkte'
   },
@@ -17,7 +17,7 @@ const translations = {
     fieldLabel:'Parcel belt – a parcel with a word arrives; tap the chute with the matching picture',
     pauseLabel:'Pause', resumeLabel:'Continue', newLabel:'New game',
     soundOnLabel:'Sound is on – tap to turn off', soundOffLabel:'Sound is off – tap to turn on',
-    levelLabel:'Speed {n} of 3 – tap to change', handLabel:'Controls for the other hand',
+    levelLabel:'Level {n} of 3 – tap to change', handLabel:'Controls for the other hand',
     newQuestion:'New game?', yes:'Yes', no:'No', lookLabel:'Look at the field', againLabel:'Play again',
     scoreLabel:'{n} points', highLabel:'New record: {n} points'
   }
@@ -53,7 +53,8 @@ let bank = null, game = null, loadFailed = false;
 let highAtStart = high;
 let paused = false, countdown = 0, resultTimer = null, pausedBeforeDialog = false;
 let pointerId = null, pendingTap = null;
-let particles = [], popups = [], binFx = [];
+let particles = [], popups = [], binFx = [], binFlip = 0;
+const FLIP = .3; // seconds new pictures need to grow into the chutes
 const sound = createSound();
 sound.enabled = store.get(KEYS.sound) !== 'off';
 
@@ -143,7 +144,8 @@ function handleEvents(events) {
   for (const event of events) {
     sound.play(event.type, event);
     switch (event.type) {
-      case 'shiftStart': store.set(KEYS.game, game.serialize()); saveHigh(); binFx = []; break;
+      case 'shiftStart': store.set(KEYS.game, game.serialize()); saveHigh(); binFx = []; binFlip = FLIP; break;
+      case 'chutes': binFx = []; binFlip = FLIP; break;
       case 'sorted':
         fx(event.bin, 'right', .8);
         burst(event.x, event.y, event.express ? COLORS.express : COLORS.right, 10);
@@ -230,7 +232,7 @@ $('#sound').addEventListener('click', () => {
 $('#pause').addEventListener('click', () => (paused ? resume() : pause()));
 $('#level').addEventListener('click', () => {
   level = (level + 1) % LEVELS.length;
-  if (game) game.level = level; // from the next parcel on
+  if (game) game.level = level; // from the next parcel on (changing chutes too)
   store.set(KEYS.level, String(level));
   renderControls();
 });
@@ -294,6 +296,7 @@ function moveEffects(dt) {
   particles = particles.filter(p => p.life > 0);
   for (const p of popups) { p.y -= 18 * dt; p.life -= dt; }
   popups = popups.filter(p => p.life > 0);
+  binFlip = Math.max(0, binFlip - dt);
   for (const f of binFx) f.life -= dt;
   binFx = binFx.filter(f => f.life > 0);
 }
@@ -376,11 +379,13 @@ function drawBin(r, i) {
   roundRect(r.x, r.y, r.w, r.h, 14);
   ctx.fillStyle = dark; // the slot the parcels drop into
   roundRect(r.x + 10, r.y + 7, r.w - 20, 9, 4.5);
-  // Sorted parcels piling up at the bottom.
-  const count = Math.min(game.binCounts[i], 6), size = Math.min(14, (r.w - 16) / 6);
+  // Sorted parcels piling up at the bottom; not when the pictures change, as the pile would sit under another picture.
+  const count = game.changing ? 0 : Math.min(game.binCounts[i], 6), size = Math.min(14, (r.w - 16) / 6);
   for (let k = 0; k < count; k++) drawBox(r.x + 8 + size / 2 + k * size, r.y + r.h - 6 - size * .35, size / PARCEL.w * 1.6, .9);
   // The picture in a white circle.
-  const radius = Math.min(r.w, r.h) * .3, cy = r.y + r.h * .5;
+  // New pictures grow in quickly (they simply appear with reduced motion).
+  const grow = reduceMotion ? 1 : 1 - (binFlip / FLIP) ** 2;
+  const radius = Math.min(r.w, r.h) * .3 * Math.max(.05, grow), cy = r.y + r.h * .5;
   ctx.fillStyle = '#ffffff';
   circle(r.cx, cy, radius);
   ctx.font = `${Math.round(radius * 1.25)}px ${EMOJI}`;

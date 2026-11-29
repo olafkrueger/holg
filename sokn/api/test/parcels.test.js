@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { Game, BELT, COMBO, POINTS, SHIFTS, SHIFT_SIZE, TIME, binRects, labelText } from '../../../parcels/app/js/game.js';
+import { Game, BELT, COMBO, POINTS, SHIFTS, SHIFT_SIZE, TIME, TUNING, binRects, labelText } from '../../../parcels/app/js/game.js';
 import { buildServer } from '../src/server.js';
 import { openDb } from '../src/db.js';
 
@@ -216,6 +216,84 @@ test('express parcels are faster and worth more, and only start on an empty belt
   run(game, game.travelTime(false) * .6);
   const behind = game.onBelt().find(p => p !== second);
   if (behind) assert.equal(behind.express, false, 'an express parcel behind another becomes a normal one');
+});
+
+test('level 1 keeps the chutes for the shift; from level 2 every parcel brings new pictures', () => {
+  assert.deepEqual(TUNING.map(t => t.changing), [false, true, true]);
+  const fixed = make();
+  const shown = new Set();
+  for (let i = 0; i < 60 * 300 && fixed.phase !== 'cleared'; i++) {
+    const front = fixed.phase === 'play' && fixed.lock === 0 ? fixed.front() : null;
+    fixed.update(STEP, {tap:front ? front.bin : null});
+    shown.add(fixed.bins.join());
+  }
+  assert.equal(shown.size, 1, 'the same chutes all shift long');
+
+  for (const seed of [1, 2, 3]) {
+    const game = make({level:1, seed, from:{shift:3, score:0}});
+    const sets = [], places = [];
+    for (let i = 0; i < 60 * 300 && game.phase !== 'cleared'; i++) {
+      const front = game.phase === 'play' && game.lock === 0 ? game.front() : null;
+      if (front && !sets.length || front && sets.at(-1).parcel !== front) {
+        assert.equal(game.bins[front.bin], front.id, 'the right picture is among the chutes');
+        assert.equal(new Set(game.bins).size, game.bins.length, 'no picture twice');
+        const letters = game.bins.map(id => game.word(id)[0]);
+        const partners = [...game.pictures.keys()].filter(id => id !== front.id && game.word(id)[0] === game.word(front.id)[0]);
+        if (partners.length) assert.ok(letters.filter(l => l === game.word(front.id)[0]).length >= 2, 'from shift 4 a look-alike word');
+        sets.push({parcel:front, bins:game.bins.join()});
+        places.push(front.bin);
+      }
+      game.update(STEP, {tap:front ? front.bin : null});
+    }
+    assert.equal(sets.length, SHIFT_SIZE);
+    assert.ok(new Set(sets.map(x => x.bins)).size >= 8, 'the pictures change from parcel to parcel');
+    assert.ok(!places.some((b, i) => i >= 2 && b === places[i - 1] && b === places[i - 2]), 'not three times in the same place');
+    const words = sets.map(x => x.parcel.id);
+    assert.ok(!words.some((w, i) => i >= 1 && w === words[i - 1]), 'never the same word twice in a row');
+  }
+});
+
+test('with changing chutes the pictures never change while a parcel is still in the air', () => {
+  const game = make({level:2, seed:4, from:{shift:2, score:0}});
+  let flying = null;
+  for (let i = 0; i < 60 * 300 && game.phase !== 'cleared'; i++) {
+    const front = game.phase === 'play' && game.lock === 0 ? game.front() : null;
+    game.update(STEP, {tap:front ? (front.n % 2 ? 1 - front.bin + (front.bin > 1 ? 2 : 0) : front.bin) : null});
+    const inAir = game.parcels.find(p => p.state !== 'belt');
+    if (inAir) {
+      if (flying?.parcel === inAir) assert.equal(game.bins.join(), flying.bins, 'same chutes until it has landed');
+      flying = {parcel:inAir, bins:game.bins.join()};
+      assert.equal(game.bins[inAir.bin], inAir.id);
+    }
+    assert.ok(game.onBelt().length <= 1, 'one parcel at a time');
+  }
+  assert.equal(game.phase, 'cleared');
+});
+
+test('with changing chutes a missed word comes back more often', () => {
+  const count = missed => {
+    const game = make({level:1, seed:7, from:{shift:0, score:0, missed}});
+    let dogs = 0;
+    for (let k = 0; k < 400; k++) if (game.pickSet().id === 'dog') dogs++;
+    return dogs;
+  };
+  assert.ok(count({dog:3}) > count({}) * 2);
+});
+
+test('switching the level mid-shift switches between fixed and changing chutes at the next parcel', () => {
+  const game = make();
+  untilParcel(game);
+  game.level = 1;
+  const first = game.front();
+  game.update(STEP, {tap:first.bin});
+  for (let i = 0; i < 60 * 10 && (!game.front() || game.front() === first); i++) game.update(STEP);
+  assert.notEqual(game.bins, game.shiftBins, 'changing chutes now');
+  game.level = 0;
+  const second = game.front();
+  game.update(STEP, {tap:second.bin});
+  for (let i = 0; i < 60 * 10 && (!game.front() || game.front() === second); i++) game.update(STEP);
+  assert.equal(game.bins, game.shiftBins, 'back to the chutes of the shift');
+  assert.equal(game.bins[game.front().bin], game.front().id);
 });
 
 test('save and restore resume at the start of the current shift', () => {
