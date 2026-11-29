@@ -12,7 +12,7 @@
   <script src="/css/theme.js"></script>
   <link rel="stylesheet" href="/holg/shell.css">
 </head>
-<body>
+<body class="home">
   <header class="topbar">
     <a class="brand" href="/holg/" aria-label="HOLG Start / Home"><span class="brand-symbol" aria-hidden="true">✳</span><span>HOLG</span></a>
     <div class="language" aria-label="Sprache / Language">
@@ -21,47 +21,37 @@
     </div>
   </header>
   <main>
-    <div class="intro">
-      <div>
+    <section class="intro hero-home">
+      <span class="aurora" aria-hidden="true"><i></i><i></i><i></i></span>
+      <div class="hero-text">
         <p class="eyebrow" data-text="eyebrow">SCHÖN, DASS DU DA BIST</p>
         <h1 data-text="greeting">Hallo <span aria-hidden="true">☀</span></h1>
         <p class="intro-copy" data-text="intro">Was möchtest du heute machen?</p>
       </div>
-      <span class="intro-decoration" aria-hidden="true">✳</span>
-    </div>
-    <div class="section-heading"><h2 data-text="heading">Deine Welt</h2><span aria-hidden="true">✦</span></div>
+      <!-- Today's time and date, large: helps to know when "now" is. -->
+      <div class="now">
+        <time class="now-time">--:--</time>
+        <span class="now-date"></span>
+      </div>
+    </section>
     <p class="config-error" role="alert" hidden data-text="configError">HOLG konnte nicht geladen werden. Bitte versuche es erneut oder bitte jemanden um Hilfe.</p>
     <noscript>Bitte JavaScript aktivieren, um HOLG zu öffnen.</noscript>
-    <div class="cards">
-      <a class="card communicate" href="/holg/communicate/" aria-label="Mitteilen öffnen" data-label="communicateLabel" data-section="communicate" hidden>
+    <h2 class="visually-hidden" data-text="heading">Deine Welt</h2>
+    <div class="cards bento">
+      <a class="card communicate big" href="/holg/communicate/" aria-label="Mitteilen öffnen" data-label="communicateLabel" data-section="communicate" hidden>
         <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M10 14h44v28H30L18 52v-10h-8z"/><circle cx="23" cy="28" r="2.5" class="icon-fill"/><circle cx="32" cy="28" r="2.5" class="icon-fill"/><circle cx="41" cy="28" r="2.5" class="icon-fill"/></svg></span>
+        <span class="phrases" aria-hidden="true"><span class="phrase phrase-a"></span><span class="phrase phrase-b"></span></span>
         <span class="card-text"><span class="card-name" data-text="communicate">Mitteilen</span>
         <span class="card-description" data-text="communicateDescription">Sagen, was du brauchst und fühlst</span></span>
         <span class="card-action"><span data-text="open">Öffnen</span><span aria-hidden="true">→</span></span>
       </a>
-      <a class="card visits" href="/?from=holg" aria-label="Besuche – Sókn öffnen" data-label="visitsLabel" data-section="visits" hidden>
+      <a class="card visits wide" href="/?from=holg" aria-label="Besuche – Sókn öffnen" data-label="visitsLabel" data-section="visits" hidden>
         <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 64 64"><rect x="10" y="13" width="44" height="41" rx="8"/><path d="M10 25h44M21 9v9M43 9v9"/><circle cx="25" cy="36" r="4"/><path d="M18 47c1-5 4-7 7-7s6 2 7 7M38 34h8M42 30v8"/></svg></span>
-        <span class="card-name" data-text="visits">Besuche</span>
-        <span class="card-description" data-text="visitsDescription">Wer kommt vorbei?</span>
+        <span class="card-text"><span class="card-name" data-text="visits">Besuche</span>
+        <span class="card-description" data-text="visitsDescription">Wer kommt vorbei?</span></span>
+        <!-- Filled from the paired calendar: who comes next and when. -->
+        <span class="next-visit" hidden><span class="next-faces"></span><span class="next-text"><strong class="next-name"></strong><span class="next-when"></span></span></span>
         <span class="card-action"><span data-text="open">Öffnen</span><span aria-hidden="true">↗</span></span>
-      </a>
-      <div class="card speaking" data-section="speaking" hidden>
-        <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M12 15h40v28H30L19 52v-9h-7z"/><path d="M22 28h20M22 35h13"/><circle cx="45" cy="16" r="8" class="icon-accent"/><path d="M42 16h6M45 13v6"/></svg></span>
-        <span class="card-name" data-text="speaking">Sprechen</span>
-        <span class="card-description" data-text="speakingDescription">Sich mitteilen</span>
-        <span class="coming"><span aria-hidden="true">◷</span> <span data-text="coming">Kommt später</span></span>
-      </div>
-      <a class="card practice" href="/holg/practice/" aria-label="Üben öffnen" data-label="practiceLabel" data-section="practice" hidden>
-        <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M14 50 26 14h4l12 36M19 37h18"/><path class="icon-accent" d="m44 46 8-8 4 4-8 8h-4z"/></svg></span>
-        <span class="card-name" data-text="practice">Üben</span>
-        <span class="card-description" data-text="practiceDescription">Buchstaben nachspuren</span>
-        <span class="card-action"><span data-text="open">Öffnen</span><span aria-hidden="true">→</span></span>
-      </a>
-      <a class="card play" href="/holg/play/" aria-label="Spielen öffnen" data-label="playLabel" data-section="play" hidden>
-        <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M21 23h22c7 0 10 5 12 16l1 5c1 6-5 9-9 5l-7-6H24l-7 6c-4 4-10 1-9-5l1-5c2-11 5-16 12-16z"/><path d="M20 30v10M15 35h10M43 32h.1M48 38h.1"/></svg></span>
-        <span class="card-name" data-text="play">Spielen</span>
-        <span class="card-description" data-text="playDescription">Zeit für Spaß</span>
-        <span class="card-action"><span data-text="open">Öffnen</span><span aria-hidden="true">→</span></span>
       </a>
       <a class="card skills" href="/holg/skills/" aria-label="Was ich kann öffnen" data-label="skillsLabel" data-section="skills" hidden>
         <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="m32 9 6.6 13.6 14.9 2.1-10.8 10.5 2.6 14.8L32 43l-13.3 7 2.6-14.8-10.8-10.5 14.9-2.1z"/><path d="M26 30l4 4 8-8"/></svg></span>
@@ -69,6 +59,25 @@
         <span class="card-description" data-text="skillsDescription">Lesen · Zahlen · Uhr</span></span>
         <span class="card-action"><span data-text="open">Öffnen</span><span aria-hidden="true">→</span></span>
       </a>
+      <a class="card practice" href="/holg/practice/" aria-label="Üben öffnen" data-label="practiceLabel" data-section="practice" hidden>
+        <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M14 50 26 14h4l12 36M19 37h18"/><path class="icon-accent" d="m44 46 8-8 4 4-8 8h-4z"/></svg></span>
+        <span class="card-text"><span class="card-name" data-text="practice">Üben</span>
+        <span class="card-description" data-text="practiceDescription">Buchstaben nachspuren</span></span>
+        <span class="card-action"><span data-text="open">Öffnen</span><span aria-hidden="true">→</span></span>
+      </a>
+      <a class="card play wide" href="/holg/play/" aria-label="Spielen öffnen" data-label="playLabel" data-section="play" hidden>
+        <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M21 23h22c7 0 10 5 12 16l1 5c1 6-5 9-9 5l-7-6H24l-7 6c-4 4-10 1-9-5l1-5c2-11 5-16 12-16z"/><path d="M20 30v10M15 35h10M43 32h.1M48 38h.1"/></svg></span>
+        <span class="game-chips" aria-hidden="true"><span>♞</span><span>🚀</span></span>
+        <span class="card-text"><span class="card-name" data-text="play">Spielen</span>
+        <span class="card-description" data-text="playDescription">Zeit für Spaß</span></span>
+        <span class="card-action"><span data-text="open">Öffnen</span><span aria-hidden="true">→</span></span>
+      </a>
+      <div class="card speaking wide soon" data-section="speaking" hidden>
+        <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M12 15h40v28H30L19 52v-9h-7z"/><path d="M22 28h20M22 35h13"/><circle cx="45" cy="16" r="8" class="icon-accent"/><path d="M42 16h6M45 13v6"/></svg></span>
+        <span class="card-text"><span class="card-name" data-text="speaking">Sprechen</span>
+        <span class="card-description" data-text="speakingDescription">Sich mitteilen</span></span>
+        <span class="coming"><span aria-hidden="true">◷</span> <span data-text="coming">Kommt später</span></span>
+      </div>
     </div>
   </main>
   <footer><span aria-hidden="true">✳</span> <span data-text="footer">Schritt für Schritt, in deinem Tempo.</span> <a href="/holg/welcome/" data-text="about">Über HOLG</a></footer>
