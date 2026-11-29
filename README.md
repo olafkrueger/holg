@@ -14,7 +14,7 @@ The shell defaults to German; use DE / EN in the header to change its language. 
 
 Each installation serves one person's HOLG from the same codebase. Copy `shell/config.example.json` **outside the repository**, set the display name, default language (`de` or `en`) and which sections are visible (`communicate` and `skills` may be left out of older files and are then shown), and set `HOLG_CONFIG_PATH` to its absolute path before starting the server. Restart after changes. Without this variable, the example values for Holger are used. Invalid or unreadable configuration stops the server rather than silently using another person's settings. The language switch on a device overrides the configured default.
 
-Configuration is public to anyone who can reach the server and is cached on the device for offline use. Do not put credentials, invitation links, medical information, training results or other sensitive data in it. Use a separate deployment, `DB_PATH`, cookie secret and persistent data volume for each person; configuration is not an account or an access-control boundary. Back up the database securely. The future sections remain placeholders even when enabled; no game data is collected. Only **Was ich kann** stores results (see below).
+Configuration is public to anyone who can reach the server and is cached on the device for offline use. Do not put credentials, invitation links, medical information, training results or other sensitive data in it. Use a separate deployment, `DB_PATH`, cookie secret and persistent data volume for each person; configuration is not an account or an access-control boundary. Back up the database securely. The future sections remain placeholders even when enabled; no game data is collected. **Was ich kann** stores results on the server (see below); **Üben** keeps its results on the tablet only.
 
 To connect visits, a caregiver opens Sókn at `/`, signs in, creates the calendar once and saves the displayed administration link securely. In the administration page, create a one-time pairing link and open it on the person's tablet. After pairing, **Besuche** opens that calendar directly. An unpaired tablet sees a request for help rather than a creation form. Existing visitor links, accounts and calendars remain valid. Pairing is device-specific; clearing cookies or changing devices requires pairing again. Keep administration and pairing links private.
 
@@ -48,12 +48,23 @@ Pictures, words and the things to count live in `shell/app/skills/items.json`. T
 
 Each finished or paused test is kept on the tablet and sent to `POST /api/skills/tests`. Only a paired tablet can save. On an unpaired or offline tablet, tests wait on the device (up to 30) and are sent later. The server works out each answer's outcome and each area's level itself, then stores them with every answer: the task, the four options in the order shown, the position tapped, right, wrong or "I don't know", and the time taken. Recording the position helps notice when someone consistently misses one side of the screen. Members of the calendar and the paired tablet can read the tests at `GET /api/circles/<circleId>/skills`. There is no caregiver page yet. These results are personal health-related data: keep them in the database, never in the public configuration, and back them up securely.
 
+## Üben
+
+Üben (`/holg/practice/`) collects practice exercises, the way Spielen collects games. Each exercise is a card on that page.
+
+**Buchstaben** (`/holg/practice/trace/`) shows one big letter at a time, to be traced with a finger. Choose Druckschrift or Schreibschrift (Vereinfachte Ausgangsschrift, the same font as in Was ich kann) and capital or small letters (A–Z with Ä, Ö, Ü; a–z with ä, ö, ü, ß), then tap **Los geht’s** to start with the first letter that has fewer than three stars, or tap a letter. Every letter is drawn as large as the screen allows, with a pale track around it showing where the finger should go. **Nochmal** wipes the drawing, **Fertig** scores it with up to three stars, and **Weiter** moves to the next letter. The letter grid shows each letter’s best stars. Nothing is spoken and nothing needs to be read.
+
+Scoring compares the drawing with the letter on a small grid (`shell/app/practice/trace/tracing.js`, tested by `npm test`): **Vollständig** is the share of the letter that the finger passed near, **Genau** the share of the drawing that stayed near the letter, and the score (0–100) is the two multiplied, so scribbling over everything and tracing only half a letter both score low. 35, 60 and 80 points give one, two and three stars. Stroke order and direction are not scored, because the fonts do not say how a letter is written. Print letters use the device’s own sans-serif font, so they look slightly different on different devices.
+
+Every scored letter is kept on the tablet (up to 3000 attempts, oldest dropped first) with its score, both parts, the time taken and the number of strokes. **Ergebnisse** at the bottom of the letter page shows, per script, case and letter, the attempts, best, average and latest score and when it was last practised. These results are not sent to the server yet and are lost when the browser’s data is cleared.
+
 ## Sub-app convention
 
 Each sub-app lives in its own directory at the repository root:
 
 - `shell/app/` – shared starting point, translations, manifest and scoped service worker
 - `shell/app/play/` – the **Spielen** section (`/holg/play/`), listing the games
+- `shell/app/practice/` – the **Üben** section (`/holg/practice/`), listing the exercises; `practice/trace/` is letter tracing (see above)
 - `shell/app/skills/` – the **Was ich kann** section (`/holg/skills/`): one picture-matching test that shows what someone can do
 - `shell/app/communicate/` – the **Mitteilen** section (`/holg/communicate/`): tap a picture and the device says the sentence aloud (see below)
 - `shell/app/speech.js` – shared speech output for sections that speak

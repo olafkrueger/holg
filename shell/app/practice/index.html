@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#faf8f2">
+  <meta name="description" content="HOLG – Üben">
+  <title>Üben – HOLG</title>
+  <link rel="manifest" href="/holg/manifest.webmanifest">
+  <link rel="icon" href="/holg/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/holg/shell.css">
+</head>
+<body data-title="practice" data-page-section="practice">
+  <header class="topbar">
+    <a class="brand" href="/holg/" aria-label="HOLG Start / Home"><span class="brand-symbol" aria-hidden="true">✳</span><span>HOLG</span></a>
+    <div class="language" aria-label="Sprache / Language">
+      <button type="button" data-language="de" aria-pressed="true" lang="de">DE</button>
+      <button type="button" data-language="en" aria-pressed="false" lang="en">EN</button>
+    </div>
+  </header>
+  <main>
+    <a class="back" href="/holg/" aria-label="Zurück zum Start" data-label="backLabel"><span aria-hidden="true">←</span> <span data-text="back">Zurück</span></a>
+    <div class="intro practice-intro">
+      <div>
+        <p class="eyebrow" data-text="practiceEyebrow">SCHRITT FÜR SCHRITT</p>
+        <h1 data-text="practice">Üben</h1>
+        <p class="intro-copy" data-text="practiceIntro">Was möchtest du üben?</p>
+      </div>
+      <span class="intro-decoration" aria-hidden="true">✎</span>
+    </div>
+    <div class="section-heading"><h2 data-text="exercisesHeading">Deine Übungen</h2><span aria-hidden="true">✦</span></div>
+    <p class="config-error" role="alert" hidden data-text="configError">HOLG konnte nicht geladen werden. Bitte versuche es erneut oder bitte jemanden um Hilfe.</p>
+    <noscript>Bitte JavaScript aktivieren, um HOLG zu öffnen.</noscript>
+    <div class="cards">
+      <a class="card trace" href="/holg/practice/trace/" aria-label="Buchstaben nachspuren öffnen" data-label="traceLabel">
+        <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M14 50 26 14h4l12 36M19 37h18"/><path class="icon-accent" d="m44 46 8-8 4 4-8 8h-4z"/></svg></span>
+        <span class="card-name" data-text="trace">Buchstaben</span>
+        <span class="card-description" data-text="traceDescription">Mit dem Finger nachspuren</span>
+        <span class="card-action"><span data-text="open">Öffnen</span><span aria-hidden="true">→</span></span>
+      </a>
+    </div>
+  </main>
+  <footer><span aria-hidden="true">✳</span> <span data-text="footer">Schritt für Schritt, in deinem Tempo.</span></footer>
+  <script type="module" src="/holg/shell.js"></script>
+</body>
+</html>

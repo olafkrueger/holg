@@ -35,6 +35,8 @@ h1 span { color:#b96939; font-size:.65em; }
 .chess { background:#e6e1f3; }
 .stars { background:#d9e4ef; }
 .play-intro { background:#f5eacb; }
+.practice-intro .intro-decoration { color:#b9cfb6; }
+.card.trace { background:#e1ecdf; }
 .play-intro .eyebrow { color:#6b5420; }
 .play-intro .intro-decoration { color:#e2cf9c; }
 .back { display:inline-flex; align-items:center; gap:8px; min-height:48px; margin-bottom:12px; padding:0 18px; border-radius:999px; background:var(--md-sys-color-surface-container); color:var(--md-sys-color-on-surface); font-size:17px; font-weight:750; text-decoration:none; }
