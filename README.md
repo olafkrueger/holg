@@ -30,17 +30,18 @@ Speech uses the browser's built-in voices, which work offline when the device ha
 
 ## Was ich kann
 
-Was ich kann (`/holg/skills/`) finds out what someone can still do, for example after a stroke, without making it feel like an exam. It is one test with five kinds of matching task, taking turns. Nothing is spoken and no instructions need to be read: each task shows one thing at the top and four answers below, plus **Weiß ich nicht** (I don't know).
+Was ich kann (`/holg/skills/`) finds out what someone can still do, for example after a stroke, without making it feel like an exam. It is one test with six kinds of matching task, taking turns. Nothing is spoken and no instructions need to be read: each task shows one thing at the top and four answers below, plus **?** for "Weiß ich nicht" (I don't know).
 
 | Area | At the top | Four answers |
 |---|---|---|
+| Bilder & ? (warm-up) | a picture | pictures; in three of the six tasks none is the same, and **?** is the right answer |
 | Wörter (reading) | a written word | pictures |
 | Zahlen (numbers) | a digit 1–9 | groups of that many things, with neighbouring amounts as distractors |
 | Buchstaben (letters) | a capital letter | small letters, including look-alikes such as b, d, p and q |
 | Uhr (clock face) | a written time such as 3:30 | clock faces, including swapped hands and the hour one off |
 | Digitale Uhr | a 24-hour time such as 19:00 | morning, midday, evening, night |
 
-Each area has six tasks. With four answers, someone who guesses gets five or six right in fewer than 1 of 200 tests, so **can** (5–6 right) is a reliable result; 3–4 is **partly** and 0–2 is **not yet**. After three misses an area can no longer reach "can", so it gets no further tasks; this keeps the test short (at most 30 tasks) for someone who finds an area hard. After each answer the right one is shown with a star. Nothing is marked red. At the end, and on the start page of the section, the person sees only stars for right answers and **Kann ich!** where the result is clear.
+The first area shows whether the person understands the tasks at all and knows what **?** means; if it goes badly, the other results say little. Each area has six tasks. With four answers, someone who guesses gets five or six right in fewer than 1 of 200 tests, so **can** (5–6 right) is a reliable result; 3–4 is **partly** and 0–2 is **not yet**. After three misses an area can no longer reach "can", so it gets no further tasks; this keeps the test short (at most 36 tasks) for someone who finds an area hard. After each answer the tapped card is framed for a moment, then a green tick marks the match and, if the tapped card was another one, a red cross marks that card. No text needs to be read. At the end, and on the start page of the section, the person sees only stars for right answers and **Kann ich!** where the result is clear.
 
 Pictures, words, the things to count and the pictures for the parts of the day live in `shell/app/skills/items.json`. Tasks are generated and scored in `shell/app/skills/check.js`, which `npm test` in `sokn/api` checks, including the guessing odds above. The server repeats the scoring rules (`SKILLS` in `sokn/api/src/server.js`), and a test keeps both in step. Bump the shell's service-worker cache version when these files change.
 

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { AREAS, PER_AREA, OPTIONS, CAN_DO, PARTLY, MAX_MISSES, PHASES, buildTest, outcome, areaResults, level, nextIndex, remaining, record, validateBank }
+import { AREAS, NONE, PER_AREA, OPTIONS, CAN_DO, PARTLY, MAX_MISSES, PHASES, buildTest, outcome, areaResults, level, nextIndex, remaining, record, validateBank }
   from '../../../shell/app/skills/check.js';
 import { buildServer, readSkillTest, skillLevel, SKILLS } from '../src/server.js';
 import { openDb } from '../src/db.js';
@@ -49,12 +49,16 @@ test('one test takes turns between all areas, with four distinct options and one
       const values = task.options.map(option => option.value);
       assert.equal(values.length, OPTIONS, task.id);
       assert.equal(new Set(values).size, OPTIONS, `${task.id}: options repeat`);
-      assert.ok(task.answer >= 0 && task.answer < OPTIONS, task.id);
+      if (task.answer === NONE) assert.equal(task.area, 'question', `${task.id}: only "?" tasks may have no fitting card`);
+      else assert.ok(task.answer >= 0 && task.answer < OPTIONS, task.id);
     }
+    const questions = tasks.filter(task => task.area === 'question');
+    assert.notEqual(questions[0].answer, NONE, 'the first task has a fitting card');
+    assert.equal(questions.filter(task => task.answer === NONE).length, PER_AREA / 2, 'half of the "?" tasks have no fitting card');
     const digital = tasks.filter(task => task.area === 'digital');
     assert.deepEqual([...new Set(digital.map(task => task.options[task.answer].value))].sort(), [...PHASES].sort(), 'every part of the day comes up');
     const stored = record({id:`test-${seed}-abc`, language:'de', startedAt:new Date().toISOString(), finishedAt:new Date().toISOString(), ending:'done',
-      test:tasks, answers:tasks.map((task, index) => ({index, chosen:0, ms:1500}))});
+      test:tasks, answers:tasks.map((task, index) => ({index, chosen:index % 5 === 4 ? null : 0, ms:1500}))});
     assert.ok(readSkillTest(stored), 'server rejects a valid test');
   }
 });
@@ -63,7 +67,12 @@ test('each task has one fitting answer', () => {
   const morning = ['06', '07', '08'], midday = ['12', '13'], evening = ['18', '19', '20'], night = ['23', '00', '01', '02'];
   const phaseOf = time => ({morning, midday, evening, night});
   for (let seed = 1; seed <= 100; seed++) for (const task of buildTest(bank, seeded(seed))) {
+    if (task.answer === NONE) {
+      assert.ok(!task.options.some(option => option.value === task.show.value), `${task.id}: a card fits after all`);
+      continue;
+    }
     const right = task.options[task.answer].value;
+    if (task.area === 'question') assert.equal(right, task.show.value);
     if (task.area === 'reading') assert.equal(right, task.show.value);
     if (task.area === 'numbers') assert.equal(right, task.show.value);
     if (task.area === 'letters') assert.equal(right, task.show.value.toLowerCase());
@@ -74,12 +83,14 @@ test('each task has one fitting answer', () => {
 
 test('the right answer is spread over all four places', () => {
   const places = new Set();
-  for (let seed = 1; seed <= 10; seed++) for (const task of buildTest(bank, seeded(seed))) places.add(task.answer);
+  for (let seed = 1; seed <= 10; seed++) for (const task of buildTest(bank, seeded(seed))) if (task.answer !== NONE) places.add(task.answer);
   assert.deepEqual([...places].sort(), [0, 1, 2, 3]);
 });
 
 test('an area stops after three misses, and its level shows what is clear so far', () => {
   assert.equal(outcome({answer:1}, null), 'unknown');
+  assert.equal(outcome({answer:NONE}, null), 'correct', '"?" is right when no card fits');
+  assert.equal(outcome({answer:NONE}, 2), 'wrong');
   assert.equal(level(6, 5), 'can');
   assert.equal(level(5, 5), 'can');
   assert.equal(level(6, 4), 'partly');
@@ -104,10 +115,12 @@ test('the server checks tests and works out outcomes and levels itself', () => {
     answers:[answer('letters', 'G', ['g', 'q', 'p', 'd'], 0, 0), answer('digital', '19:00', ['night', 'evening', 'morning', 'midday'], 1, null)]};
   const checked = readSkillTest(valid);
   assert.deepEqual(checked.answers.map(a => a.outcome), ['correct', 'unknown']);
+  const none = answer('question', 'dog', ['cat', 'car', 'sun', 'key'], -1, null);
+  assert.deepEqual(readSkillTest({...valid, answers:[none, {...none, questionId:'question:cat', chosen:1}]}).answers.map(a => a.outcome), ['correct', 'wrong']);
   assert.deepEqual(checked.results.find(r => r.area === 'letters'), {area:'letters', asked:1, correct:1, unknown:0, level:'open'});
   for (const invalid of [
     {...valid, id:'x'}, {...valid, ending:'won'}, {...valid, startedAt:'yesterday'}, {...valid, answers:[]},
-    {...valid, answers:[{...valid.answers[0], area:'chess'}]}, {...valid, answers:[{...valid.answers[0], answer:4}]},
+    {...valid, answers:[{...valid.answers[0], area:'chess'}]}, {...valid, answers:[{...valid.answers[0], answer:4}]}, {...valid, answers:[{...valid.answers[0], answer:-1}]},
     {...valid, answers:[{...valid.answers[0], questionId:'numbers:1'}]}, {...valid, answers:[valid.answers[0], valid.answers[0]]},
     {...valid, answers:[{...valid.answers[0], options:['<b>', 'a']}]}, {...valid, answers:[{...valid.answers[0], ms:-1}]}
   ]) assert.equal(readSkillTest(invalid), null);
@@ -128,7 +141,8 @@ test('only a paired tablet can save tests, saving twice is harmless, and the cir
   const answers = [];
   for (let index = 0; index !== -1 && index < tasks.length; index = nextIndex(tasks, answers.map(a => ({area:tasks[a.index].area, outcome:outcome(tasks[a.index], a.chosen)})), index + 1)) {
     const task = tasks[index];
-    answers.push({index, chosen:task.area === 'numbers' ? (task.answer + 1) % OPTIONS : task.area === 'letters' ? null : task.answer, ms:2000});
+    const right = task.answer === NONE ? null : task.answer;
+    answers.push({index, chosen:task.area === 'numbers' ? (task.answer + 1) % OPTIONS : task.area === 'letters' ? null : right, ms:2000});
   }
   const sent = record({id:'test-0001', language:'de', startedAt:'2026-11-29T10:00:00.000Z', finishedAt:'2026-11-29T10:07:00.000Z', ending:'done', test:tasks, answers});
 
@@ -141,10 +155,11 @@ test('only a paired tablet can save tests, saving twice is harmless, and the cir
     const {tests} = (await app.inject({url:`/api/circles/${circle.id}/skills`, headers:{cookie}})).json();
     assert.equal(tests.length, 1);
     const byArea = Object.fromEntries(tests[0].results.map(r => [r.area, r]));
+    assert.deepEqual(byArea.question, {area:'question', asked:6, correct:6, unknown:0, level:'can'});
     assert.deepEqual(byArea.reading, {area:'reading', asked:6, correct:6, unknown:0, level:'can'});
     assert.deepEqual(byArea.numbers, {area:'numbers', asked:3, correct:0, unknown:0, level:'not-yet'});
     assert.deepEqual(byArea.letters, {area:'letters', asked:3, correct:0, unknown:3, level:'not-yet'});
-    assert.equal(tests[0].answers.length, 6 + 3 + 3 + 6 + 6);
+    assert.equal(tests[0].answers.length, 6 + 6 + 3 + 3 + 6 + 6);
     assert.equal(tests[0].answers[0].options.length, OPTIONS);
   }
   assert.equal((await app.inject({url:`/api/circles/${circle.id}/skills`})).statusCode, 404);

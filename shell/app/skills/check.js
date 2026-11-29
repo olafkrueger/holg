@@ -1,7 +1,8 @@
 // Pure helpers for "Was ich kann": one test that mixes five kinds of matching tasks, and how it is scored.
 // Nothing is spoken: every task shows something at the top and four answers to choose from, plus "I don't know".
 // No DOM access, so the same code is tested in sokn/api/test/skills.test.js.
-export const AREAS = ['reading', 'numbers', 'letters', 'analog', 'digital'];
+export const AREAS = ['question', 'reading', 'numbers', 'letters', 'analog', 'digital'];
+export const NONE = -1; // the answer of a task where nothing fits: then "?" is right
 export const PER_AREA = 6;
 export const OPTIONS = 4;
 export const MAX_MISSES = 3; // after three misses an area cannot reach "can do" any more, so it gets no further tasks
@@ -39,6 +40,18 @@ function choices(type, correct, preferred, others, random) {
 }
 
 const builders = {
+  // A picture; which card shows the same picture? Half of the tasks have no such card, and then "?" is the right answer.
+  // This shows whether the person understands the tasks at all and knows what "?" is for. The first task always has a match.
+  question(bank, random) {
+    const ids = bank.pictures.map(item => item.id);
+    const fits = [true, ...shuffle([true, true, false, false, false], random)];
+    return shuffle(ids, random).slice(0, PER_AREA).map((id, index) => {
+      const show = {type:'picture', value:id};
+      if (fits[index]) return {id:`question:${id}`, show, ...choices('picture', id, [], ids, random)};
+      const others = shuffle(ids.filter(other => other !== id), random).slice(0, OPTIONS);
+      return {id:`question:${id}`, show, options:others.map(value => ({type:'picture', value})), answer:NONE};
+    });
+  },
   // A written word; which picture is it?
   reading(bank, random) {
     const ids = bank.pictures.map(item => item.id);
@@ -99,6 +112,7 @@ export function buildTest(bank, random = Math.random) {
 }
 
 export function outcome(question, chosen) {
+  if (question.answer === NONE) return chosen === null ? 'correct' : 'wrong';
   if (chosen === null) return 'unknown';
   return chosen === question.answer ? 'correct' : 'wrong';
 }

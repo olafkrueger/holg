@@ -1,28 +1,28 @@
 import { tapGuard } from '/holg/speech.js';
-import { AREAS, buildTest, outcome, areaResults, nextIndex, remaining, record, validateBank } from '/holg/skills/check.js';
+import { AREAS, NONE, buildTest, outcome, areaResults, nextIndex, remaining, record, validateBank } from '/holg/skills/check.js';
 
 // Nothing on this page is spoken: every task can be solved by looking. Text is only a help for people who read along.
 const text = {
   de: {
-    areas:{reading:'Wörter', numbers:'Zahlen', letters:'Buchstaben', analog:'Uhr', digital:'Digitale Uhr'},
+    areas:{question:'Bilder & ?', reading:'Wörter', numbers:'Zahlen', letters:'Buchstaben', analog:'Uhr', digital:'Digitale Uhr'},
     start:'Los geht’s', pause:'Pause', unknown:'Weiß ich nicht', next:'Weiter', options:'Antworten', progress:'Fortschritt',
-    correct:'Genau!', look:'Nicht ganz. 👆 deine Wahl, ⭐ passt.', unknownSaid:'Kein Problem. ⭐ passt.',
+    correct:'Richtig.', look:'Nicht richtig. Die passende Antwort ist grün markiert.', unknownSaid:'Die passende Antwort ist grün markiert.', noneFits:'Keine Karte passt, darum ist das Fragezeichen richtig.',
     doneTitle:'Geschafft!', doneMessage:'Danke fürs Mitmachen. Das kannst du schon:', tried:'Danke fürs Mitmachen! Jeder Versuch hilft.', pausedTitle:'Gut gemacht!', pausedMessage:'Du kannst jederzeit neu anfangen.',
     canDo:'Kann ich!', finish:'Fertig', latest:date => `Zuletzt am ${date}`,
     saved:'Gespeichert ✓', pending:'Auf diesem Gerät gespeichert. Wird übertragen, sobald das Tablet verbunden ist.',
     error:'Was ich kann konnte nicht geladen werden. Bitte versuche es erneut oder bitte jemanden um Hilfe.'
   },
   en: {
-    areas:{reading:'Words', numbers:'Numbers', letters:'Letters', analog:'Clock', digital:'Digital clock'},
+    areas:{question:'Pictures & ?', reading:'Words', numbers:'Numbers', letters:'Letters', analog:'Clock', digital:'Digital clock'},
     start:'Let’s go', pause:'Pause', unknown:'I don’t know', next:'Next', options:'Answers', progress:'Progress',
-    correct:'Exactly!', look:'Not quite. 👆 your choice, ⭐ is the match.', unknownSaid:'No problem. ⭐ is the match.',
+    correct:'Right.', look:'Not right. The match is marked green.', unknownSaid:'The match is marked green.', noneFits:'No card fits, so the question mark is right.',
     doneTitle:'Done!', doneMessage:'Thank you for taking part. This is what you can already do:', tried:'Thank you for taking part! Every try helps.', pausedTitle:'Well done!', pausedMessage:'You can start again at any time.',
     canDo:'I can do this!', finish:'Done', latest:date => `Last time on ${date}`,
     saved:'Saved ✓', pending:'Saved on this device. It will be sent once the tablet is connected.',
     error:'What I can do could not be loaded. Please try again or ask someone for help.'
   }
 };
-const AREA_ICONS = {reading:'📖', numbers:'🔢', letters:'🔤', analog:'🕒', digital:'📟'};
+const AREA_ICONS = {question:'❓', reading:'📖', numbers:'🔢', letters:'🔤', analog:'🕒', digital:'📟'};
 const RESULT = 'holg-skills-result';
 const QUEUE = 'holg-skills-queue';
 const MAX_QUEUE = 30;
@@ -117,6 +117,7 @@ function span(className, content) {
 }
 function stimulusContent(show) {
   switch (show.type) {
+    case 'picture': return span('show-picture', pictureOf(show.value).icon);
     case 'word': return span('show-word', pictureOf(show.value).word[language]);
     case 'digit': return span('show-big', show.value);
     case 'letter': return span('show-big', show.value);
@@ -203,18 +204,24 @@ function renderQuestion() {
       button.disabled = true;
       if (index === answer.chosen) button.classList.add('chosen');
       if (run.revealed && index === question.answer) button.classList.add('is-answer');
+      else if (run.revealed && index === answer.chosen) button.classList.add('is-wrong');
     }
     button.addEventListener('click', () => { if (!run.answered && guard()) answerWith(index); });
     return button;
   }));
   const revealed = Boolean(answer) && run.revealed;
   view.options.classList.toggle('revealed', revealed);
-  view.unknown.hidden = Boolean(answer);
+  // The "?" button stays in place after answering, so it is marked like a card: chosen, or green when nothing fits.
+  view.unknown.disabled = Boolean(answer);
+  view.unknown.classList.toggle('chosen', answer?.chosen === null);
+  view.unknown.classList.toggle('is-answer', revealed && question.answer === NONE);
+  view.unknown.classList.toggle('faded', revealed && question.answer !== NONE && answer.chosen !== null);
   view.next.hidden = !revealed;
   view.feedback.hidden = !revealed;
   if (revealed) {
     const result = outcome(question, answer.chosen);
-    view.feedback.textContent = result === 'correct' ? `${t().correct} ⭐` : result === 'unknown' ? t().unknownSaid : t().look;
+    view.feedback.textContent = question.answer === NONE ? `${result === 'correct' ? t().correct : t().look} ${t().noneFits}`
+      : result === 'correct' ? t().correct : result === 'unknown' ? t().unknownSaid : t().look;
   }
 }
 
