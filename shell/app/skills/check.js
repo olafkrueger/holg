@@ -1,17 +1,21 @@
-// Pure helpers for "Was ich kann": one test that mixes five kinds of matching tasks, and how it is scored.
+// Pure helpers for "Was ich kann": one test that mixes six kinds of matching tasks, and how it is scored.
 // Nothing is spoken: every task shows something at the top and four answers to choose from, plus "I don't know".
 // No DOM access, so the same code is tested in sokn/api/test/skills.test.js.
-export const AREAS = ['question', 'reading', 'numbers', 'letters', 'analog', 'digital'];
-export const NONE = -1; // the answer of a task where nothing fits: then "?" is right
+export const AREAS = ['pictures', 'reading', 'numbers', 'letters', 'analog', 'digital', 'cursive'];
+// German school handwriting: Lateinische Ausgangsschrift, Vereinfachte Ausgangsschrift and Schulausgangsschrift (GDR).
+// Which one a person learnt depends on where and when they went to school, so all three are mixed.
+export const SCRIPTS = ['la', 'va', 'sas'];
 export const PER_AREA = 6;
 export const OPTIONS = 4;
 export const MAX_MISSES = 3; // after three misses an area cannot reach "can do" any more, so it gets no further tasks
 export const CAN_DO = 5; // 5 of 6 with 4 options: pure guessing gets there in fewer than 1 of 200 tests
 export const PARTLY = 3;
-export const PHASES = ['morning', 'midday', 'evening', 'night'];
-// Hours that clearly belong to one part of the day, so a digital time has exactly one fitting picture.
-// They lie inside the parts of the day of the sun view in the visits calendar (morning 6–10, day 10–17, evening 17–21).
-const PHASE_HOURS = {morning:[6, 7, 8], midday:[12, 13], evening:[18, 19, 20], night:[23, 0, 1, 2]};
+// The sun is up from 6 to 18 o'clock in the sun pictures, as in the sun view of the visits calendar.
+export const isNight = hour => hour < 6 || hour > 18;
+export const MIN_HOURS_APART = 4; // sun pictures closer together than this are hard to tell apart
+const hoursApart = (a, b) => Math.min(Math.abs(a - b), 24 - Math.abs(a - b));
+// Target hours for the six digital clock tasks: spread over the whole day.
+const DAY_PARTS = [[6, 7, 8, 9], [10, 11, 12], [13, 14, 15, 16], [17, 18], [19, 20, 21, 22], [23, 0, 1, 2, 3, 4]];
 // Capital letters whose small letter looks different, and small letters that are easily mixed up with each other.
 const LETTERS = 'ABDEGHNQRTFM'.split('');
 const LOOKALIKES = [['b', 'd', 'p', 'q', 'g'], ['n', 'm', 'h', 'u', 'r'], ['a', 'e', 'o', 'c'], ['t', 'f', 'l', 'i']];
@@ -26,6 +30,8 @@ export function shuffle(list, random = Math.random) {
   return copy;
 }
 const pick = (list, random) => list[Math.floor(random() * list.length)];
+// Pictures that belong together, in either direction (items.json lists each pair at least once).
+const relatedTo = (bank, id) => bank.pictures.filter(item => item.id === id || item.related?.includes(id)).flatMap(item => item.id === id ? item.related || [] : [item.id]);
 export const formatTime = (hour, minute, pad = true) => `${pad ? String(hour).padStart(2, '0') : hour}:${String(minute).padStart(2, '0')}`;
 
 // Places the correct answer at a random position among distinct distractors, preferring the first ones given.
@@ -40,23 +46,31 @@ function choices(type, correct, preferred, others, random) {
 }
 
 const builders = {
-  // A picture; which card shows the same picture? Half of the tasks have no such card, and then "?" is the right answer.
-  // This shows whether the person understands the tasks at all and knows what "?" is for. The first task always has a match.
-  question(bank, random) {
+  // A picture; which card shows the same picture? A fifth card, always last, says "none": in half of the tasks no
+  // picture is the same, and then that card is right. This shows whether the person understands the tasks at all,
+  // before anything needs reading or counting. The first task always has a match.
+  pictures(bank, random) {
     const ids = bank.pictures.map(item => item.id);
     const fits = [true, ...shuffle([true, true, false, false, false], random)];
+    const none = {type:'none', value:'none'};
     return shuffle(ids, random).slice(0, PER_AREA).map((id, index) => {
       const show = {type:'picture', value:id};
-      if (fits[index]) return {id:`question:${id}`, show, ...choices('picture', id, [], ids, random)};
-      const others = shuffle(ids.filter(other => other !== id), random).slice(0, OPTIONS);
-      return {id:`question:${id}`, show, options:others.map(value => ({type:'picture', value})), answer:NONE};
+      if (fits[index]) {
+        const {options, answer} = choices('picture', id, [], ids, random);
+        return {id:`pictures:${id}`, show, options:[...options, none], answer};
+      }
+      // Nothing that belongs with the picture either (a bed and the moon), so "none" is clearly right.
+      const unrelated = ids.filter(other => other !== id && !relatedTo(bank, id).includes(other));
+      const others = shuffle(unrelated, random).slice(0, OPTIONS);
+      return {id:`pictures:${id}`, show, options:[...others.map(value => ({type:'picture', value})), none], answer:OPTIONS};
     });
   },
-  // A written word; which picture is it?
-  reading(bank, random) {
+  // A written word; which picture is it? Half of the words are in capitals (HUND), half as usually written (Hund).
+  reading(bank, random, words) {
     const ids = bank.pictures.map(item => item.id);
-    return shuffle(ids, random).slice(0, PER_AREA).map(id => ({
-      id:`reading:${id}`, show:{type:'word', value:id}, ...choices('picture', id, [], ids, random)
+    const cases = shuffle(['upper', 'upper', 'upper', 'normal', 'normal', 'normal'], random);
+    return words.map((id, index) => ({
+      id:`reading:${id}`, show:{type:'word', value:id, case:cases[index]}, ...choices('picture', id, [], ids, random)
     }));
   },
   // A digit; which group has that many things? Neighbouring amounts are the distractors, so counting matters.
@@ -68,13 +82,27 @@ const builders = {
         ...choices('count', String(value), near, ['1', '2', '3', '4', '5', '6', '7', '8', '9'], random)};
     });
   },
-  // A capital letter; which is the same letter in small?
+  // The same words as in reading, now in handwriting, two in each school script. Comparing both shows whether
+  // handwriting in particular is hard. The script is part of the task id, so the results show which one it was.
+  cursive(bank, random, words) {
+    const ids = bank.pictures.map(item => item.id);
+    const scripts = shuffle(SCRIPTS.flatMap(script => [script, script]), random);
+    // Each word comes up in handwriting three rounds (about twenty tasks) away from its printed form, so it is read
+    // again rather than remembered.
+    return words.map((_, index) => words[(index + PER_AREA / 2) % PER_AREA]).map((id, index) => ({
+      id:`cursive:${id}:${scripts[index]}`, show:{type:'word', value:id, case:'normal', script:scripts[index]}, ...choices('picture', id, [], ids, random)
+    }));
+  },
+  // A letter; which is the same letter in the other case? Half of the tasks go from capital to small (G → g),
+  // half from small to capital (g → G). Letters that are easily mixed up are among the answers.
   letters(bank, random) {
-    return shuffle(LETTERS, random).slice(0, PER_AREA).map(letter => {
+    const toSmall = shuffle([true, true, true, false, false, false], random);
+    return shuffle(LETTERS, random).slice(0, PER_AREA).map((letter, index) => {
       const small = letter.toLowerCase();
       const group = LOOKALIKES.find(list => list.includes(small)) || [];
-      return {id:`letters:${letter}`, show:{type:'letter', value:letter},
-        ...choices('small', small, shuffle(group, random), LETTERS.map(other => other.toLowerCase()), random)};
+      const convert = value => toSmall[index] ? value.toLowerCase() : value.toUpperCase();
+      return {id:`letters:${toSmall[index] ? letter : small}`, show:{type:'letter', value:toSmall[index] ? letter : small},
+        ...choices('letter', convert(letter), shuffle(group, random).map(convert), LETTERS.map(convert), random)};
     });
   },
   // A written time like 3:30; which clock face shows it? Full hours first, then half hours.
@@ -90,29 +118,37 @@ const builders = {
       return {id:`analog:${value}`, show:{type:'time', value:formatTime(hour, minute, false)}, ...choices('analog', value, [swapped, next], others, random)};
     });
   },
-  // A 24-hour digital time; which part of the day is it? Every part of the day comes up at least once.
+  // A 24-hour digital time; which sun picture shows that time of day? The four times are at least four hours apart,
+  // and at most one of them is at night, so every picture looks clearly different.
   digital(bank, random) {
-    const phases = shuffle([...PHASES, ...shuffle(PHASES, random).slice(0, PER_AREA - PHASES.length)], random);
-    const used = new Set();
-    return phases.map(phase => {
-      let value;
-      do value = formatTime(pick(PHASE_HOURS[phase], random), pick([0, 30], random)); while (used.has(value));
-      used.add(value);
-      return {id:`digital:${value}`, show:{type:'digital', value}, ...choices('phase', phase, [], PHASES, random)};
+    return shuffle(DAY_PARTS, random).map(hours => {
+      const hour = pick(hours, random);
+      let picked;
+      // Picking at random can run into a corner where no fourth time fits; then it simply starts again.
+      do {
+        picked = [hour];
+        for (const other of shuffle([...Array(24).keys()], random)) {
+          if (picked.length === OPTIONS) break;
+          if (picked.every(time => hoursApart(time, other) >= MIN_HOURS_APART) &&
+              !(isNight(other) && picked.some(isNight))) picked.push(other);
+        }
+      } while (picked.length < OPTIONS);
+      const value = formatTime(hour, 0);
+      return {id:`digital:${value}`, show:{type:'digital', value}, ...choices('sun', value, picked.slice(1).map(other => formatTime(other, 0)), [], random)};
     });
   }
 };
 
 // All tasks of the test, taking turns between the areas so it never feels like one long exam on one thing.
 export function buildTest(bank, random = Math.random) {
-  const lists = AREAS.map(area => builders[area](bank, random).map(question => ({...question, area})));
+  const words = shuffle(bank.pictures.map(item => item.id), random).slice(0, PER_AREA); // shared by reading and cursive
+  const lists = AREAS.map(area => builders[area](bank, random, words).map(question => ({...question, area})));
   const test = [];
   for (let index = 0; index < PER_AREA; index++) for (const list of lists) test.push(list[index]);
   return test;
 }
 
 export function outcome(question, chosen) {
-  if (question.answer === NONE) return chosen === null ? 'correct' : 'wrong';
   if (chosen === null) return 'unknown';
   return chosen === question.answer ? 'correct' : 'wrong';
 }
@@ -182,6 +218,11 @@ export function validateBank(bank) {
     const words = pictures.map(item => item.word?.[language]);
     if (new Set(words).size !== words.length) problems.push(`two pictures share the same ${language} word`);
   }
+  pictures.forEach((item, index) => {
+    if (item?.related !== undefined && (!Array.isArray(item.related) || item.related.some(other => !ids.has(other) || other === item.id))) {
+      problems.push(`pictures[${index}].related must list other picture ids`);
+    }
+  });
   if (!Array.isArray(bank.counters) || !bank.counters.length || bank.counters.some(symbol => typeof symbol !== 'string' || !symbol.trim())) {
     problems.push('counters must list at least one symbol to count');
   }
