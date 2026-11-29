@@ -18,6 +18,8 @@ export function loadConfig(overrides = {}) {
     starsDir: e.STARS_DIR || path.join(here, '..', '..', '..', 'stars', 'app'),
     holgConfig: loadHolgConfig(e.HOLG_CONFIG_PATH),
     devLogin: e.DEV_LOGIN === '1' || e.NODE_ENV !== 'production',
+    // The public demo (see demo.js): on during development, and in production only with HOLG_DEMO=1.
+    demo: e.HOLG_DEMO === '1' || (e.HOLG_DEMO !== '0' && e.NODE_ENV !== 'production'),
     google: {
       clientId: e.GOOGLE_CLIENT_ID,
       clientSecret: e.GOOGLE_CLIENT_SECRET

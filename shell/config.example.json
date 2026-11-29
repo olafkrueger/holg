@@ -1,6 +1,7 @@
 {
   "displayName": "Holger",
   "defaultLanguage": "de",
+  "theme": "sand",
   "sections": {
     "communicate": true,
     "visits": true,

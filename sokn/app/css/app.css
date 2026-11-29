@@ -1,5 +1,5 @@
 * { box-sizing:border-box; }
-body { margin:0; background:var(--md-sys-color-surface); color:var(--md-sys-color-on-surface); font-family:system-ui,-apple-system,"Segoe UI",sans-serif; font-size:var(--md-sys-typescale-body); }
+body { margin:0; background:var(--md-sys-color-surface); color:var(--md-sys-color-on-surface); font-family:var(--holg-font-body); font-size:var(--md-sys-typescale-body); }
 button,input { font:inherit; }
 button { cursor:pointer; }
 .top-app-bar { min-height:72px; display:flex; align-items:center; gap:12px; padding:12px 20px; border-bottom:1px solid var(--md-sys-color-outline); background:var(--md-sys-color-surface); }
@@ -78,7 +78,7 @@ main { max-width:980px; margin:auto; padding:20px; }
 .admin-grid .card { background:var(--md-sys-color-surface-container); }
 .member-row { display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid color-mix(in srgb,var(--md-sys-color-outline) 35%,transparent); }
 .member-row strong { flex:1; }
-.danger { background:#b3261e!important;color:#fff!important; }
+.danger { background:var(--holg-bad)!important;color:var(--holg-on-bad)!important; }
 
 @media(max-width:620px) {
   main { padding:12px; }
@@ -377,7 +377,7 @@ button.overview-date.selected { border-color:var(--md-sys-color-primary);backgro
 .custom-time-fields:not([hidden]) { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:20px 0; }
 .custom-time-fields label { display:grid;gap:8px;font-weight:700; }
 .custom-time-fields input { min-width:0; }
-.booking-error { grid-column:1 / -1;margin:0;color:#8a3525;font-weight:700; }
+.booking-error { grid-column:1 / -1;margin:0;color:var(--holg-bad);font-weight:700; }
 .button:disabled { opacity:.5;cursor:not-allowed; }
 .holger-day > h2 { margin:0 0 12px; }
 @media(max-width:620px) {

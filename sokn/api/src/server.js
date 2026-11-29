@@ -11,6 +11,7 @@ import { fileURLToPath } from 'node:url';
 import { openDb } from './db.js';
 import { loadConfig } from './config.js';
 import { rid, sha, now } from './util.js';
+import { registerDemo } from './demo.js';
 
 export async function buildServer(overrides = {}) {
   const config = loadConfig(overrides);
@@ -104,9 +105,10 @@ export async function buildServer(overrides = {}) {
   }
 
   app.decorate('db', db);
+  const demoProfile = registerDemo(app, {db, config, getAuth, deviceAuth, setSession});
   app.get('/api/health', async () => ({ok:true}));
   app.get('/holg/config.json', async (request, reply) => {
-    return reply.header('Cache-Control','no-store').send(config.holgConfig);
+    return reply.header('Cache-Control','no-store').send(demoProfile(request) || config.holgConfig);
   });
   app.get('/api/me', async (request) => {
     const user = getAuth(request);

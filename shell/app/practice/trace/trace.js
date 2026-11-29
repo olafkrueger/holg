@@ -156,22 +156,27 @@ function setupCanvas(canvas, width, height) {
   return context;
 }
 
+// Drawing colours follow the theme (see /css/tokens.css).
+function colour(name, fallback) {
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
+}
+
 function drawGuide() {
   const {letter, script, width, height, size, x, baseline, tolerance} = current.layout;
   const context = setupCanvas(view.guide, width, height);
   context.clearRect(0, 0, width, height);
-  context.strokeStyle = '#e3ddd0';
+  context.strokeStyle = colour('--md-sys-color-outline-variant', '#e3ddd0');
   context.lineWidth = 2;
   context.beginPath(); context.moveTo(24, baseline); context.lineTo(width - 24, baseline); context.stroke();
   context.font = fontFor(script, size);
   context.lineJoin = 'round';
   context.lineCap = 'round';
   // A pale track around the letter shows where the finger should go.
-  context.strokeStyle = context.fillStyle = '#f1e7cc';
+  context.strokeStyle = context.fillStyle = colour('--holg-tint-sun', '#f1e7cc');
   context.lineWidth = tolerance * 2;
   context.strokeText(letter, x, baseline);
   context.fillText(letter, x, baseline);
-  context.fillStyle = context.strokeStyle = '#a7987a';
+  context.fillStyle = context.strokeStyle = colour('--md-sys-color-outline', '#a7987a');
   context.lineWidth = script === 'cursive' ? 2 : 0;
   context.fillText(letter, x, baseline);
   if (script === 'cursive') context.strokeText(letter, x, baseline);
@@ -181,7 +186,7 @@ function drawInk() {
   const {width, height, tolerance} = current.layout;
   const context = setupCanvas(view.ink, width, height);
   context.clearRect(0, 0, width, height);
-  context.strokeStyle = context.fillStyle = current.done ? '#3e7a5c' : '#4c63b8';
+  context.strokeStyle = context.fillStyle = current.done ? colour('--holg-good', '#3e7a5c') : colour('--md-sys-color-primary', '#4c63b8');
   context.lineWidth = tolerance * 1.1;
   context.lineJoin = 'round';
   context.lineCap = 'round';
@@ -397,3 +402,5 @@ renderChoose();
 // Handwriting needs its font before the letter can be drawn and scored.
 document.fonts?.load(`40px ${CURSIVE_FONT}`).then(() => { if (screen === 'trace' && current?.layout?.script === 'cursive') layoutCurrent(); })
   .catch(error => console.warn('Handwriting font unavailable', error));
+
+document.addEventListener('holg:theme', () => { if (screen === 'trace' && current?.layout) { drawGuide(); drawInk(); } });

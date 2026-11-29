@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f5f0e6">
+  <meta name="description" content="HOLG – Apps für Menschen nach einem Schlaganfall, die nicht mehr sprechen oder lesen können, und für alle, die sie begleiten.">
+  <title>Über HOLG</title>
+  <link rel="manifest" href="/holg/manifest.webmanifest">
+  <link rel="icon" href="/holg/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/tokens.css">
+  <script src="/css/theme.js"></script>
+  <link rel="stylesheet" href="/holg/shell.css">
+  <link rel="stylesheet" href="/holg/welcome/welcome.css">
+</head>
+<body class="welcome-page" data-title="about">
+  <header class="topbar">
+    <a class="brand" href="/holg/welcome/" aria-label="HOLG"><span class="brand-symbol" aria-hidden="true">✳</span><span>HOLG</span></a>
+    <nav class="site-nav" aria-label="Seite">
+      <a href="#features" data-w="navFeatures">Funktionen</a>
+      <a href="#how" data-w="navHow">So geht’s</a>
+      <a href="#themes" data-w="navThemes">Farben</a>
+      <a href="#faq" data-w="navFaq">Fragen</a>
+    </nav>
+    <div class="language" aria-label="Sprache / Language">
+      <button type="button" data-language="de" aria-pressed="true" lang="de">DE</button>
+      <button type="button" data-language="en" aria-pressed="false" lang="en">EN</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="pill"><span aria-hidden="true">✳</span> <span data-w="heroPill">Für das Leben nach dem Schlaganfall</span></p>
+        <h1 id="hero-title"><span data-w="heroTitle1">Sagen, was zählt –</span> <em data-w="heroTitle2">auch ohne Worte.</em></h1>
+        <p class="lead" data-w="heroLead">HOLG ist eine Sammlung ruhiger Apps für Menschen, die nach einem Schlaganfall nicht mehr sprechen oder lesen können – und für alle, die sie begleiten. Bilder statt Text, ein Tipp statt vieler Schritte.</p>
+        <div class="hero-actions">
+          <button type="button" class="cta" data-demo-start data-w="ctaDemo">Demo sofort starten</button>
+          <a class="cta ghost" href="#how" data-w="ctaHow">So funktioniert’s</a>
+        </div>
+        <p class="hero-note" data-w="heroNote">Keine Anmeldung · alle Funktionen · nach 24 Stunden gelöscht</p>
+      </div>
+
+      <div class="device" aria-hidden="true">
+        <div class="device-screen">
+          <div class="mini-hero"><span class="mini-eyebrow"></span><strong data-w="mockHello">Hallo, Alex</strong><span class="mini-sun">☀</span></div>
+          <div class="mini-grid">
+            <span class="mini-card wide coral"><b>💬</b><i data-w="fCommunicate">Mitteilen</i></span>
+            <span class="mini-card sky"><b>📅</b><i data-w="fVisits">Besuche</i></span>
+            <span class="mini-card sage"><b>✍️</b><i data-w="fPractice">Üben</i></span>
+            <span class="mini-card sun"><b>🎲</b><i data-w="fPlay">Spielen</i></span>
+            <span class="mini-card gold"><b>⭐</b><i data-w="fSkills">Was ich kann</i></span>
+          </div>
+        </div>
+        <span class="sticker s1">🍰</span>
+        <span class="sticker s2">♞</span>
+        <span class="sticker s3">⭐</span>
+        <span class="bubble"><span data-w="mockBubble">„Ich möchte etwas Warmes essen.“</span></span>
+      </div>
+    </section>
+
+    <!-- For whom -->
+    <section class="audience" aria-label="Für wen">
+      <div class="audience-item"><span aria-hidden="true">🧡</span><div><strong data-w="forPersonTitle">Für dich</strong><p data-w="forPersonText">Große Bilder, keine Texte zum Lesen, alles mit einer Hand.</p></div></div>
+      <div class="audience-item"><span aria-hidden="true">👨‍👩‍👧</span><div><strong data-w="forFamilyTitle">Für Familie & Freunde</strong><p data-w="forFamilyText">Besuche eintragen, verstehen, was gebraucht wird, zusammen spielen.</p></div></div>
+      <div class="audience-item"><span aria-hidden="true">🩺</span><div><strong data-w="forCareTitle">Für Therapie & Pflege</strong><p data-w="forCareText">Sehen, was gerade geht – ohne Prüfungsgefühl. Üben zwischen den Terminen.</p></div></div>
+    </section>
+
+    <!-- Features -->
+    <section id="features" class="block" aria-labelledby="features-title">
+      <p class="kicker" data-w="featuresKicker">Funktionen</p>
+      <h2 id="features-title" data-w="featuresTitle">Alles, was der Tag braucht. Nichts, was ihn schwerer macht.</h2>
+      <div class="features">
+        <article class="feature coral">
+          <span class="feature-icon" aria-hidden="true">💬</span>
+          <h3 data-w="fCommunicate">Mitteilen</h3>
+          <p data-w="fCommunicateText">Bild antippen – das Tablet sagt den Satz laut und zeigt ihn groß. Von „Ich habe Hunger“ bis „Ich möchte eine Frikadelle“ in höchstens drei Tipps. Ja, Nein und Hilfe sind immer da.</p>
+          <a class="feature-link" href="/holg/communicate/" data-demo-target data-w="tryIt">Im Demo ausprobieren</a>
+        </article>
+        <article class="feature sky">
+          <span class="feature-icon" aria-hidden="true">📅</span>
+          <h3 data-w="fVisits">Besuche</h3>
+          <p data-w="fVisitsText">Wer kommt heute, wer morgen? Familie und Freunde tragen ihre Besuche ein, das Tablet zeigt sie mit Gesicht, Tageszeit und Sonnenstand – ganz ohne Lesen.</p>
+          <a class="feature-link" href="/?from=holg" data-demo-target data-w="tryIt">Im Demo ausprobieren</a>
+        </article>
+        <article class="feature gold">
+          <span class="feature-icon" aria-hidden="true">⭐</span>
+          <h3 data-w="fSkills">Was ich kann</h3>
+          <p data-w="fSkillsText">Ein freundlicher Check aus Bild-Aufgaben: Wörter, Schreibschrift, Zahlen, Buchstaben, Uhr. Ergebnisse als Sterne – und für Angehörige genau genug, um weiterzuhelfen.</p>
+          <a class="feature-link" href="/holg/skills/" data-demo-target data-w="tryIt">Im Demo ausprobieren</a>
+        </article>
+        <article class="feature sage">
+          <span class="feature-icon" aria-hidden="true">✍️</span>
+          <h3 data-w="fPractice">Üben</h3>
+          <p data-w="fPracticeText">Buchstaben mit dem Finger nachspuren, in Druck- oder Schreibschrift. Bis zu drei Sterne pro Buchstabe und eine Übersicht, die zeigt, was besser wird.</p>
+          <a class="feature-link" href="/holg/practice/trace/" data-demo-target data-w="tryIt">Im Demo ausprobieren</a>
+        </article>
+        <article class="feature lilac">
+          <span class="feature-icon" aria-hidden="true">♞</span>
+          <h3 data-w="fChess">Schach</h3>
+          <p data-w="fChessText">Gegen den Computer, mit einer Hand spielbar, drei Stufen. Züge zurücknehmen ist immer erlaubt.</p>
+          <a class="feature-link" href="/chess/" data-demo-target data-w="tryIt">Im Demo ausprobieren</a>
+        </article>
+        <article class="feature sea">
+          <span class="feature-icon" aria-hidden="true">🚀</span>
+          <h3 data-w="fStars">Sterne</h3>
+          <p data-w="fStarsText">Ein kleines Weltraum-Spiel, mit einem Finger gesteuert. Für schnelle Augen und gute Laune.</p>
+          <a class="feature-link" href="/stars/" data-demo-target data-w="tryIt">Im Demo ausprobieren</a>
+        </article>
+      </div>
+    </section>
+
+    <!-- Principles -->
+    <section class="block principles-block" aria-labelledby="principles-title">
+      <p class="kicker" data-w="principlesKicker">Was HOLG anders macht</p>
+      <h2 id="principles-title" data-w="principlesTitle">Gebaut für Hände, Augen und Geduld.</h2>
+      <ul class="principles">
+        <li><span aria-hidden="true">🖼️</span><strong data-w="p1Title">Bilder statt Text</strong><p data-w="p1Text">Jede Funktion ist ohne Lesen zu finden. Bilder bleiben an ihrem Platz.</p></li>
+        <li><span aria-hidden="true">🔊</span><strong data-w="p2Title">Ein Tipp sagt es laut</strong><p data-w="p2Text">Die Stimme des Geräts spricht sofort – offline, wenn eine deutsche Stimme installiert ist.</p></li>
+        <li><span aria-hidden="true">✋</span><strong data-w="p3Title">Große Flächen, eine Hand</strong><p data-w="p3Text">Alles ist groß genug für unsichere Finger und mit links wie rechts bedienbar.</p></li>
+        <li><span aria-hidden="true">🌱</span><strong data-w="p4Title">Kein Prüfungsgefühl</strong><p data-w="p4Text">Sterne statt Noten, „Weiß ich nicht“ ist immer erlaubt, kein Urteil auf dem Bildschirm.</p></li>
+        <li><span aria-hidden="true">📴</span><strong data-w="p5Title">Läuft auch offline</strong><p data-w="p5Text">Als App auf dem Tablet installiert, funktionieren Mitteilen, Üben und Spiele ohne Netz.</p></li>
+        <li><span aria-hidden="true">🔒</span><strong data-w="p6Title">Eigene Installation</strong><p data-w="p6Text">Jede Person bekommt ihre eigene Installation und Datenbank. Kein Werbe-Tracking.</p></li>
+      </ul>
+    </section>
+
+    <!-- How it works -->
+    <section id="how" class="block" aria-labelledby="how-title">
+      <p class="kicker" data-w="howKicker">So geht’s</p>
+      <h2 id="how-title" data-w="howTitle">In drei Schritten startklar.</h2>
+      <ol class="steps">
+        <li><span class="step-number">1</span><strong data-w="s1Title">Einrichten</strong><p data-w="s1Text">HOLG auf einem eigenen Server starten, Namen, Sprache und Bereiche festlegen – und auf dem Tablet als App installieren.</p></li>
+        <li><span class="step-number">2</span><strong data-w="s2Title">Kalender & Tablet verbinden</strong><p data-w="s2Text">Eine Angehörige legt den Besuchskalender an und koppelt das Tablet mit einem Einmal-Link. Danach öffnet „Besuche“ ihn direkt.</p></li>
+        <li><span class="step-number">3</span><strong data-w="s3Title">Loslegen</strong><p data-w="s3Text">Freunde bekommen den Link zum Kalender und tragen sich ein. Auf dem Tablet ist alles nur einen Tipp entfernt.</p></li>
+      </ol>
+    </section>
+
+    <!-- Themes -->
+    <section id="themes" class="block" aria-labelledby="themes-title">
+      <p class="kicker" data-w="themesKicker">Farben</p>
+      <h2 id="themes-title" data-w="themesTitle">Fünf Stimmungen. Eine tippen, alles passt sich an.</h2>
+      <p class="block-lead" data-w="themesLead">Hell und warm, dunkel für den Abend, ruhiges Grün, fröhlich bunt – oder maximaler Kontrast für schwache Augen. Die Wahl gilt auf diesem Gerät für alle HOLG-Seiten.</p>
+      <div class="theme-cards" role="group" aria-label="Farben">
+        <button type="button" class="theme-card" data-pick-theme="sand" aria-pressed="false"><span class="theme-preview" style="--a:#f5f0e6;--b:#f8d9cc;--c:#e4572e;--d:#d9e2fb"></span><strong data-w="tSand">Sand</strong><span data-w="tSandText">Warm und hell</span></button>
+        <button type="button" class="theme-card" data-pick-theme="nacht" aria-pressed="false"><span class="theme-preview" style="--a:#0f1118;--b:#3a2520;--c:#ff8a5c;--d:#1e2948"></span><strong data-w="tNacht">Nacht</strong><span data-w="tNachtText">Dunkel und blendfrei</span></button>
+        <button type="button" class="theme-card" data-pick-theme="wald" aria-pressed="false"><span class="theme-preview" style="--a:#ecf0e8;--b:#cde3cc;--c:#2b6a4d;--d:#d4e3eb"></span><strong data-w="tWald">Wald</strong><span data-w="tWaldText">Ruhig und grün</span></button>
+        <button type="button" class="theme-card" data-pick-theme="konfetti" aria-pressed="false"><span class="theme-preview" style="--a:#fff5ef;--b:#ffcfbd;--c:#ff3d7f;--d:#cadcff"></span><strong data-w="tKonfetti">Konfetti</strong><span data-w="tKonfettiText">Bunt und fröhlich</span></button>
+        <button type="button" class="theme-card" data-pick-theme="kontrast" aria-pressed="false"><span class="theme-preview" style="--a:#ffffff;--b:#ffffff;--c:#000000;--d:#fff36b"></span><strong data-w="tKontrast">Kontrast</strong><span data-w="tKontrastText">Schwarz auf Weiß</span></button>
+      </div>
+    </section>
+
+    <!-- Demo -->
+    <section id="demo" class="demo-panel" aria-labelledby="demo-title">
+      <div>
+        <p class="kicker" data-w="demoKicker">Demo</p>
+        <h2 id="demo-title" data-w="demoTitle">Probier alles aus. Jetzt gleich.</h2>
+        <ul class="demo-points">
+          <li data-w="d1">Ein Beispiel-Kalender mit Anna, Ben, Clara und Deniz</li>
+          <li data-w="d2">Alle Bereiche freigeschaltet – auch die Ansicht für Angehörige</li>
+          <li data-w="d3">Keine Anmeldung, keine E-Mail</li>
+          <li data-w="d4">Nach 24 Stunden wird alles gelöscht</li>
+        </ul>
+      </div>
+      <div class="demo-actions">
+        <button type="button" class="cta big" data-demo-start data-w="ctaDemo">Demo sofort starten</button>
+        <a class="cta ghost demo-continue" href="/holg/" hidden data-w="demoContinue">Zur laufenden Demo</a>
+        <p class="demo-status" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" class="block" aria-labelledby="faq-title">
+      <p class="kicker" data-w="faqKicker">Fragen</p>
+      <h2 id="faq-title" data-w="faqTitle">Gut zu wissen.</h2>
+      <div class="faq">
+        <details><summary data-w="q1">Welche Geräte brauche ich?</summary><p data-w="a1">Ein Tablet mit aktuellem Browser reicht – Android oder iPad. HOLG lässt sich wie eine App auf den Startbildschirm legen. Für Angehörige genügt das eigene Handy.</p></details>
+        <details><summary data-w="q2">Wer sieht die Daten?</summary><p data-w="a2">Besuche sehen nur Mitglieder des Kalenders und das gekoppelte Tablet. Ergebnisse aus „Was ich kann“ liegen in der eigenen Datenbank, Übungsergebnisse nur auf dem Tablet. Was bei „Mitteilen“ getippt wird, wird nicht gespeichert.</p></details>
+        <details><summary data-w="q3">Kann ich Bilder und Sätze anpassen?</summary><p data-w="a3">Ja. Die Bilder und Sätze für „Mitteilen“ stehen in einer Datei, die sich auf Deutsch und Englisch anpassen lässt. Bereiche lassen sich pro Installation ein- und ausblenden.</p></details>
+        <details><summary data-w="q4">Ersetzt HOLG eine Therapie?</summary><p data-w="a4">Nein. HOLG hilft im Alltag und beim Üben zwischen den Terminen. Was eine Logopädin oder ein Arzt empfiehlt, geht immer vor.</p></details>
+        <details><summary data-w="q5">Was passiert mit meiner Demo?</summary><p data-w="a5">Die Demo legt einen Beispiel-Kalender an, der nur in diesem Browser sichtbar ist. Mit „Demo beenden“ oder spätestens nach 24 Stunden wird er samt allen Einträgen gelöscht.</p></details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="welcome-footer">
+    <span aria-hidden="true">✳</span> <span data-w="footer">HOLG – Schritt für Schritt, in deinem Tempo.</span>
+    <a href="/holg/" data-w="footerApp">Zur App</a>
+    <a href="/" data-w="footerFamily">Für Angehörige</a>
+  </footer>
+  <script type="module" src="/holg/shell.js"></script>
+  <script type="module" src="/holg/welcome/welcome.js"></script>
+</body>
+</html>

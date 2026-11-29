@@ -765,6 +765,8 @@ function route(){
     const parts=path.split('/').filter(Boolean);
     const slug=parts[1];
     if(parts.length>=4&&parts[2]==='admin') return adminPage(slug,parts[3]);
+    // ?view=visitor shows the family view even on a paired tablet (used by the demo, where one browser is both).
+    if(new URLSearchParams(location.search).get('view')==='visitor') return circlePage(slug);
     api('/api/device').then(()=>holgerPage(slug)).catch(()=>circlePage(slug));
   }else if(path.startsWith('/pair/')){
     pairingPage(path.split('/')[2]);
