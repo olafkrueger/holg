@@ -1,8 +1,8 @@
 // Offline support for HOLG Stars. Scope /stars/; the cache prefix keeps it apart from the other HOLG caches.
 // Bump the version when the list or any listed file changes.
-const CACHE = 'holg-stars-v1';
+const CACHE = 'holg-stars-v2';
 const CORE = [
-  '/stars/', '/stars/css/stars.css', '/stars/js/stars.js', '/stars/js/game.js',
+  '/stars/', '/stars/css/stars.css', '/stars/js/stars.js', '/stars/js/game.js', '/stars/js/sound.js',
   '/css/tokens.css', '/holg/icon.svg'
 ];
 

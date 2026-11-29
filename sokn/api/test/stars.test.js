@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { Game, FORMATION_SIZE, PLAYER_Y, SHIP, TIME, W } from '../../../stars/app/js/game.js';
+import { Game, BOSS, COMBO, FORMATION_SIZE, PLAYER_Y, POWER, SHIP, SHOT, TIME, W } from '../../../stars/app/js/game.js';
 import { buildServer } from '../src/server.js';
 import { openDb } from '../src/db.js';
 
@@ -71,33 +71,142 @@ test('the ship glides toward the finger at a capped speed and never overshoots',
   assert.ok(game.ship.x > SHIP.margin, 'keyboard direction moves it');
 });
 
-test('firing is automatic and keeps to the shot limit', () => {
+test('the ship fires only when tapped, and keeps to the shot limit', () => {
   const game = playing();
+  run(game, 3);
+  assert.equal(game.stats.shots, 0, 'no firing without a tap');
   let most = 0;
-  for (let i = 0; i < 180; i++) { game.update(STEP); most = Math.max(most, game.shots.length); }
+  for (let i = 0; i < 180; i++) { game.update(STEP, {fire:true}); most = Math.max(most, game.shots.length); }
   assert.equal(most, 2, 'two shots at most for one ship');
-  assert.ok(game.stats.shots >= 5, 'keeps firing without any input');
   game.ship.twin = true;
   most = 0;
-  for (let i = 0; i < 180; i++) { game.update(STEP); most = Math.max(most, game.shots.length); }
+  for (let i = 0; i < 180; i++) { game.update(STEP, {fire:true}); most = Math.max(most, game.shots.length); }
   assert.equal(most, 4, 'twin ship fires two at a time');
+});
+
+test('a tap sends the ship below the tapped place and fires once it is there', () => {
+  const game = playing();
+  game.update(STEP, {targetX:180, fire:180});
+  assert.equal(game.shots.length, 0, 'not yet: the ship is still on its way');
+  assert.equal(game.aim.x, 180);
+  run(game, 1, () => ({targetX:180}));
+  assert.equal(game.shots.length, 1, 'fired on arrival');
+  assert.ok(Math.abs(game.shots[0].x - 180) <= SHOT.aimTolerance);
+  assert.equal(game.aim, null);
+
+  const late = playing();
+  late.update(STEP, {fire:200}); // the ship is not steered there
+  run(late, SHOT.aimWait + .1);
+  assert.equal(late.stats.shots, 1, 'a tap the ship cannot reach still fires after a while');
+});
+
+test('hits in a row raise the combo multiplier, a miss ends it', () => {
+  const game = playing(0, Array(COMBO.step * 2).fill('drone'));
+  game.update(STEP);
+  for (const enemy of [...game.enemies]) {
+    game.shots.push({x:enemy.x, y:enemy.y + 2, vx:0, volley:{left:1, hit:false, blocked:false}});
+    game.update(STEP);
+  }
+  assert.equal(game.combo, COMBO.step * 2);
+  assert.equal(game.multiplier(), 3);
+  assert.equal(game.score, 10 * (4 * 1 + 5 * 2 + 1 * 3), 'points are multiplied from the hit that raises the multiplier');
+  game.update(STEP, {fire:true});
+  run(game, 2);
+  assert.equal(game.combo, 0, 'a shot that hits nothing ends the combo');
+  assert.equal(game.multiplier(), 1);
+});
+
+test('a splitter breaks into two shards that rush down and leave', () => {
+  const game = playing(0, ['splitter']);
+  game.update(STEP);
+  const splitter = game.enemies[0];
+  game.shots = [{x:splitter.x, y:splitter.y + 2, vx:0, volley:{left:1, hit:false, blocked:false}}];
+  game.update(STEP);
+  assert.equal(game.enemies.length, 2);
+  assert.ok(game.enemies.every(e => e.kind === 'shard' && e.state === 'dive'));
+  game.ship.invulnerable = 99;
+  run(game, 5);
+  assert.equal(game.enemies.length, 0, 'shards fly off at the bottom and do not come back');
+  assert.equal(new Game({rng:seeded(), from:{wave:2, score:0, lives:3, nextExtra:1500}}).enemies.filter(e => e.kind === 'splitter').length, 8,
+    'from wave 2 the middle wing row are splitters');
+});
+
+test('power-ups fall, are caught by flying below them and work', () => {
+  const game = playing();
+  game.drops = [{x:game.ship.x, y:PLAYER_Y - 30, kind:'triple'}];
+  run(game, 1);
+  assert.equal(game.drops.length, 0);
+  assert.ok(game.power.triple > 0);
+  game.update(STEP, {fire:true});
+  assert.equal(game.shots.length, 3, 'three shots fan out');
+  run(game, POWER.triple);
+  assert.equal(game.power.triple, 0, 'it runs out');
+
+  game.drops = [{x:game.ship.x, y:PLAYER_Y - 2, kind:'shield'}];
+  game.update(STEP);
+  assert.equal(game.ship.shield, true);
+  game.ship.invulnerable = 0;
+  game.bullets = [{x:game.ship.x, y:PLAYER_Y, vx:0, vy:0}];
+  game.update(STEP);
+  assert.equal(game.lives, 3, 'the shield takes the hit');
+  assert.equal(game.ship.shield, false);
+
+  game.drops = [{x:game.ship.x, y:PLAYER_Y - 2, kind:'slow'}];
+  game.update(STEP);
+  const pace = game.pace();
+  assert.ok(game.power.slow > 0);
+  game.power.slow = 0;
+  assert.ok(game.pace() > pace, 'enemies are slower while it lasts');
+
+  game.drops = [{x:20, y:PLAYER_Y - 30, kind:'slow'}];
+  game.ship.x = 200;
+  run(game, 3);
+  assert.equal(game.drops.length, 0, 'a missed power-up falls out of the field');
+  assert.equal(game.power.slow, 0);
+});
+
+test('every sixth wave brings the mothership: its cores must be shot out, its hull swallows shots', () => {
+  const game = new Game({rng:seeded(5), from:{wave:6, score:0, lives:3, nextExtra:100000}});
+  assert.equal(game.bossWave, true);
+  assert.equal(game.bonus, false);
+  assert.ok(game.boss);
+  game.enemies = [];
+  run(game, 7, g => { g.ship.invulnerable = 1; return {}; });
+  const boss = game.boss;
+  assert.equal(boss.state, 'fight');
+  game.shots = [{x:boss.x + 10, y:boss.y - 6, vx:0, volley:{left:1, hit:false, blocked:false}}];
+  game.update(STEP);
+  assert.equal(game.shots.length, 0, 'a hull hit is swallowed');
+  assert.ok(boss.cores.every(c => c.hp === c.max), 'without damage');
+  for (let i = 0; i < 200 && boss.state !== 'down'; i++) {
+    const core = boss.cores.find(c => c.hp > 0);
+    game.shots = [{x:boss.x + core.dx, y:boss.y + BOSS.coreY + 1, vx:0, volley:{left:1, hit:false, blocked:false}}];
+    game.ship.invulnerable = 1;
+    game.update(STEP);
+  }
+  assert.equal(boss.state, 'down');
+  assert.ok(game.score >= BOSS.corePoints * 3 + BOSS.points);
+  assert.ok(game.stats.enemyShots > 0, 'the mothership fires salvos');
+  run(game, BOSS.down + .1);
+  assert.equal(game.phase, 'cleared');
+  assert.equal(new Game({from:{wave:12, score:0, lives:3, nextExtra:1500}}).bonus, false, 'the mothership wins over a bonus wave');
 });
 
 test('one shot takes a drone, a leader needs two and changes colour after the first', () => {
   const drone = playing(0, ['drone']);
-  run(drone, 1.5, g => ({targetX:g.enemies[0]?.x ?? W / 2}));
+  run(drone, 1.5, g => ({targetX:g.enemies[0]?.x ?? W / 2, fire:g.enemies[0]?.x}));
   assert.equal(drone.enemies.length, 0);
   assert.equal(drone.score, 10);
 
   const leader = playing(0, ['leader']);
   const boss = leader.enemies[0];
   leader.update(STEP); // settles into its formation place
-  leader.shots = [{x:boss.x, y:boss.y + 2}];
+  leader.shots = [{x:boss.x, y:boss.y + 2, vx:0, volley:{left:1, hit:false, blocked:false}}];
   leader.update(STEP);
   assert.equal(boss.hp, 1);
   assert.equal(boss.hit, true);
   assert.equal(leader.enemies.length, 1, 'still flying after one hit');
-  run(leader, 1.5, g => ({targetX:g.enemies[0]?.x ?? W / 2}));
+  run(leader, 1.5, g => ({targetX:g.enemies[0]?.x ?? W / 2, fire:g.enemies[0]?.x}));
   assert.equal(leader.enemies.length, 0);
 });
 
@@ -126,7 +235,7 @@ test('a leader can capture the ship, and shooting it frees the ship as a twin', 
   run(game, 4);
   assert.equal(boss.captive, true, 'the leader holds the captured ship');
   assert.equal(game.lives, 2, 'the captured ship counts as lost');
-  for (let i = 0; i < 60 * 25 && !game.ship.twin; i++) game.update(STEP, {targetX:game.enemies[0]?.x ?? W / 2});
+  for (let i = 0; i < 60 * 25 && !game.ship.twin; i++) game.update(STEP, {targetX:game.enemies[0]?.x ?? W / 2, fire:game.enemies[0]?.x});
   assert.ok(!game.enemies.includes(boss), 'leader shot down');
   assert.equal(game.ship.twin, true, 'freed ship joined as a twin');
   assert.equal(game.shipXs().length, 2);
@@ -152,7 +261,7 @@ test('a wave is cleared when every enemy is gone, then the next one starts', () 
 test('every fourth wave is a bonus wave that only flies past and counts the hits', () => {
   const game = new Game({rng:seeded(4), from:{wave:4, score:0, lives:3, nextExtra:1500}});
   assert.equal(game.bonus, true);
-  for (let i = 0; i < 60 * 60 && game.phase !== 'cleared'; i++) game.update(STEP, {targetX:W / 2});
+  for (let i = 0; i < 60 * 60 && game.phase !== 'cleared'; i++) game.update(STEP, {targetX:W / 2, fire:true});
   assert.equal(game.phase, 'cleared', 'the wave ends by itself');
   assert.equal(game.stats.enemyShots, 0, 'bonus enemies never shoot');
   assert.equal(game.lastBonus.total, 24);

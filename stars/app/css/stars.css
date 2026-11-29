@@ -32,6 +32,7 @@ body.paused #pause { background:#cfe6d3; color:#1f5130; }
 body.paused #pause .icon-pause, body:not(.paused) #pause .icon-play { display:none; }
 .control:active { transform:scale(.96); }
 body[data-hand="left"] #hand svg { transform:scaleX(-1); }
+body.muted #sound .icon-sound, body:not(.muted) #sound .icon-muted { display:none; }
 .level-dots { display:flex; gap:6px; }
 .level-dots i { width:14px; height:14px; border-radius:50%; border:3px solid currentColor; }
 .level-dots i.on { background:currentColor; }
@@ -62,9 +63,12 @@ body[data-hand="left"] #hand svg { transform:scaleX(-1); }
 .choice.look { background:var(--md-sys-color-surface-container); }
 .result-high .sheet-icon { background:#f5eacb; }
 
-@media (max-width:400px) {
-  .control { width:64px; height:64px; border-radius:20px; }
-  .control-main { width:84px; height:84px; }
+@media (max-width:440px) {
+  .controls { gap:8px; padding-left:12px; padding-right:12px; }
+  .control { width:56px; height:56px; border-radius:18px; }
+  .control svg { width:32px; height:32px; }
+  .control-main { width:78px; height:78px; }
+  .control-main svg { width:42px; height:42px; }
   .back { min-height:52px; padding:0 16px; font-size:17px; }
 }
 @media (prefers-reduced-motion:reduce) { *, *::before, *::after { animation:none!important; transition:none!important; } }
