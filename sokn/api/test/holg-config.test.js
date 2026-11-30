@@ -18,7 +18,7 @@ test('installation configuration is validated and served to the shell', async t 
   assert.equal(profile.defaultLanguage,'en');
   assert.equal(profile.sections.speaking,false);
   assert.equal(profile.sections.communicate,true,'configurations written before Mitteilen existed still show it');
-  assert.equal(profile.sections.skills,true,'configurations written before Was ich kann existed still show it');
+  assert.equal(profile.sections.skills,true,'configurations written before the Test section existed still show it');
   fs.writeFileSync(file,JSON.stringify({...config,sections:{...config.sections,communicate:false}}));
   assert.equal(loadHolgConfig(file).sections.communicate,false);
   const app=await buildServer({db:openDb(':memory:'),logger:false,holgConfig:profile});

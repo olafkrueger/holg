@@ -364,7 +364,7 @@ export async function buildServer(overrides = {}) {
     return {circle:{id:device.circle_id,name:device.circle_name},holger:true};
   });
 
-  // "Was ich kann": the paired tablet sends each finished test; the circle's members and the tablet can read them back.
+  // The Test section: the paired tablet sends each finished test; the circle's members and the tablet can read them back.
   app.post('/api/skills/tests', async(request,reply)=>{
     const device=deviceAuth(request);
     if(!device) return reply.code(404).send({error:'not_paired'});

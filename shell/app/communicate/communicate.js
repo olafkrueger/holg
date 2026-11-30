@@ -87,11 +87,13 @@ function say(entry) {
   document.querySelectorAll('[data-key]').forEach(button => button.classList.toggle('spoken', button.dataset.key === entry.key));
 }
 
+// Before the first tap: a drawn "tap here" mark.
+const TAP_ICON = '<svg class="tap-icon" viewBox="0 0 48 48"><circle cx="24" cy="24" r="6" class="tap-dot"/><circle cx="24" cy="24" r="13"/><circle cx="24" cy="24" r="20" class="tap-ring"/></svg>';
 function showSaid() {
   view.saidIcon.replaceChildren();
   if (last?.other) view.saidIcon.textContent = '❓';
   else if (last) view.saidIcon.append(icon(last.node));
-  else view.saidIcon.textContent = '👆';
+  else view.saidIcon.innerHTML = TAP_ICON;
   view.saidText.textContent = sentence(last);
   view.said.classList.toggle('empty', !last);
   view.said.classList.toggle('urgent', last?.node?.tone === 'urgent');

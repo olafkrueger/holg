@@ -1,13 +1,12 @@
 import {de as t} from './i18n.js';
-import {horizonDates, isValidTimeRange, upcomingVisits, renderPeople, renderUpcomingAvatars, renderTimeline, renderTodaySun, renderWeekOverview, shiftDate, sunPosition, visitPeople} from './timeline.js';
+import {horizonDates, isValidTimeRange, upcomingVisits, renderPeople, renderUpcomingAvatars, renderTimeline, renderSky, renderDaySun, nowPosition, shiftDate, sunPosition, visitPeople} from './timeline.js';
 
 const app=document.querySelector('#app');
 const back=document.querySelector('#back-button');
 const path=location.pathname;
 let refreshNextVisit=()=>{};
 let visibleVisits=[];
-let calendarView='day';
-let todayView='timeline';
+let dayView='timeline';
 
 async function api(url,options={}) {
   const headers=options.body == null ? options.headers : {'content-type':'application/json',...options.headers};
@@ -122,66 +121,29 @@ function setupUpcoming(container,visits,onSelect,tablet=false){
     updateExpanded();
   };
 }
-function viewSwitch(){
-  return `<div class="view-switch" role="group" aria-label="Ansicht">
-    <button type="button" data-view="day" aria-pressed="false">Tagesansicht</button>
-    <button type="button" data-view="week" aria-pressed="false">Zeitleiste</button>
-  </div>`;
+// The day as bars along the hours (Tagesverlauf) or under the arc of the sun (Tagesbogen). The choice sits as tabs on
+// top of the day's card and holds for every day; a day without visits needs neither, so it shows no tabs.
+const DAY_VIEWS=[
+  {view:'timeline',name:'Tagesverlauf',icon:'<path d="M3 6.5h9M7 12h14M4.5 17.5h8"/>'},
+  {view:'sun',name:'Tagesbogen',icon:'<path d="M2 20h20M4 20a8 8 0 0 1 16 0" stroke-dasharray="2.6 2.4"/><circle cx="7.4" cy="13.4" r="2.8" class="day-tab-sun"/>'}
+];
+function renderDayViews(date,visits){
+  if(!visits.length) return renderTimeline(date,[]);
+  return dayView==='sun' ? renderDaySun(date,visits) : renderTimeline(date,visits);
 }
-function setupOverview(container, visits, selectedDate, onSelect){
-  let start=selectedDate || dateLocal(new Date());
-  function render(){
-    container.innerHTML=`<div class="overview-nav">
-      <button type="button" class="overview-nav-button" data-overview-step="-7" aria-label="Vorherige 7 Tage">←</button>
-      <strong>7 Tage</strong>
-      <button type="button" class="overview-nav-button" data-overview-step="7" aria-label="Nächste 7 Tage">→</button>
-    </div><p class="overview-hint" aria-hidden="true">← Wischen →</p>${renderWeekOverview(start,visits,new Date(),selectedDate)}`;
-  }
-  container.addEventListener('click',event=>{
-    const nav=event.target.closest('[data-overview-step]');
-    if(nav){
-      start=shiftDate(start,Number(nav.dataset.overviewStep));
-      if(onSelect){selectedDate=start;onSelect(selectedDate);}
-      render();
-      container.querySelector(`[data-overview-step="${nav.dataset.overviewStep}"]`).focus();
-      return;
-    }
-    const day=event.target.closest('[data-overview-date]');
-    if(!day || !onSelect) return;
-    selectedDate=day.dataset.overviewDate;
-    container.querySelectorAll('[data-overview-date]').forEach(button=>{
-      const selected=button.dataset.overviewDate===selectedDate;
-      button.classList.toggle('selected',selected);
-      button.setAttribute('aria-pressed',String(selected));
-    });
-    onSelect(selectedDate);
-  });
-  return date=>{if(date){start=date;selectedDate=date;} render();};
+function renderDayTabs(container,visits){
+  container.hidden=!visits.length;
+  container.innerHTML=DAY_VIEWS.map(({view,name,icon})=>`<button type="button" class="day-tab" role="tab" data-today-view="${view}" aria-selected="${dayView===view}">
+      <svg viewBox="0 0 24 24" aria-hidden="true">${icon}</svg><span>${name}</span>
+    </button>`).join('');
 }
-function setupViewSwitch(onChange){
-  const buttons=app.querySelectorAll('[data-view]');
-  function select(view){
-    calendarView=view;
-    buttons.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.view===view)));
-    onChange(view);
-  }
-  buttons.forEach(button=>button.addEventListener('click',()=>select(button.dataset.view)));
-  select(calendarView);
-  return select;
-}
-function renderToday(visits){
-  return `<div class="today-switch" role="group" aria-label="Ansicht für heute">
-    <button type="button" data-today-view="timeline" aria-pressed="${todayView==='timeline'}"><span aria-hidden="true">☰</span> Tagesverlauf</button>
-    <button type="button" data-today-view="sun" aria-pressed="${todayView==='sun'}"><span aria-hidden="true">☀</span> Tagesbogen</button>
-  </div>${todayView==='sun' ? renderTodaySun(visits) : renderTimeline(dateLocal(new Date()),visits)}`;
-}
-function setupTodaySwitch(container,render){
+function setupDayTabs(container,render){
   container.addEventListener('click',event=>{
     const button=event.target.closest('[data-today-view]');
     if(!button) return;
-    todayView=button.dataset.todayView;
+    dayView=button.dataset.todayView;
     render();
-    container.querySelector(`[data-today-view="${todayView}"]`).focus();
+    container.querySelector(`[data-today-view="${dayView}"]`).focus();
   });
 }
 const visitTemplates=[
@@ -338,25 +300,18 @@ function renderVisitor(c,visits,selectedDate){
   visibleVisits=visits;
   let selected=selectedDate||dateLocal(new Date());
   app.innerHTML=`<section class="visitor-shell">
-    <div class="circle-heading"><div><span class="eyebrow">Besucherkalender</span><h1>${esc(c.name)}</h1></div><button class="button profile-button" id="profile">Mein Profil</button></div>
+    <h1 class="visually-hidden">${esc(c.name)}</h1>
     <section class="horizon-card" aria-label="Tage auswählen">
-      <div id="next-visit" class="next-visit"></div>
-      ${viewSwitch()}
       <div class="horizon-rail" id="horizon-rail"></div>
     </section>
+    <div class="day-tabs" id="day-tabs" role="tablist" aria-label="Ansicht für den Tag" hidden></div>
     <section class="day-panel" tabindex="-1">
       <div class="day-title" id="day-title"></div>
       <div id="day-visits"></div>
     </section>
-    <section class="overview-panel" id="week-overview" aria-label="Übersicht über sieben Tage" hidden></section>
   </section><button class="fab" id="fab">＋ ${t.coming}</button>`;
-  refreshNextVisit=setupUpcoming(app.querySelector('#next-visit'),visits,date=>{
-    selectDay(date);
-    selectView('day');
-    const day=app.querySelector('.day-panel');
-    day.scrollIntoView({block:'start'});
-    day.focus({preventScroll:true});
-  });
+  // The days and the chosen day come first and fit a tablet held sideways; the visits show in the day rail.
+  refreshNextVisit=()=>{};
   function renderHorizon(){
     const todayDate=dateLocal(new Date());
     const tomorrow=shiftDate(todayDate,1), yesterday=shiftDate(todayDate,-1);
@@ -386,13 +341,14 @@ function renderVisitor(c,visits,selectedDate){
     requestAnimationFrame(()=>{
       const rail=app.querySelector('#horizon-rail');
       if(!rail || rail.hidden) return;
-      const todayButton=rail.querySelector('.today');
-      const tomorrow=shiftDate(dateLocal(new Date()),1);
-      const target=rail.querySelector('.selected:not(.today)') || rail.querySelector(`[data-date="${tomorrow}"]`) || rail.querySelector('.horizon-day:not(.today)');
-      if(todayButton && target){
-        rail.scrollLeft=0;
-        const gap=parseFloat(getComputedStyle(rail).columnGap) || 0;
-        rail.scrollLeft=target.getBoundingClientRect().left-todayButton.getBoundingClientRect().right-gap;
+      // Today starts the visible part of the row (earlier days are a scroll away); a chosen day further on stays in view.
+      const toStart=day=>{ rail.scrollLeft+=day.getBoundingClientRect().left-rail.getBoundingClientRect().left-2; };
+      const todayButton=rail.querySelector('.today'), chosen=rail.querySelector('.selected');
+      rail.scrollLeft=0;
+      if(todayButton) toStart(todayButton);
+      if(chosen){
+        const box=chosen.getBoundingClientRect(), view=rail.getBoundingClientRect();
+        if(box.left<view.left || box.right>view.right) toStart(chosen);
       }
     });
   }
@@ -412,63 +368,12 @@ function renderVisitor(c,visits,selectedDate){
   function renderDay(){
     document.querySelector('#day-title').innerHTML=`<h2>${esc(naturalDate(selected))}</h2>`;
     const rows=visits.filter(v=>v.date===selected);
-    document.querySelector('#day-visits').innerHTML=selected===dateLocal(new Date()) ? renderToday(rows) : renderTimeline(selected,rows);
+    document.querySelector('#day-visits').innerHTML=renderDayViews(selected,rows);
+    renderDayTabs(app.querySelector('#day-tabs'),rows);
   }
-  setupTodaySwitch(app.querySelector('#day-visits'),renderDay);
+  setupDayTabs(app.querySelector('#day-tabs'),renderDay);
   renderHorizon();renderDay();
-  const overview=app.querySelector('#week-overview');
-  const renderOverview=setupOverview(overview,visits,selected,selectDay);
-  const selectView=setupViewSwitch(view=>{
-    const week=view==='week';
-    app.querySelector('#horizon-rail').hidden=week;
-    app.querySelector('.day-panel').hidden=week;
-    overview.hidden=!week;
-    if(week) renderOverview(selected);
-    else scrollHorizon();
-  });
   document.querySelector('#fab').onclick=()=>visitorFlow(c,selected);
-  document.querySelector('#profile').onclick=()=>profilePage(c,selected);
-}
-async function profilePage(c,selectedDate){
-  let me;
-  try{me=await api('/api/me');}catch(e){alert(`Profil konnte nicht geladen werden: ${e.message}`);return;}
-  back.hidden=false;
-  app.innerHTML=`<section class="booking-card"><h1>Mein Profil</h1>
-    <p>Dieses Foto sehen die Menschen in deinen Kalendern.</p>
-    ${renderPeople([{display_name:me.name,avatar_url:me.avatar}])}
-    <label class="booking-field" for="profile-name">Name
-      <input class="field" id="profile-name" maxlength="80" value="${esc(me.name)}" autocomplete="name">
-    </label>
-    <button class="button wide" id="save-name">Name speichern</button>
-    <label class="booking-field" for="profile-photo">Foto auswählen
-      <input class="field" id="profile-photo" type="file" accept="image/*">
-    </label>
-    <button class="button wide" id="save-photo">Foto speichern</button>
-    <button class="button wide photo-remove" id="remove-photo">Hochgeladenes Foto entfernen</button>
-    <p id="profile-message" role="status"></p>
-  </section>`;
-  back.onclick=()=>{back.hidden=true;circlePage(location.pathname.split('/')[2],selectedDate);};
-  const message=document.querySelector('#profile-message');
-  document.querySelector('#save-name').onclick=async()=>{
-    const name=document.querySelector('#profile-name').value.trim();
-    if(!name){message.textContent='Bitte einen Namen eingeben.';return;}
-    try{await api('/api/profile',{method:'PUT',body:JSON.stringify({name})});profilePage(c,selectedDate);}
-    catch(e){message.textContent=`Name konnte nicht gespeichert werden: ${e.message}`;}
-  };
-  document.querySelector('#save-photo').onclick=async()=>{
-    const file=document.querySelector('#profile-photo').files[0];
-    if(!file){message.textContent='Bitte zuerst ein Foto auswählen.';return;}
-    try{
-      const photo=await preparePhoto(file);
-      await api('/api/profile/photo',{method:'PUT',body:JSON.stringify({photo})});
-      message.textContent='Foto gespeichert.';
-      profilePage(c,selectedDate);
-    }catch(e){message.textContent=`Foto konnte nicht gespeichert werden: ${e.message}`;}
-  };
-  document.querySelector('#remove-photo').onclick=async()=>{
-    try{await api('/api/profile/photo',{method:'DELETE'});profilePage(c,selectedDate);}
-    catch(e){message.textContent=`Foto konnte nicht entfernt werden: ${e.message}`;}
-  };
 }
 async function visitorFlow(c,selectedDate){
   let people;
@@ -674,8 +579,7 @@ async function holgerPage(slug){
 function renderHolger(c,visits){
   visibleVisits=visits;
   app.innerHTML=`<section class="hero-card card" id="next-visit"></section>
-    ${viewSwitch()}
-    <div id="holger-day-view">
+    <div class="day-tabs on-today" id="today-tabs" role="tablist" aria-label="Ansicht für heute" hidden></div>
     <section class="holger-day today" data-day="${dateLocal(new Date())}" tabindex="-1"><h2>Heute</h2><div id="today-visits"></div></section>
     <section class="holger-horizon" aria-label="Besuche der nächsten zwei Wochen">
       ${Array.from({length:14},(_,i)=>{
@@ -687,22 +591,17 @@ function renderHolger(c,visits){
           ${renderTimeline(id,dayVisits)}
         </article>`;
       }).join('')}
-    </section></div>
-    <section class="overview-panel" id="week-overview" aria-label="Übersicht über sieben Tage" hidden></section>`;
+    </section>`;
   const todayContainer=app.querySelector('#today-visits');
-  const renderTodaySection=()=>{todayContainer.innerHTML=renderToday(visits.filter(v=>v.date===dateLocal(new Date())));};
-  setupTodaySwitch(todayContainer,renderTodaySection);
+  const todayTabs=app.querySelector('#today-tabs');
+  const renderTodaySection=()=>{
+    const today=dateLocal(new Date()), rows=visits.filter(v=>v.date===today);
+    todayContainer.innerHTML=renderDayViews(today,rows);
+    renderDayTabs(todayTabs,rows);
+  };
+  setupDayTabs(todayTabs,renderTodaySection);
   renderTodaySection();
-  const overview=app.querySelector('#week-overview');
-  const renderOverview=setupOverview(overview,visits,null,null);
-  const selectView=setupViewSwitch(view=>{
-    const week=view==='week';
-    app.querySelector('#holger-day-view').hidden=week;
-    overview.hidden=!week;
-    if(week) renderOverview();
-  });
   refreshNextVisit=setupUpcoming(app.querySelector('#next-visit'),visits,date=>{
-    selectView('day');
     app.querySelector('.holger-day[data-extra]')?.remove();
     let day=app.querySelector(`.holger-day[data-day="${date}"]`);
     if(!day){
@@ -738,8 +637,8 @@ async function shellCalendar() {
   } catch (error) {
     if (error.status===404) {
       app.innerHTML=english
-        ? `<section class="create-shell"><h1>Visits</h1><p>This tablet is not connected yet. Please ask someone to connect it to your calendar.</p><a class="button setup-link" href="/">Caregiver setup</a></section>`
-        : `<section class="create-shell"><h1>Besuche</h1><p>Dieses Tablet ist noch nicht verbunden. Bitte jemanden, es mit deinem Kalender zu verbinden.</p><a class="button setup-link" href="/">Einrichtung für Angehörige</a></section>`;
+        ? `<section class="create-shell"><h1>Visits</h1><p>The visit calendar is not set up yet.</p><a class="button setup-link" href="/">Set up</a></section>`
+        : `<section class="create-shell"><h1>Besuche</h1><p>Der Besuchskalender ist noch nicht eingerichtet.</p><a class="button setup-link" href="/">Einrichten</a></section>`;
     } else {
       console.error('Could not check the calendar connection',error);
       app.innerHTML=english
@@ -791,27 +690,21 @@ setInterval(()=>{
     return;
   }
   if(document.querySelector('#next-visit')) refreshNextVisit();
-  document.querySelectorAll('.sun-view').forEach(view=>{
+  document.querySelectorAll('.sun-view[data-now]').forEach(view=>{
+    // The sky is drawn again each minute: the sun, the clock and the now line move on together, while it is day.
     const position=sunPosition(now);
-    const scene=view.querySelector('.sun-scene');
     view.style.setProperty('--sun-x',`${position.x}%`);
-    scene.style.setProperty('--sun-y',`${position.y}%`);
-    scene.querySelector('.sun-icon').toggleAttribute('hidden',!position.day);
-    scene.querySelector('.moon-icon').toggleAttribute('hidden',position.day);
-    view.querySelector('.sun-current').textContent=`Jetzt ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+    view.querySelector('.sun-sky').innerHTML=renderSky(now);
+    view.querySelector('.sun-now-overlay')?.toggleAttribute('hidden',!position.day);
   });
   document.querySelectorAll('.day-timeline').forEach(timeline=>{
     const label=timeline.querySelector('.timeline-now-label');
     if (!label) return;
     const time=`${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
     label.textContent=`Jetzt ${time}`;
-    timeline.querySelector('.timeline-overlay').style.setProperty('--position',`${(now.getHours()*60+now.getMinutes())/1440*100}%`);
-  });
-  document.querySelectorAll('.week-overview').forEach(overview=>{
-    const label=overview.querySelector('.overview-now-label');
-    if(!label) return;
-    label.textContent=`Jetzt ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
-    overview.style.setProperty('--now-position',`${(now.getHours()*60+now.getMinutes())/1440*100}%`);
+    const overlay=timeline.querySelector('.timeline-overlay');
+    overlay.style.setProperty('--position',`${nowPosition(now)}%`);
+    overlay.toggleAttribute('hidden',!sunPosition(now).day);
   });
 }, 60_000);
 if('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js');

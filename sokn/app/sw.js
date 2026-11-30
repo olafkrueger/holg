@@ -1,4 +1,4 @@
-const CACHE = 'sokn-v36';
+const CACHE = 'sokn-v49';
 const CORE=['/','/css/tokens.css','/css/theme.js','/css/fonts/fraunces.woff2','/css/app.css','/js/app.js','/js/i18n.js','/js/timeline.js','/manifest.webmanifest'];
 
 self.addEventListener('install',event=>{

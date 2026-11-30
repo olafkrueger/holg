@@ -28,11 +28,11 @@ Every shift asks a little more:
 | 2 | 3 | capitals | express parcels |
 | 3 | 3 | capitals and as usually written (Hund) | |
 | 4 | 4 | capitals and usual spelling | look-alike words: at least two chutes share a first letter (BROT, BUCH, BALL…), so the whole word must be read; on level 1 two parcels can be on the belt |
-| 5 | 4 | as shift 4, plus handwriting | Vereinfachte Ausgangsschrift, Schulausgangsschrift and Grundschrift, as in **Was ich kann** |
+| 5 | 4 | as shift 4, plus handwriting | Vereinfachte Ausgangsschrift, Schulausgangsschrift and Grundschrift, as in **Test** |
 
 The belt gets a little faster with each shift (7 % per shift). Words that were sorted wrongly or missed **come back**: on level 1 they are put among the next shift's chutes, and on every level parcels for them come more often, until they have been sorted right again. This only lives in the running game.
 
-The words and pictures are the same as in **Was ich kann** (`shell/app/skills/items.json`), and so are the handwriting fonts. A new word there also appears here; it needs a German and an English word.
+The words and pictures are the same as in **Test** (`shell/app/skills/items.json`), and so are the handwriting fonts. A new word there also appears here; it needs a German and an English word.
 
 ### Controls (bottom bar, in the thumb zone)
 
@@ -64,7 +64,7 @@ app/
 
 `game.js` uses a fixed time step (`update(dt, {tap})`, where `tap` is a chute index) in a logical field of 240 × 360 units and takes the picture bank, the language and an injectable random source, so runs repeat exactly. It reports what happened as events (`drainEvents()`), which the screen turns into marks on the chutes, rising points, saving and sound. The shifts are the `SHIFTS` table and the levels (belt time, changing chutes) the `TUNING` table at the top of `game.js`.
 
-`game.js` is tested in `sokn/api/test/parcels.test.js` (`npm test` in `sokn/api`). There is no third-party code; the handwriting fonts are those of Was ich kann (SIL Open Font License).
+`game.js` is tested in `sokn/api/test/parcels.test.js` (`npm test` in `sokn/api`). There is no third-party code; the handwriting fonts are those of the Test section (SIL Open Font License).
 
 ## Run locally
 

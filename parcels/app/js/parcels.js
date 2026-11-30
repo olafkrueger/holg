@@ -64,7 +64,7 @@ document.title = `${text.title} – HOLG`;
 document.querySelectorAll('[data-text]').forEach(el => { el.textContent = text[el.dataset.text]; });
 document.querySelectorAll('[data-label]').forEach(el => el.setAttribute('aria-label', text[el.dataset.label]));
 
-// ---- Words, pictures and handwriting fonts: shared with Was ich kann ----
+// ---- Words, pictures and handwriting fonts: shared with the Test section ----
 async function load() {
   for (const [script, family] of Object.entries(SCRIPT_FONTS)) {
     const font = new FontFace(family, `url(/holg/skills/fonts/playwrite-de-${script}.woff2)`);

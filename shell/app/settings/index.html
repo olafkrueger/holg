@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#faf8f2">
+  <meta name="description" content="HOLG – Einstellungen">
+  <title>Einstellungen – HOLG</title>
+  <link rel="manifest" href="/holg/manifest.webmanifest">
+  <link rel="icon" href="/holg/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/tokens.css">
+  <script src="/css/theme.js"></script>
+  <link rel="stylesheet" href="/holg/shell.css">
+  <link rel="stylesheet" href="/holg/settings/settings.css">
+</head>
+<body class="settings-page" data-title="settings" data-nav-item="settings">
+  <header class="topbar">
+    <a class="brand" href="/holg/" aria-label="HOLG Start / Home"><span class="brand-symbol" aria-hidden="true"><svg viewBox="18 13 100 100" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round"><path d="M78 31.2A34 34 0 1 0 78 88.8"/><path d="M34 82 24 102 48 92Z" fill="currentColor" stroke-width="4" stroke-linejoin="round"/><path d="M73.8 48.4a18 18 0 0 1 0 23.2M88.2 41a34 34 0 0 1 0 38M98.3 27.9a50 50 0 0 1 0 64.2"/></svg></span><span class="brand-name">hølg</span></a>
+    <div class="language" aria-label="Sprache / Language">
+      <button type="button" data-language="de" aria-pressed="true" lang="de">DE</button>
+      <button type="button" data-language="en" aria-pressed="false" lang="en">EN</button>
+    </div>
+  </header>
+  <main>
+    <noscript>Bitte JavaScript aktivieren, um HOLG zu öffnen.</noscript>
+    <h1 class="settings-title" data-text="settings">Einstellungen</h1>
+
+    <section class="settings-card" aria-labelledby="profile-title">
+      <h2 id="profile-title" data-text="profileTitle">Mein Profil</h2>
+      <p class="settings-note" data-text="profileNote">Name und Foto sehen die Menschen in deinen Kalendern.</p>
+      <p class="settings-note" id="profile-signed-out" data-text="profileSignedOut" hidden>Öffne zuerst deinen Kalender-Link. Danach kannst du hier Name und Foto ändern.</p>
+      <form id="profile-form" hidden>
+        <div class="profile-preview">
+          <span class="profile-photo" id="profile-photo-preview" aria-hidden="true"></span>
+          <strong id="profile-name-preview"></strong>
+        </div>
+        <label class="settings-field"><span data-text="profileName">Name</span>
+          <input id="profile-name" maxlength="80" autocomplete="name" required>
+        </label>
+        <button type="submit" class="settings-button" data-text="profileSaveName">Name speichern</button>
+        <label class="settings-field"><span data-text="profilePhoto">Foto auswählen</span>
+          <input id="profile-photo" type="file" accept="image/*">
+        </label>
+        <div class="settings-actions">
+          <button type="button" class="settings-button" id="save-photo" data-text="profileSavePhoto">Foto speichern</button>
+          <button type="button" class="settings-button quiet" id="remove-photo" data-text="profileRemovePhoto">Foto entfernen</button>
+        </div>
+      </form>
+      <p class="settings-message" id="profile-message" role="status"></p>
+    </section>
+  </main>
+  <script type="module" src="/holg/shell.js"></script>
+  <script type="module" src="/holg/settings/settings.js"></script>
+</body>
+</html>

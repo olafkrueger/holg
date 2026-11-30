@@ -10,7 +10,7 @@ const text = {
     doneTitle:'Geschafft!', pausedTitle:'Pausiert', none:'Nicht dabei',
     canDo:'Sicher', finish:'Fertig', latest:date => `Zuletzt: ${date}`,
     saved:'Gespeichert ✓', pending:'Auf diesem Gerät gespeichert. Wird übertragen, sobald das Tablet verbunden ist.',
-    error:'Was ich kann konnte nicht geladen werden. Bitte versuche es erneut oder bitte jemanden um Hilfe.'
+    error:'Der Test konnte nicht geladen werden. Bitte versuche es erneut oder bitte jemanden um Hilfe.'
   },
   en: {
     areas:{pictures:'Pictures', cursive:'Handwriting', reading:'Words', numbers:'Numbers', letters:'Letters', analog:'Clock', digital:'Digital clock'},
@@ -19,7 +19,7 @@ const text = {
     doneTitle:'Done!', pausedTitle:'Paused', none:'Not here',
     canDo:'Solid', finish:'Done', latest:date => `Last: ${date}`,
     saved:'Saved ✓', pending:'Saved on this device. It will be sent once the tablet is connected.',
-    error:'What I can do could not be loaded. Please try again or ask someone for help.'
+    error:'The test could not be loaded. Please try again or ask someone for help.'
   }
 };
 const AREA_ICONS = {pictures:'🖼️', cursive:'✍️', reading:'📖', numbers:'🔢', letters:'🔤', analog:'🕒', digital:'📟'};
@@ -84,6 +84,7 @@ function analogClock(value) {
 // by day the sun climbs from the left at 6 o'clock to the top at noon and sets on the right at 18 o'clock; at night the
 // moon does the same from 18 o'clock (left) over midnight (top) to 6 o'clock (right), like a full moon.
 const SUN_RAYS = 'M0-19v-5M0 19v5M-19 0h-5M19 0h5M-13.4-13.4l-3.5-3.5M13.4 13.4l3.5 3.5M13.4-13.4l3.5-3.5M-13.4 13.4l-3.5 3.5';
+const MOON = 'M0-13A13 13 0 1 0 12 5 11 11 0 0 1 0-13Z'; // a crescent cut from a disc of radius 13, centred on 0 0
 const GROUND = 100;
 const ARC = {left:30, right:130, top:-6}; // the arc's ends on the ground and the height of its control point
 const arcPoint = t => ({x:ARC.left + (ARC.right - ARC.left) * t, y:(1 - t) ** 2 * GROUND + 2 * (1 - t) * t * ARC.top + t ** 2 * GROUND});
@@ -100,7 +101,8 @@ function dayScene(value) {
   // How far along its arc the sun or moon is: 0 when it rises, 0.5 at the top, 1 when it sets.
   const {x, y} = arcPoint(night ? ((hour - 18 + 24) % 24) / 12 : (hour - 6) / 12);
   if (night) {
-    svgElement('path', {d:'M9 6A11 11 0 0 1-6-9 11.5 11.5 0 1 0 9 6Z', class:'moon', transform:`translate(${x} ${y - 4})`}, svg);
+    // The crescent is drawn around its own middle, so it sits on the arc at the hour like the sun does.
+    svgElement('path', {d:MOON, class:'moon', transform:`translate(${x} ${y - 6})`}, svg);
     return svg;
   }
   const sun = svgElement('g', {transform:`translate(${x} ${y - 6})`, class:'sun'}, svg);
@@ -343,7 +345,7 @@ async function load() {
     renderOverview();
     sync();
   } catch (error) {
-    console.error('Was ich kann unavailable', error);
+    console.error('Test unavailable', error);
     view.error.textContent = t().error;
     view.error.hidden = false;
   }

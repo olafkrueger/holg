@@ -4,7 +4,7 @@ const CACHE = 'holg-parcels-v2';
 const CORE = [
   '/parcels/', '/parcels/css/parcels.css', '/parcels/js/parcels.js', '/parcels/js/game.js', '/parcels/js/sound.js',
   '/css/tokens.css', '/holg/icon.svg',
-  // The words and pictures, and the handwriting fonts, come from Was ich kann (one list for both).
+  // The words and pictures, and the handwriting fonts, come from the Test section (one list for both).
   '/holg/skills/items.json', '/holg/skills/fonts/playwrite-de-va.woff2', '/holg/skills/fonts/playwrite-de-sas.woff2',
   '/holg/skills/fonts/playwrite-de-grund.woff2'
 ];
