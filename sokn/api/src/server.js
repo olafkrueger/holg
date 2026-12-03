@@ -550,6 +550,13 @@ export async function buildServer(overrides = {}) {
       if(request.url.startsWith('/c/')||request.url.startsWith('/pair/')) {
         return reply.header('Cache-Control','no-store').sendFile('index.html',{cacheControl:false});
       }
+      // A folder of the shell or a game typed without the closing slash (/holg/welcome): send it to the folder, not to the calendar.
+      const [pathname, query = ''] = request.url.split('?');
+      const folder = pathname.match(/^\/(holg|chess|stars|parcels)((?:\/[\w-]+)*)$/);
+      if (folder) {
+        const root = {holg:config.shellDir, chess:config.chessDir, stars:config.starsDir, parcels:config.parcelsDir}[folder[1]];
+        if (root && fs.existsSync(path.join(root, folder[2], 'index.html'))) return reply.redirect(`${pathname}/${query ? `?${query}` : ''}`);
+      }
       return reply.sendFile('index.html');
     });
   }
