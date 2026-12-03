@@ -1,4 +1,4 @@
-// Pure helpers for "Was ich kann": one test that mixes six kinds of matching tasks, and how it is scored.
+// Pure helpers for the Test section: one test that mixes six kinds of matching tasks, and how it is scored.
 // Nothing is spoken: every task shows something at the top and four answers to choose from, plus "I don't know".
 // No DOM access, so the same code is tested in sokn/api/test/skills.test.js.
 export const AREAS = ['pictures', 'reading', 'numbers', 'letters', 'analog', 'digital', 'cursive'];

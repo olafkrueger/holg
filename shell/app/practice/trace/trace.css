@@ -1,5 +1,5 @@
 /* Buchstaben nachspuren: one big letter to trace with a finger. Large targets, stars as the only feedback, nothing spoken. */
-/* School handwriting (Playwrite DE VA, SIL Open Font License, see /holg/skills/fonts/OFL.txt), shared with Was ich kann. */
+/* School handwriting (Playwrite DE VA, SIL Open Font License, see /holg/skills/fonts/OFL.txt), shared with the Test section. */
 @font-face { font-family:'Playwrite DE VA'; src:url('/holg/skills/fonts/playwrite-de-va.woff2') format('woff2'); font-display:block; }
 :where(.trace-page) button { font:inherit; color:inherit; cursor:pointer; -webkit-tap-highlight-color:transparent; touch-action:manipulation; }
 .trace-page [hidden] { display:none!important; }

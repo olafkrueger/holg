@@ -1,6 +1,6 @@
 # HOLG
 
-HOLG is a suite of small, accessible apps for stroke survivors who have lost speech and reading ability. The shell is the starting point for the suite; Sókn is its visitor calendar.
+HOLG is a suite of small, accessible apps for people with speech and reading difficulties, and for the family and carers around them. Everything is used with pictures rather than text. The shell is the starting point for the suite; Sókn is its visitor calendar.
 
 ## Run locally
 
@@ -14,7 +14,7 @@ The shell defaults to German; use DE / EN in the header to change its language. 
 
 Each installation serves one person's HOLG from the same codebase. Copy `shell/config.example.json` **outside the repository**, set the display name, default language (`de` or `en`) and which sections are visible (`communicate` and `skills` may be left out of older files and are then shown), and set `HOLG_CONFIG_PATH` to its absolute path before starting the server. Restart after changes. Without this variable, the example values for Holger are used. Invalid or unreadable configuration stops the server rather than silently using another person's settings. The language switch on a device overrides the configured default. An optional `theme` (`sand`, `nacht`, `wald`, `konfetti` or `kontrast`) sets the installation's colours; without it, the device's dark mode picks `nacht` or `sand`. The palette button in the header overrides it on that device.
 
-Configuration is public to anyone who can reach the server and is cached on the device for offline use. Do not put credentials, invitation links, medical information, training results or other sensitive data in it. Use a separate deployment, `DB_PATH`, cookie secret and persistent data volume for each person; configuration is not an account or an access-control boundary. Back up the database securely. The future sections remain placeholders even when enabled; no game data is collected. **Was ich kann** stores results on the server (see below); **Üben** keeps its results on the tablet only.
+Configuration is public to anyone who can reach the server and is cached on the device for offline use. Do not put credentials, invitation links, medical information, training results or other sensitive data in it. Use a separate deployment, `DB_PATH`, cookie secret and persistent data volume for each person; configuration is not an account or an access-control boundary. Back up the database securely. The future sections remain placeholders even when enabled; no game data is collected. **Test** stores results on the server (see below); **Üben** keeps its results on the tablet only.
 
 To connect visits, a caregiver opens Sókn at `/`, signs in, creates the calendar once and saves the displayed administration link securely. In the administration page, create a one-time pairing link and open it on the person's tablet. After pairing, **Besuche** opens that calendar directly. An unpaired tablet sees a request for help rather than a creation form. Existing visitor links, accounts and calendars remain valid. Pairing is device-specific; clearing cookies or changing devices requires pairing again. Keep administration and pairing links private.
 
@@ -22,9 +22,9 @@ For Docker, mount the configuration file read-only and set `HOLG_CONFIG_PATH` to
 
 ## Landing page and demo
 
-`/holg/welcome/` explains HOLG to people who are interested: who it is for, each section, how setting up works, the themes and common questions, in German and English. The start page links to it in its footer.
+`/holg/welcome/` explains HOLG to people who are interested: who it is for, each section, how setting up works, the themes and common questions, in German and English. The start page links to it in its footer. It shows the logo with its pronunciation, /hœlɡ/, and a button that says the name with the device's voice. It has its own ink-and-teal look taken from the logo (`welcome.css`): light, or dark when the device uses the Nacht theme, and plain black and white with Kontrast. The other themes only change the tablet pages.
 
-**Demo sofort starten** on that page calls `POST /api/demo`. The server creates a throwaway calendar for "Alex" with example visitors (Anna, Ben, Clara with a dog, Deniz) and visits from today over the next week, signs the browser in as the family member "Sam" (an administrator of that calendar) and pairs the browser as the tablet. While the demo runs, `/holg/config.json` shows every section for that browser only, and an orange bar on every HOLG page leads to the family view (`/c/<slug>?view=visitor`) and ends the demo. "Was ich kann" saves to the demo calendar like on a real tablet.
+**Demo sofort starten** on that page calls `POST /api/demo`. The server creates a throwaway calendar for "Alex" with example visitors (Anna, Ben, Clara with a dog, Deniz) and visits from today over the next week, signs the browser in as the family member "Sam" (an administrator of that calendar) and pairs the browser as the tablet. While the demo runs, `/holg/config.json` shows every section for that browser only, and an orange bar on every HOLG page leads to the family view (`/c/<slug>?view=visitor`) and ends the demo. The test saves to the demo calendar like on a real tablet.
 
 A demo ends with **Demo beenden** (`DELETE /api/demo`) or after 24 hours; the server then deletes the calendar with its visits, test results and demo people (checked at start-up, hourly and on each new demo). At most 500 demos run at once and one browser may start five per minute. A browser already paired to a real calendar, or signed in to a real account, is refused and left untouched, so a person's tablet cannot lose its pairing by tapping the demo.
 
@@ -44,9 +44,9 @@ The pictures and sentences live in `shell/app/communicate/menu.json`, in German 
 
 Speech uses the browser's built-in voices, which work offline when the device has a German voice installed (on Android, install the German voice in the system's text-to-speech settings). If no voice is available, the page says so and shows the sentence only. Nothing that is tapped is recorded.
 
-## Was ich kann
+## Test
 
-Was ich kann (`/holg/skills/`) finds out what someone can still do, for example after a stroke, without making it feel like an exam. It is one test with seven kinds of matching task, taking turns. Nothing is spoken and no instructions need to be read: each task shows one thing at the top and four answers below, plus **?** for "Weiß ich nicht" (I don't know).
+Test (`/holg/skills/`) finds out what someone can read and recognise, without making it feel like an exam. It is one test with seven kinds of matching task, taking turns. Nothing is spoken and no instructions need to be read: each task shows one thing at the top and four answers below, plus **?** for "Weiß ich nicht" (I don't know).
 
 | Area | At the top | Four answers |
 |---|---|---|
@@ -68,7 +68,7 @@ Each finished or paused test is kept on the tablet and sent to `POST /api/skills
 
 Üben (`/holg/practice/`) collects practice exercises, the way Spielen collects games. Each exercise is a card on that page.
 
-**Buchstaben** (`/holg/practice/trace/`) shows one big letter at a time, to be traced with a finger. Choose Druckschrift or Schreibschrift (Vereinfachte Ausgangsschrift, the same font as in Was ich kann) and capital or small letters (A–Z with Ä, Ö, Ü; a–z with ä, ö, ü, ß); the page always opens with capital print letters. Tap **Los geht’s** to start with the first letter that has fewer than three stars, or tap a letter. Every letter is drawn as large as the screen allows, as one dimmed area (the letter with a soft margin) showing where the finger should go. **Nochmal** wipes the drawing, **Fertig** scores it with up to three stars, and **Weiter** moves to the next letter. The letter grid shows each letter’s best stars. Nothing is spoken and nothing needs to be read.
+**Buchstaben** (`/holg/practice/trace/`) shows one big letter at a time, to be traced with a finger. Choose Druckschrift or Schreibschrift (Vereinfachte Ausgangsschrift, the same font as in Test) and capital or small letters (A–Z with Ä, Ö, Ü; a–z with ä, ö, ü, ß); the page always opens with capital print letters. Tap **Los geht’s** to start with the first letter that has fewer than three stars, or tap a letter. Every letter is drawn as large as the screen allows, as one dimmed area (the letter with a soft margin) showing where the finger should go. **Nochmal** wipes the drawing, **Fertig** scores it with up to three stars, and **Weiter** moves to the next letter. The letter grid shows each letter’s best stars. Nothing is spoken and nothing needs to be read.
 
 Scoring compares the drawing with the letter on a small grid (`shell/app/practice/trace/tracing.js`, tested by `npm test`): **Vollständig** is the share of the letter that the finger passed near, **Genau** the share of the drawing that stayed near the letter, and the score (0–100) is the two multiplied, so scribbling over everything and tracing only half a letter both score low. 35, 60 and 80 points give one, two and three stars. Stroke order and direction are not scored, because the fonts do not say how a letter is written. Print letters use the device’s own sans-serif font, so they look slightly different on different devices.
 
@@ -81,7 +81,7 @@ Each sub-app lives in its own directory at the repository root:
 - `shell/app/` – shared starting point, translations, manifest and scoped service worker
 - `shell/app/play/` – the **Spielen** section (`/holg/play/`), listing the games
 - `shell/app/practice/` – the **Üben** section (`/holg/practice/`), listing the exercises; `practice/trace/` is letter tracing (see above)
-- `shell/app/skills/` – the **Was ich kann** section (`/holg/skills/`): one picture-matching test that shows what someone can do
+- `shell/app/skills/` – the **Test** section (`/holg/skills/`): one picture-matching test that shows what someone can do
 - `shell/app/communicate/` – the **Mitteilen** section (`/holg/communicate/`): tap a picture and the device says the sentence aloud (see below)
 - `shell/app/welcome/` – the landing page (`/holg/welcome/`) that explains HOLG and starts the demo (see above)
 - `shell/app/speech.js` – shared speech output for sections that speak
@@ -91,6 +91,8 @@ Each sub-app lives in its own directory at the repository root:
 - `<app>/app/` – static frontend
 - `<app>/api/` – backend, only when needed
 - `<app>/README.md` – run, environment and deployment notes
+
+`shell.js` adds the navigation to every shell page except the landing page: a rail on the left on wide screens and a tab bar at the bottom below 900 px, always visible rather than in a hidden menu. Sections that an installation hides are hidden there too. On narrow screens Mitteilen leaves out the tab bar to keep the whole screen for pictures; its back button leads home. Each section has its own drawing (line art in `index.html` and the section pages), coloured by the section's tint.
 
 Sub-apps share the same calm, icon-led Material 3 approach but keep their data and deployment simple. The first sub-app is [`Sókn`](sokn/), a private visitor calendar. The shell reuses Sókn's design tokens and theme script at `/css/tokens.css` and `/css/theme.js` (see Themes).
 

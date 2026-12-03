@@ -1,43 +1,41 @@
-// Landing page: texts in both languages, the live theme cards and starting the demo.
+// Landing page: texts in both languages, saying the name aloud, the live theme cards and starting the demo.
 // Language buttons and the theme picker in the header come from /holg/shell.js.
 const text = {
   de: {
-    stat1:'Tipps bis zum ganzen Satz', stat2:'Wörter, die man lesen muss', stat3:'Farbwelten zur Wahl', stat4:'Hand reicht für alles',
-    marquee:['Bilder statt Text','Mitteilen','Besuche','Was ich kann','Üben','Schach','Sterne','Offline','Eine Hand reicht'],
-    navFeatures:'Funktionen', navHow:'So geht’s', navThemes:'Farben', navFaq:'Fragen',
-    heroPill:'Für das Leben nach dem Schlaganfall', heroTitle1:'Sagen, was zählt –', heroTitle2:'auch ohne Worte.',
-    heroLead:'HOLG ist eine Sammlung ruhiger Apps für Menschen, die nach einem Schlaganfall nicht mehr sprechen oder lesen können – und für alle, die sie begleiten. Bilder statt Text, ein Tipp statt vieler Schritte.',
-    ctaDemo:'Demo sofort starten', ctaHow:'So funktioniert’s', heroNote:'Keine Anmeldung · alle Funktionen · nach 24 Stunden gelöscht',
-    mockHello:'Hallo, Alex', mockBubble:'„Ich möchte etwas Warmes essen.“',
-    forPersonTitle:'Für dich', forPersonText:'Große Bilder, keine Texte zum Lesen, alles mit einer Hand.',
-    forFamilyTitle:'Für Familie & Freunde', forFamilyText:'Besuche eintragen, verstehen, was gebraucht wird, zusammen spielen.',
-    forCareTitle:'Für Therapie & Pflege', forCareText:'Sehen, was gerade geht – ohne Prüfungsgefühl. Üben zwischen den Terminen.',
-    featuresKicker:'Funktionen', featuresTitle:'Alles, was der Tag braucht. Nichts, was ihn schwerer macht.',
-    fCommunicate:'Mitteilen', fCommunicateText:'Bild antippen – das Tablet sagt den Satz laut und zeigt ihn groß. Von „Ich habe Hunger“ bis „Ich möchte eine Frikadelle“ in höchstens drei Tipps. Ja, Nein und Hilfe sind immer da.',
-    fVisits:'Besuche', fVisitsText:'Wer kommt heute, wer morgen? Familie und Freunde tragen ihre Besuche ein, das Tablet zeigt sie mit Gesicht, Tageszeit und Sonnenstand – ganz ohne Lesen.',
-    fSkills:'Was ich kann', fSkillsText:'Ein freundlicher Check aus Bild-Aufgaben: Wörter, Schreibschrift, Zahlen, Buchstaben, Uhr. Ergebnisse als Sterne – und für Angehörige genau genug, um weiterzuhelfen.',
-    fPractice:'Üben', fPracticeText:'Buchstaben mit dem Finger nachspuren, in Druck- oder Schreibschrift. Bis zu drei Sterne pro Buchstabe und eine Übersicht, die zeigt, was besser wird.',
-    fPlay:'Spielen', fChess:'Schach', fChessText:'Gegen den Computer, mit einer Hand spielbar, drei Stufen. Züge zurücknehmen ist immer erlaubt.',
-    fStars:'Sterne', fStarsText:'Ein kleines Weltraum-Spiel, mit einem Finger gesteuert. Für schnelle Augen und gute Laune.',
-    tryIt:'Im Demo ausprobieren',
-    principlesKicker:'Was HOLG anders macht', principlesTitle:'Gebaut für Hände, Augen und Geduld.',
-    p1Title:'Bilder statt Text', p1Text:'Jede Funktion ist ohne Lesen zu finden. Bilder bleiben an ihrem Platz.',
-    p2Title:'Ein Tipp sagt es laut', p2Text:'Die Stimme des Geräts spricht sofort – offline, wenn eine deutsche Stimme installiert ist.',
-    p3Title:'Große Flächen, eine Hand', p3Text:'Alles ist groß genug für unsichere Finger und mit links wie rechts bedienbar.',
-    p4Title:'Kein Prüfungsgefühl', p4Text:'Sterne statt Noten, „Weiß ich nicht“ ist immer erlaubt, kein Urteil auf dem Bildschirm.',
-    p5Title:'Läuft auch offline', p5Text:'Als App auf dem Tablet installiert, funktionieren Mitteilen, Üben und Spiele ohne Netz.',
-    p6Title:'Eigene Installation', p6Text:'Jede Person bekommt ihre eigene Installation und Datenbank. Kein Werbe-Tracking.',
-    howKicker:'So geht’s', howTitle:'In drei Schritten startklar.',
-    s1Title:'Einrichten', s1Text:'HOLG auf einem eigenen Server starten, Namen, Sprache und Bereiche festlegen – und auf dem Tablet als App installieren.',
-    s2Title:'Kalender & Tablet verbinden', s2Text:'Eine Angehörige legt den Besuchskalender an und koppelt das Tablet mit einem Einmal-Link. Danach öffnet „Besuche“ ihn direkt.',
-    s3Title:'Loslegen', s3Text:'Freunde bekommen den Link zum Kalender und tragen sich ein. Auf dem Tablet ist alles nur einen Tipp entfernt.',
-    themesKicker:'Farben', themesTitle:'Fünf Stimmungen. Eine tippen, alles passt sich an.',
-    themesLead:'Hell und warm, dunkel für den Abend, ruhiges Grün, fröhlich bunt – oder maximaler Kontrast für schwache Augen. Die Wahl gilt auf diesem Gerät für alle HOLG-Seiten.',
-    tSand:'Sand', tSandText:'Warm und hell', tNacht:'Nacht', tNachtText:'Dunkel und blendfrei', tWald:'Wald', tWaldText:'Ruhig und grün',
-    tKonfetti:'Konfetti', tKonfettiText:'Bunt und fröhlich', tKontrast:'Kontrast', tKontrastText:'Schwarz auf Weiß',
-    demoKicker:'Demo', demoTitle:'Probier alles aus. Jetzt gleich.',
-    d1:'Ein Beispiel-Kalender mit Anna, Ben, Clara und Deniz', d2:'Alle Bereiche freigeschaltet – auch die Ansicht für Angehörige',
-    d3:'Keine Anmeldung, keine E-Mail', d4:'Nach 24 Stunden wird alles gelöscht',
+    sayLabel:'Aussprache anhören',
+    navFeatures:'Funktionen', navHow:'Einrichtung', navThemes:'Farben', navFaq:'Fragen',
+    heroPill:'Läuft im Browser auf jedem Tablet', heroTitle1:'Apps für Menschen mit', heroTitle2:'Sprach- und Leseschwierigkeiten.',
+    heroLead:'HOLG wird mit Bildern bedient, nicht mit Text. Ein Bild antippen, und das Tablet spricht den Satz aus. Angehörige planen Besuche über ihr eigenes Handy.',
+    ctaDemo:'Demo starten', ctaHow:'So funktioniert es', heroNote:'Ohne Anmeldung. Die Demo wird nach 24 Stunden gelöscht.',
+    forPersonTitle:'Betroffene', forPersonText:'Große Bilder, kein Text zum Lesen, mit einer Hand bedienbar.',
+    forFamilyTitle:'Angehörige', forFamilyText:'Besuche eintragen und sehen, was gebraucht wird.',
+    forCareTitle:'Therapie und Pflege', forCareText:'Sehen, was die Person kann, und zwischen den Terminen üben.',
+    featuresKicker:'Funktionen', featuresTitle:'Was HOLG enthält',
+    fCommunicate:'Mitteilen', fCommunicateText:'Ein Bild antippen: Das Tablet spricht den Satz laut aus und zeigt ihn groß an. Höchstens drei Tipps bis zum genauen Satz. Ja, Nein und Hilfe sind immer sichtbar.',
+    fVisits:'Besuche', fVisitsText:'Angehörige und Freunde tragen ihre Besuche ein. Das Tablet zeigt, wer wann kommt, mit Foto und Tageszeit statt Text.',
+    fSkills:'Test', fSkillsText:'Ein Test mit Bildaufgaben zu Wörtern, Schreibschrift, Zahlen, Buchstaben und Uhrzeit. Zeigt, was die Person lesen und erkennen kann.',
+    fPractice:'Üben', fPracticeText:'Buchstaben mit dem Finger nachfahren, in Druck- oder Schreibschrift. Jeder Versuch wird bewertet und auf dem Tablet gespeichert.',
+    fPlay:'Spielen', fChess:'Schach', fChessText:'Schach gegen den Computer, mit einer Hand spielbar, in drei Stufen.',
+    fStars:'Sterne', fStarsText:'Ein Weltraum-Spiel, das mit einem Finger gesteuert wird.',
+    tryIt:'In der Demo öffnen',
+    principlesKicker:'Grundsätze', principlesTitle:'Wie HOLG gebaut ist',
+    p1Title:'Kein Text zum Lesen', p1Text:'Alle Funktionen sind über Bilder erreichbar. Bilder bleiben immer an derselben Stelle.',
+    p2Title:'Sprachausgabe', p2Text:'Das Tablet spricht mit seiner eigenen Stimme, auch offline, wenn eine deutsche Stimme installiert ist.',
+    p3Title:'Große Schaltflächen', p3Text:'Alles ist mit einer Hand bedienbar, mit links wie mit rechts.',
+    p4Title:'Keine Noten', p4Text:'Ergebnisse erscheinen als Sterne. „Weiß ich nicht“ ist immer eine erlaubte Antwort.',
+    p5Title:'Offline nutzbar', p5Text:'Als App installiert funktionieren Mitteilen, Üben und die Spiele ohne Internet.',
+    p6Title:'Eigene Installation', p6Text:'Jede Person bekommt eine eigene Installation mit eigener Datenbank. Kein Tracking.',
+    howKicker:'Einrichtung', howTitle:'In drei Schritten einrichten',
+    s1Title:'Installieren', s1Text:'HOLG auf einem eigenen Server starten, Name, Sprache und Bereiche festlegen und auf dem Tablet als App installieren.',
+    s2Title:'Tablet koppeln', s2Text:'Ein Angehöriger legt den Besuchskalender an und verbindet das Tablet über einen Einmal-Link.',
+    s3Title:'Freunde einladen', s3Text:'Familie und Freunde bekommen den Link zum Kalender und tragen ihre Besuche ein.',
+    themesKicker:'Farben', themesTitle:'Fünf Farbschemata',
+    themesLead:'Hell, dunkel, grün, bunt oder hoher Kontrast für schlechtes Sehen. Die Auswahl gilt für alle HOLG-Seiten auf diesem Gerät.',
+    tSand:'Sand', tSandText:'Hell und warm', tNacht:'Nacht', tNachtText:'Dunkel', tWald:'Wald', tWaldText:'Grün',
+    tKonfetti:'Konfetti', tKonfettiText:'Bunt', tKontrast:'Kontrast', tKontrastText:'Schwarz auf Weiß',
+    demoKicker:'Demo', demoTitle:'HOLG ausprobieren',
+    d1:'Beispiel-Kalender mit vier Besuchern', d2:'Alle Bereiche freigeschaltet, auch die Ansicht für Angehörige',
+    d3:'Keine Anmeldung, keine E-Mail-Adresse', d4:'Wird nach 24 Stunden automatisch gelöscht',
     demoContinue:'Zur laufenden Demo', demoRestart:'Demo neu starten', demoRunning:'Deine Demo läuft.',
     demoStarting:'Demo wird vorbereitet …', demoUnavailable:'Auf dieser Installation ist die Demo ausgeschaltet.',
     demoPaired:'Dieses Gerät ist schon mit einem echten Kalender verbunden. Öffne die Demo bitte in einem privaten Fenster oder auf einem anderen Gerät.',
@@ -45,51 +43,49 @@ const text = {
     demoFull:'Gerade laufen sehr viele Demos. Bitte versuche es später noch einmal.',
     demoBusy:'Zu viele Versuche in kurzer Zeit. Bitte warte eine Minute.',
     demoError:'Die Demo konnte nicht gestartet werden. Bitte prüfe die Verbindung.',
-    faqKicker:'Fragen', faqTitle:'Gut zu wissen.',
-    q1:'Welche Geräte brauche ich?', a1:'Ein Tablet mit aktuellem Browser reicht – Android oder iPad. HOLG lässt sich wie eine App auf den Startbildschirm legen. Für Angehörige genügt das eigene Handy.',
-    q2:'Wer sieht die Daten?', a2:'Besuche sehen nur Mitglieder des Kalenders und das gekoppelte Tablet. Ergebnisse aus „Was ich kann“ liegen in der eigenen Datenbank, Übungsergebnisse nur auf dem Tablet. Was bei „Mitteilen“ getippt wird, wird nicht gespeichert.',
-    q3:'Kann ich Bilder und Sätze anpassen?', a3:'Ja. Die Bilder und Sätze für „Mitteilen“ stehen in einer Datei, die sich auf Deutsch und Englisch anpassen lässt. Bereiche lassen sich pro Installation ein- und ausblenden.',
-    q4:'Ersetzt HOLG eine Therapie?', a4:'Nein. HOLG hilft im Alltag und beim Üben zwischen den Terminen. Was eine Logopädin oder ein Arzt empfiehlt, geht immer vor.',
-    q5:'Was passiert mit meiner Demo?', a5:'Die Demo legt einen Beispiel-Kalender an, der nur in diesem Browser sichtbar ist. Mit „Demo beenden“ oder spätestens nach 24 Stunden wird er samt allen Einträgen gelöscht.',
-    footer:'HOLG – Schritt für Schritt, in deinem Tempo.', footerApp:'Zur App', footerFamily:'Für Angehörige'
+    faqKicker:'Fragen', faqTitle:'Häufige Fragen',
+    q1:'Welche Geräte brauche ich?', a1:'Ein Tablet mit aktuellem Browser, Android oder iPad. HOLG lässt sich wie eine App auf den Startbildschirm legen. Angehörige nutzen ihr eigenes Handy.',
+    q2:'Wer sieht die Daten?', a2:'Besuche sehen nur Mitglieder des Kalenders und das gekoppelte Tablet. Testergebnisse liegen in der eigenen Datenbank, Übungsergebnisse nur auf dem Tablet. Was bei „Mitteilen“ getippt wird, wird nicht gespeichert.',
+    q3:'Kann ich Bilder und Sätze anpassen?', a3:'Ja. Bilder und Sätze für „Mitteilen“ stehen in einer Datei, auf Deutsch und Englisch. Bereiche lassen sich pro Installation ein- und ausblenden.',
+    q4:'Ersetzt HOLG eine Therapie?', a4:'Nein. HOLG unterstützt im Alltag und beim Üben zwischen den Terminen. Empfehlungen aus Logopädie und Medizin gehen vor.',
+    q5:'Was passiert mit meiner Demo?', a5:'Die Demo legt einen Beispiel-Kalender an, der nur in diesem Browser sichtbar ist. Er wird mit „Demo beenden“ oder nach 24 Stunden gelöscht.',
+    footer:'HOLG – Apps für Menschen mit Sprach- und Leseschwierigkeiten.', footerApp:'Zur App', footerFamily:'Für Angehörige'
   },
   en: {
-    stat1:'taps to a whole sentence', stat2:'words you have to read', stat3:'colour worlds to choose from', stat4:'hand is enough for everything',
-    marquee:['Pictures, not text','Communicate','Visits','What I can do','Practise','Chess','Stars','Offline','One hand is enough'],
-    navFeatures:'Features', navHow:'How it works', navThemes:'Colours', navFaq:'Questions',
-    heroPill:'For life after a stroke', heroTitle1:'Say what matters –', heroTitle2:'even without words.',
-    heroLead:'HOLG is a set of calm apps for people who can no longer speak or read after a stroke – and for everyone who supports them. Pictures instead of text, one tap instead of many steps.',
-    ctaDemo:'Start the demo now', ctaHow:'How it works', heroNote:'No sign-up · every feature · deleted after 24 hours',
-    mockHello:'Hello, Alex', mockBubble:'“I would like something warm to eat.”',
-    forPersonTitle:'For you', forPersonText:'Big pictures, nothing to read, everything with one hand.',
-    forFamilyTitle:'For family & friends', forFamilyText:'Plan visits, understand what is needed, play together.',
-    forCareTitle:'For therapy & care', forCareText:'See what works right now – without it feeling like an exam. Practise between appointments.',
-    featuresKicker:'Features', featuresTitle:'Everything the day needs. Nothing that makes it harder.',
-    fCommunicate:'Communicate', fCommunicateText:'Tap a picture – the tablet says the sentence aloud and shows it in large letters. From “I’m hungry” to “I’d like a meatball” in three taps at most. Yes, No and Help are always there.',
-    fVisits:'Visits', fVisitsText:'Who is coming today, who tomorrow? Family and friends add their visits; the tablet shows them with faces, time of day and the sun’s position – no reading needed.',
-    fSkills:'What I can do', fSkillsText:'A friendly check made of picture tasks: words, handwriting, numbers, letters, clocks. Results as stars – and precise enough for family to help.',
-    fPractice:'Practise', fPracticeText:'Trace letters with a finger, in print or handwriting. Up to three stars per letter and an overview that shows what is getting better.',
-    fPlay:'Play', fChess:'Chess', fChessText:'Against the computer, playable with one hand, three levels. Taking back a move is always allowed.',
-    fStars:'Stars', fStarsText:'A small space game steered with one finger. For quick eyes and a good mood.',
-    tryIt:'Try it in the demo',
-    principlesKicker:'What makes HOLG different', principlesTitle:'Built for hands, eyes and patience.',
-    p1Title:'Pictures, not text', p1Text:'Every feature can be found without reading. Pictures stay in their place.',
-    p2Title:'One tap says it aloud', p2Text:'The device’s own voice speaks at once – offline, if a voice is installed.',
-    p3Title:'Big targets, one hand', p3Text:'Everything is large enough for unsteady fingers and works with the left or right hand.',
-    p4Title:'No exam feeling', p4Text:'Stars instead of marks, “I don’t know” is always allowed, no verdict on screen.',
-    p5Title:'Works offline too', p5Text:'Installed as an app on the tablet, Communicate, Practise and the games work without a network.',
-    p6Title:'Your own installation', p6Text:'Each person gets their own installation and database. No ad tracking.',
-    howKicker:'How it works', howTitle:'Ready in three steps.',
-    s1Title:'Set up', s1Text:'Start HOLG on your own server, choose name, language and sections – and install it on the tablet as an app.',
-    s2Title:'Connect calendar & tablet', s2Text:'A family member creates the visit calendar and pairs the tablet with a one-time link. From then on, Visits opens it directly.',
-    s3Title:'Get going', s3Text:'Friends get the calendar link and add their visits. On the tablet, everything is one tap away.',
-    themesKicker:'Colours', themesTitle:'Five moods. Tap one and everything follows.',
-    themesLead:'Light and warm, dark for the evening, calm green, cheerful and bright – or maximum contrast for weak eyes. The choice applies to all HOLG pages on this device.',
-    tSand:'Sand', tSandText:'Warm and light', tNacht:'Night', tNachtText:'Dark and glare-free', tWald:'Forest', tWaldText:'Calm and green',
-    tKonfetti:'Confetti', tKonfettiText:'Bright and cheerful', tKontrast:'Contrast', tKontrastText:'Black on white',
-    demoKicker:'Demo', demoTitle:'Try everything. Right now.',
-    d1:'An example calendar with Anna, Ben, Clara and Deniz', d2:'Every section unlocked – including the family view',
-    d3:'No sign-up, no email', d4:'Everything is deleted after 24 hours',
+    sayLabel:'Listen to the pronunciation',
+    navFeatures:'Features', navHow:'Setup', navThemes:'Colours', navFaq:'Questions',
+    heroPill:'Runs in the browser on any tablet', heroTitle1:'Apps for people with', heroTitle2:'speech and reading difficulties.',
+    heroLead:'HOLG is used with pictures, not text. Tap a picture and the tablet says the sentence aloud. Family members plan visits on their own phone.',
+    ctaDemo:'Start the demo', ctaHow:'How it works', heroNote:'No sign-up. The demo is deleted after 24 hours.',
+    forPersonTitle:'People affected', forPersonText:'Large pictures, nothing to read, usable with one hand.',
+    forFamilyTitle:'Family', forFamilyText:'Add visits and see what is needed.',
+    forCareTitle:'Therapy and care', forCareText:'See what the person can do, and practise between appointments.',
+    featuresKicker:'Features', featuresTitle:'What HOLG includes',
+    fCommunicate:'Communicate', fCommunicateText:'Tap a picture: the tablet says the sentence aloud and shows it in large letters. At most three taps to the exact sentence. Yes, No and Help are always visible.',
+    fVisits:'Visits', fVisitsText:'Family and friends add their visits. The tablet shows who is coming when, with a photo and time of day instead of text.',
+    fSkills:'Test', fSkillsText:'A test with picture tasks on words, handwriting, numbers, letters and clock times. Shows what the person can read and recognise.',
+    fPractice:'Practise', fPracticeText:'Trace letters with a finger, in print or handwriting. Every attempt is scored and saved on the tablet.',
+    fPlay:'Play', fChess:'Chess', fChessText:'Chess against the computer, playable with one hand, in three levels.',
+    fStars:'Stars', fStarsText:'A space game steered with one finger.',
+    tryIt:'Open in the demo',
+    principlesKicker:'Principles', principlesTitle:'How HOLG is built',
+    p1Title:'Nothing to read', p1Text:'Every feature can be reached through pictures. Pictures always stay in the same place.',
+    p2Title:'Speech output', p2Text:'The tablet speaks with its own voice, offline too if a voice is installed.',
+    p3Title:'Large buttons', p3Text:'Everything works with one hand, left or right.',
+    p4Title:'No marks', p4Text:'Results appear as stars. “I don’t know” is always an allowed answer.',
+    p5Title:'Works offline', p5Text:'Installed as an app, Communicate, Practise and the games work without internet.',
+    p6Title:'Own installation', p6Text:'Each person gets their own installation with its own database. No tracking.',
+    howKicker:'Setup', howTitle:'Set up in three steps',
+    s1Title:'Install', s1Text:'Start HOLG on your own server, set name, language and sections, and install it on the tablet as an app.',
+    s2Title:'Pair the tablet', s2Text:'A family member creates the visit calendar and connects the tablet with a one-time link.',
+    s3Title:'Invite friends', s3Text:'Family and friends get the calendar link and add their visits.',
+    themesKicker:'Colours', themesTitle:'Five colour schemes',
+    themesLead:'Light, dark, green, colourful or high contrast for poor eyesight. The choice applies to all HOLG pages on this device.',
+    tSand:'Sand', tSandText:'Light and warm', tNacht:'Night', tNachtText:'Dark', tWald:'Forest', tWaldText:'Green',
+    tKonfetti:'Confetti', tKonfettiText:'Colourful', tKontrast:'Contrast', tKontrastText:'Black on white',
+    demoKicker:'Demo', demoTitle:'Try HOLG',
+    d1:'Example calendar with four visitors', d2:'Every section unlocked, including the family view',
+    d3:'No sign-up, no email address', d4:'Deleted automatically after 24 hours',
     demoContinue:'Continue the demo', demoRestart:'Restart the demo', demoRunning:'Your demo is running.',
     demoStarting:'Preparing the demo …', demoUnavailable:'The demo is switched off on this installation.',
     demoPaired:'This device is already connected to a real calendar. Please open the demo in a private window or on another device.',
@@ -97,13 +93,13 @@ const text = {
     demoFull:'A lot of demos are running right now. Please try again later.',
     demoBusy:'Too many attempts in a short time. Please wait a minute.',
     demoError:'The demo could not be started. Please check your connection.',
-    faqKicker:'Questions', faqTitle:'Good to know.',
-    q1:'What devices do I need?', a1:'A tablet with a current browser is enough – Android or iPad. HOLG can be added to the home screen like an app. Family members just use their own phone.',
-    q2:'Who can see the data?', a2:'Only members of the calendar and the paired tablet see visits. Results from What I can do stay in your own database, practice results only on the tablet. Nothing tapped in Communicate is stored.',
-    q3:'Can I change the pictures and sentences?', a3:'Yes. The pictures and sentences for Communicate live in one file that can be adapted in German and English. Sections can be shown or hidden per installation.',
-    q4:'Does HOLG replace therapy?', a4:'No. HOLG helps in everyday life and with practice between appointments. What a speech therapist or doctor recommends always comes first.',
-    q5:'What happens to my demo?', a5:'The demo creates an example calendar that only this browser can see. With End demo, or after 24 hours at the latest, it is deleted with everything in it.',
-    footer:'HOLG – step by step, at your own pace.', footerApp:'Open the app', footerFamily:'For family'
+    faqKicker:'Questions', faqTitle:'Frequently asked questions',
+    q1:'What devices do I need?', a1:'A tablet with a current browser, Android or iPad. HOLG can be added to the home screen like an app. Family members use their own phone.',
+    q2:'Who can see the data?', a2:'Only members of the calendar and the paired tablet see visits. Test results stay in your own database, practice results only on the tablet. Nothing tapped in Communicate is stored.',
+    q3:'Can I change the pictures and sentences?', a3:'Yes. The pictures and sentences for Communicate are in one file, in German and English. Sections can be shown or hidden per installation.',
+    q4:'Does HOLG replace therapy?', a4:'No. HOLG supports everyday life and practice between appointments. Advice from speech therapists and doctors comes first.',
+    q5:'What happens to my demo?', a5:'The demo creates an example calendar that only this browser can see. It is deleted with End demo or after 24 hours.',
+    footer:'HOLG – apps for people with speech and reading difficulties.', footerApp:'Open the app', footerFamily:'For family'
   }
 };
 
@@ -115,9 +111,7 @@ let statusKey = '';
 function translate() {
   const words = text[language];
   document.querySelectorAll('[data-w]').forEach(element => { element.textContent = words[element.dataset.w]; });
-  // The band repeats its words twice so it can loop without a gap.
-  const band = words.marquee.map(word => `<span>${word}</span><b>✳</b>`).join('');
-  document.querySelector('.marquee-track').innerHTML = band + band;
+  document.querySelectorAll('[data-wl]').forEach(element => element.setAttribute('aria-label', words[element.dataset.wl]));
   showDemoState();
 }
 document.addEventListener('holg:language', event => { language = event.detail === 'en' ? 'en' : 'de'; translate(); });
@@ -183,19 +177,29 @@ document.querySelectorAll('[data-pick-theme]').forEach(card => card.addEventList
 document.addEventListener('holg:theme', markThemes);
 markThemes();
 
-// A light that follows the pointer over the feature cards.
-document.querySelectorAll('.feature').forEach(card => card.addEventListener('pointermove', event => {
-  const box = card.getBoundingClientRect();
-  card.style.setProperty('--mx', `${event.clientX - box.left}px`);
-  card.style.setProperty('--my', `${event.clientY - box.top}px`);
-}));
+// The speaker next to /hœlɡ/ says the name with the device's own voice; hidden where there is no voice.
+const sayButton = document.querySelector('[data-say]');
+if (sayButton && 'speechSynthesis' in window) {
+  sayButton.hidden = false;
+  sayButton.addEventListener('click', () => {
+    speechSynthesis.cancel();
+    const name = new SpeechSynthesisUtterance('Hölg');
+    name.lang = 'de-DE';
+    name.rate = 0.8;
+    const voice = speechSynthesis.getVoices().find(item => item.lang?.toLowerCase().startsWith('de'));
+    if (voice) name.voice = voice;
+    sayButton.classList.add('speaking');
+    name.onend = name.onerror = () => sayButton.classList.remove('speaking');
+    speechSynthesis.speak(name);
+  });
+}
 
 // Gentle reveal while scrolling (skipped when the device asks for less motion).
 if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
   const observer = new IntersectionObserver(entries => entries.forEach(entry => {
     if (entry.isIntersecting) { entry.target.classList.add('shown'); observer.unobserve(entry.target); }
   }), {rootMargin:'0px 0px -10% 0px'});
-  document.querySelectorAll('.block, .audience, .stats, .demo-panel').forEach(section => { section.classList.add('reveal'); observer.observe(section); });
+  document.querySelectorAll('.block, .audience, .demo-panel').forEach(section => { section.classList.add('reveal'); observer.observe(section); });
 }
 
 translate();

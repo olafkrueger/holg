@@ -7,10 +7,10 @@
 
 :root, [data-theme="sand"] {
   color-scheme:light;
-  --md-sys-color-primary:#3a4ca0;
+  --md-sys-color-primary:#136e7d;
   --md-sys-color-on-primary:#ffffff;
-  --md-sys-color-primary-container:#dfe3fb;
-  --md-sys-color-on-primary-container:#1d2862;
+  --md-sys-color-primary-container:#d3ecef;
+  --md-sys-color-on-primary-container:#0b3d45;
   --md-sys-color-secondary:#4f6b5f;
   --md-sys-color-on-secondary:#ffffff;
   --md-sys-color-secondary-container:#d6eadf;
@@ -20,16 +20,16 @@
   --md-sys-color-on-tertiary-container:#6b2614;
   --md-sys-color-error:#ba1a1a;
   --md-sys-color-on-error:#ffffff;
-  --md-sys-color-surface:#f5f0e6;
-  --md-sys-color-surface-dim:#e9e2d3;
-  --md-sys-color-surface-bright:#fffdf9;
-  --md-sys-color-surface-container-low:#f1ebdf;
-  --md-sys-color-surface-container:#ebe4d5;
-  --md-sys-color-surface-container-high:#e3dac8;
-  --md-sys-color-on-surface:#1c2230;
-  --md-sys-color-on-surface-variant:#585e6c;
-  --md-sys-color-outline:#a8a190;
-  --md-sys-color-outline-variant:#d9d0bf;
+  --md-sys-color-surface:#f6f5f1;
+  --md-sys-color-surface-dim:#e8e6df;
+  --md-sys-color-surface-bright:#ffffff;
+  --md-sys-color-surface-container-low:#f0eee9;
+  --md-sys-color-surface-container:#eae8e2;
+  --md-sys-color-surface-container-high:#e2dfd7;
+  --md-sys-color-on-surface:#14171c;
+  --md-sys-color-on-surface-variant:#58606a;
+  --md-sys-color-outline:#a3a39c;
+  --md-sys-color-outline-variant:#e0ddd5;
 
   /* Section tints: a soft background and a strong colour for icons and small accents on it. */
   --holg-tint-coral:#f8d9cc; --holg-tint-coral-ink:#a3381a;
@@ -40,7 +40,7 @@
   --holg-tint-lilac:#e5dcf6; --holg-tint-lilac-ink:#5a3da6;
   --holg-tint-sea:#d2e6ee;   --holg-tint-sea-ink:#1d6276;
 
-  --holg-accent:#e4572e;         /* the playful colour: brand mark, highlights, decoration */
+  --holg-accent:#1a8597;         /* the playful colour: brand mark, highlights, decoration */
   --holg-accent-2:#f2b134;
   --holg-on-accent:#ffffff;
   --holg-good:#2e7d4f; --holg-good-soft:#d4ebdc; --holg-on-good:#ffffff;
@@ -52,7 +52,7 @@
   --holg-shadow-sm:0 1px 2px #1c22300f, 0 2px 8px #1c22300a;
   --holg-shadow-lg:0 2px 4px #1c223012, 0 18px 40px -12px #1c223038;
   --holg-glow-1:#f6c9b3; --holg-glow-2:#cbd6fa; --holg-glow-3:#cfe6cf;
-  --holg-focus:#1d2862;
+  --holg-focus:#0b3d45;
   --holg-scrim:#1c223066;
 
   --holg-font-body:system-ui,-apple-system,"Segoe UI Variable Text","Segoe UI",Roboto,sans-serif;
@@ -73,10 +73,10 @@
 
 [data-theme="nacht"] {
   color-scheme:dark;
-  --md-sys-color-primary:#a8b6ff;
-  --md-sys-color-on-primary:#121a4a;
-  --md-sys-color-primary-container:#2c3770;
-  --md-sys-color-on-primary-container:#e0e5ff;
+  --md-sys-color-primary:#5cc6d6;
+  --md-sys-color-on-primary:#062a30;
+  --md-sys-color-primary-container:#143a41;
+  --md-sys-color-on-primary-container:#c4edf3;
   --md-sys-color-secondary:#9fcfb5;
   --md-sys-color-on-secondary:#0f2a1f;
   --md-sys-color-secondary-container:#21392e;
@@ -86,16 +86,16 @@
   --md-sys-color-on-tertiary-container:#ffd9cc;
   --md-sys-color-error:#ff8a80;
   --md-sys-color-on-error:#3b0606;
-  --md-sys-color-surface:#0f1118;
-  --md-sys-color-surface-dim:#0b0d12;
-  --md-sys-color-surface-bright:#212634;
-  --md-sys-color-surface-container-low:#151821;
-  --md-sys-color-surface-container:#1b1f2a;
-  --md-sys-color-surface-container-high:#262b38;
-  --md-sys-color-on-surface:#eef0f7;
-  --md-sys-color-on-surface-variant:#a9afc2;
-  --md-sys-color-outline:#5a6178;
-  --md-sys-color-outline-variant:#323849;
+  --md-sys-color-surface:#0d0f12;
+  --md-sys-color-surface-dim:#090b0d;
+  --md-sys-color-surface-bright:#191c21;
+  --md-sys-color-surface-container-low:#121418;
+  --md-sys-color-surface-container:#1a1d22;
+  --md-sys-color-surface-container-high:#24282e;
+  --md-sys-color-on-surface:#eef1f3;
+  --md-sys-color-on-surface-variant:#9ea7af;
+  --md-sys-color-outline:#56606a;
+  --md-sys-color-outline-variant:#2a3038;
 
   --holg-tint-coral:#3a2520; --holg-tint-coral-ink:#ff9f80;
   --holg-tint-sky:#1e2948;   --holg-tint-sky-ink:#a3bcff;
@@ -105,7 +105,7 @@
   --holg-tint-lilac:#2b2446; --holg-tint-lilac-ink:#c8b5ff;
   --holg-tint-sea:#16313a;   --holg-tint-sea-ink:#82d4e6;
 
-  --holg-accent:#ff8a5c; --holg-accent-2:#f7c548; --holg-on-accent:#1a0c06;
+  --holg-accent:#5cc6d6; --holg-accent-2:#f7c548; --holg-on-accent:#062a30;
   --holg-good:#5cc98a; --holg-good-soft:#173826; --holg-on-good:#06210f;
   --holg-bad:#ff7a6e;  --holg-bad-soft:#40191a;  --holg-on-bad:#2b0505;
   --holg-star:#f5c542; --holg-star-off:#3c4253;
@@ -115,7 +115,7 @@
   --holg-shadow-sm:0 1px 2px #0006;
   --holg-shadow-lg:0 2px 4px #0005, 0 22px 44px -14px #000a;
   --holg-glow-1:#5a2c4a; --holg-glow-2:#1f2f6b; --holg-glow-3:#173d39;
-  --holg-focus:#f7c548;
+  --holg-focus:#5cc6d6;
   --holg-scrim:#000a;
 }
 

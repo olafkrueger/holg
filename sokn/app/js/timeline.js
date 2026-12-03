@@ -1,5 +1,3 @@
-const DAY_MINUTES = 24 * 60;
-
 function escapeHtml(value = '') {
   return String(value).replace(/[&<>"']/g, char => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -19,7 +17,8 @@ export function shiftDate(date, days) {
 export function horizonDates(today, selected) {
   const base = selected < shiftDate(today, -7) || selected > shiftDate(today, 13) ? selected : today;
   const dates = Array.from({length:21}, (_, i) => shiftDate(base, i - 7));
-  return [today, ...dates.filter(date => date !== today)];
+  // Today is an ordinary day in the row, in date order; it is kept even when a distant day is shown.
+  return [...new Set([today, ...dates])].sort();
 }
 
 function minutes(time) {
@@ -68,38 +67,54 @@ export function renderUpcomingAvatars(people) {
   return `${renderPeople(people.slice(0, 3))}${extra ? `<span class="upcoming-avatar-count" aria-hidden="true">+${extra}</span>` : ''}`;
 }
 
+// The calendar shows the waking day from 8 to 19 o'clock, without the night. A visit that reaches outside it is cut at
+// the edge; one entirely outside still shows as a short bar there, and its times stay written next to it.
+export const DAY_START = 8 * 60;
+export const DAY_END = 19 * 60;
+const DAY_SPAN = DAY_END - DAY_START;
+const pad = value => String(value).padStart(2, '0');
+const minuteOf = now => now.getHours() * 60 + now.getMinutes();
+export const dayPosition = minute => Math.min(Math.max((minute - DAY_START) / DAY_SPAN * 100, 0), 100);
+export const nowPosition = now => dayPosition(minuteOf(now));
+function intervalStyle(start, end) {
+  const left = dayPosition(start);
+  const width = Math.max(dayPosition(end) - left, 1.5);
+  return `--start:${Math.min(left, 100 - width)}%;--duration:${width}%`;
+}
+
+// The now line only while the time lies within the day shown (8 to 19 o'clock); it is never pinned to an edge.
 function marker(now) {
-  const time = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-  const position = (now.getHours() * 60 + now.getMinutes()) / DAY_MINUTES * 100;
-  return `<div class="timeline-overlay" style="--position:${position}%">
-    <span class="timeline-now-label">Jetzt ${time}</span>
+  return `<div class="timeline-overlay" style="--position:${nowPosition(now)}%"${sunPosition(now).day ? '' : ' hidden'}>
+    <span class="timeline-now-label">Jetzt ${pad(now.getHours())}:${pad(now.getMinutes())}</span>
     <span class="timeline-now" aria-hidden="true"></span>
   </div>`;
 }
 
 const dayPhases = [
-  {kind:'night', name:'Nacht', start:0, end:6, icon:'<path d="M19.5 15.5A8 8 0 0 1 8.5 4 8.5 8.5 0 1 0 19.5 15.5Z"/><path d="M17 3v4m-2-2h4"/>'},
-  {kind:'morning', name:'Morgen', start:6, end:10, icon:'<path d="M2 19h20M5 16a7 7 0 0 1 14 0M12 9V2m-3 3 3-3 3 3M4 10l2 2m14-2-2 2"/>'},
+  {kind:'morning', name:'Morgen', start:8, end:10, icon:'<path d="M2 19h20M5 16a7 7 0 0 1 14 0M12 9V2m-3 3 3-3 3 3M4 10l2 2m14-2-2 2"/>'},
   {kind:'day', name:'Tag', start:10, end:17, icon:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4"/>'},
-  {kind:'evening', name:'Abend', start:17, end:21, icon:'<path d="M2 19h20M5 16a7 7 0 0 1 14 0M12 2v7m-3-3 3 3 3-3M4 10l2 2m14-2-2 2"/>'},
-  {kind:'night', name:'Nacht', start:21, end:24, icon:'<path d="M19.5 15.5A8 8 0 0 1 8.5 4 8.5 8.5 0 1 0 19.5 15.5Z"/><path d="M17 3v4m-2-2h4"/>'}
+  {kind:'evening', name:'Abend', start:17, end:19, icon:'<path d="M2 19h20M5 16a7 7 0 0 1 14 0M12 2v7m-3-3 3 3 3-3M4 10l2 2m14-2-2 2"/>'}
 ];
+const AXIS_HOURS = [8, 10, 12, 14, 16, 18, 19];
 function phaseLabel(phase) {
-  return `${phase.name}, ${String(phase.start).padStart(2,'0')} bis ${String(phase.end).padStart(2,'0')} Uhr`;
+  return `${phase.name}, ${pad(phase.start)} bis ${pad(phase.end)} Uhr`;
 }
 function phaseIcon(phase) {
   return `<svg viewBox="0 0 24 24" aria-hidden="true">${phase.icon}</svg>`;
 }
+function renderAxis(className) {
+  return `<div class="${className}" aria-hidden="true">${AXIS_HOURS.map(hour => `<span style="--at:${dayPosition(hour * 60)}%">${pad(hour)}</span>`).join('')}</div>`;
+}
 function renderScale() {
   return `<div class="timeline-scale">
-        <div class="timeline-phases" aria-label="Tageszeiten von Mitternacht bis Mitternacht">
+        <div class="timeline-phases" style="grid-template-columns:${dayPhases.map(phase => `${phase.end - phase.start}fr`).join(' ')}" aria-label="Tageszeiten von 8 bis 19 Uhr">
           ${dayPhases.map(phase=>`<span class="timeline-phase ${phase.kind}" role="img" title="${phaseLabel(phase)}" aria-label="${phaseLabel(phase)}">${phaseIcon(phase)}<small>${phase.name}</small></span>`).join('')}
         </div>
-        <div class="timeline-axis" aria-hidden="true">
-          <span>00</span><span>06</span><span>12</span><span>18</span><span>24</span>
-        </div>
+        ${renderAxis('timeline-axis')}
       </div>`;
 }
+// A day without visits: an empty chair, so it can be seen without reading.
+const NO_VISIT = `<div class="day-empty"><svg viewBox="0 0 64 64" aria-hidden="true"><path class="day-empty-chair" d="M20 8v48M20 34h26v22M20 34c0-3 2-5 5-5h16c3 0 5 2 5 5"/><path class="day-empty-back" d="M20 8c4-2 8-2 8 2v19"/></svg><span>Kein Besuch</span></div>`;
 
 export function renderTimeline(date, visits, now = new Date(), {detail = false} = {}) {
   const isToday = date === localDate(now);
@@ -107,16 +122,16 @@ export function renderTimeline(date, visits, now = new Date(), {detail = false} 
     const start = minutes(visit.start_time);
     const end = minutes(visit.end_time);
     if (start === null || end === null || end < start) return '';
-    const left = start / DAY_MINUTES * 100;
-    const width = (end - start) / DAY_MINUTES * 100;
     if (detail) return `<div class="timeline-visit">
-      <div class="timeline-track" role="img" aria-label="Besuch von ${escapeHtml(visit.start_time)} bis ${escapeHtml(visit.end_time)} Uhr"><span class="timeline-interval" style="--start:${left}%;--duration:${width}%"></span></div>
+      <div class="timeline-track" role="img" aria-label="Besuch von ${escapeHtml(visit.start_time)} bis ${escapeHtml(visit.end_time)} Uhr"><span class="timeline-interval" style="${intervalStyle(start, end)}"></span></div>
     </div>`;
     return `<button type="button" class="timeline-visit timeline-visit-button" data-visit-id="${escapeHtml(visit.id || '')}" aria-label="Besuch anzeigen: ${escapeHtml(visitPeople(visit).map(p=>p.display_name || 'Besuch').join(', '))}, ${escapeHtml(visit.start_time)} bis ${escapeHtml(visit.end_time)}">
       <span class="timeline-person">${renderPeople(visitPeople(visit))}<span class="timeline-time">${escapeHtml(visit.start_time)}–${escapeHtml(visit.end_time)} <span aria-hidden="true">ⓘ</span></span></span>
-      <span class="timeline-track" aria-hidden="true"><span class="timeline-interval" style="--start:${left}%;--duration:${width}%"></span></span>
+      <span class="timeline-track" aria-hidden="true"><span class="timeline-interval" style="${intervalStyle(start, end)}"></span></span>
     </button>`;
   }).join('');
+  // Without a visit there is nothing to place on the day: only the empty chair is shown.
+  if (!rows && !detail) return NO_VISIT;
   return `<section class="day-timeline" aria-label="Uhrzeiten">
     <div class="timeline-chart ${isToday ? 'has-now' : ''}">
       ${renderScale()}
@@ -126,92 +141,103 @@ export function renderTimeline(date, visits, now = new Date(), {detail = false} 
   </section>`;
 }
 
-export function sunPosition(now) {
-  const minute = now.getHours() * 60 + now.getMinutes();
-  const day = minute >= 360 && minute < 1080;
-  const progress = (minute - 360) / 720;
-  return {x:minute / DAY_MINUTES * 100, y:day ? (180 - 520 * progress * (1 - progress)) / 240 * 100 : 60, day};
+// ---- The arc of the sun over the day, drawn as in the clock tasks of the Test section ----
+// Flat and plain: one light sky, a high dashed arc from 8 o'clock (left) to 19 o'clock (right) and the ground. A rising
+// sun, a small sun at the top and a setting sun mark morning, midday and evening. Only today, and only while the time lies on the arc, the sun stands at the
+// current minute, with the clock above it and the now line through the visits. There is never a night.
+const SKY = {width:960, height:312, ground:296, sunTop:130}; // a high arc; the sun's rays stay below the clock sign
+const skyX = minute => dayPosition(minute) / 100 * SKY.width;
+// The sun is highest at 12 o'clock. On a day from 8 to 19 that is not the middle, so the arc is two halves that meet
+// flat at the top: a steeper climb over the morning and a longer descent over the afternoon.
+const NOON = 12 * 60;
+const NOON_X = skyX(NOON);
+const arcY = minute => {
+  const rise = SKY.ground - SKY.sunTop;
+  if (minute <= NOON) { const part = (minute - DAY_START) / (NOON - DAY_START); return SKY.ground - rise * (1 - (1 - part) ** 2); }
+  const part = (minute - NOON) / (DAY_END - NOON);
+  return SKY.sunTop + rise * part ** 2;
+};
+const SUN_RAYS = 'M0-38v-10M0 38v10M-38 0h-10M38 0h10M-26.8-26.8l-7-7M26.8 26.8l7 7M26.8-26.8l7-7M-26.8 26.8l-7 7';
+const MARK_RAYS = 'M0-22v-6M0 22v6M-22 0h-6M22 0h6M-15.6-15.6l-4-4M15.6 15.6l4 4M15.6-15.6l4-4M-15.6 15.6l-4 4';
+// Morning and evening: half a sun on the horizon at the foot of the arc, its rays fanned upwards, with an arrow that
+// shows it coming up (morning, left) or going down (evening, right). The evening sun is a deeper orange.
+function horizonSun(x, kind) {
+  const ground = SKY.ground;
+  const rays = [150, 120, 90, 60, 30].map(degrees => {
+    const angle = degrees * Math.PI / 180, cos = Math.cos(angle), sin = Math.sin(angle);
+    return `M${(x + 33 * cos).toFixed(1)} ${(ground - 33 * sin).toFixed(1)}L${(x + 44 * cos).toFixed(1)} ${(ground - 44 * sin).toFixed(1)}`;
+  }).join('');
+  const arrow = kind === 'rise' ? `M${x} ${ground - 58}v-30m-11 11 11-11 11 11` : `M${x} ${ground - 88}v30m-11-11 11 11 11-11`;
+  return `<g class="sky-mark ${kind}"><path class="sky-mark-disc" d="M${x - 25} ${ground}A25 25 0 0 1 ${x + 25} ${ground}Z"/><path d="${rays}"/><path d="${arrow}"/></g>`;
 }
 
-export function renderTodaySun(visits, now = new Date()) {
+export function sunPosition(now) {
+  const minute = minuteOf(now);
+  const day = minute >= DAY_START && minute <= DAY_END;
+  return {x:dayPosition(minute), y:(day ? arcY(minute) : SKY.ground) / SKY.height * 100, day};
+}
+
+function skyClock(now, x) {
+  // A small analogue clock and the digital time on a sign at the top of the now line.
+  const hour = now.getHours(), minute = now.getMinutes();
+  const width = 210, left = Math.min(Math.max(x - width / 2, 6), SKY.width - width - 6);
+  const hand = (turns, length, className) => {
+    const angle = turns * 2 * Math.PI;
+    return `<line class="${className}" x1="0" y1="0" x2="${(length * Math.sin(angle)).toFixed(2)}" y2="${(-length * Math.cos(angle)).toFixed(2)}"/>`;
+  };
+  const ticks = Array.from({length:12}, (_, index) => {
+    const angle = index * Math.PI / 6, inner = index % 3 ? 21 : 17;
+    return `M${(inner * Math.sin(angle)).toFixed(2)} ${(-inner * Math.cos(angle)).toFixed(2)}L${(24 * Math.sin(angle)).toFixed(2)} ${(-24 * Math.cos(angle)).toFixed(2)}`;
+  }).join('');
+  return `<g class="sky-clock">
+      <path class="sky-pointer" d="M${(x - 10).toFixed(1)} 68h20l-10 12z"/>
+      <rect class="sky-sign" x="${left.toFixed(1)}" y="4" width="${width}" height="64" rx="32"/>
+      <g class="sky-analog" transform="translate(${(left + 37).toFixed(1)} 36)"><circle r="27"/><path class="sky-ticks" d="${ticks}"/>${hand(((hour % 12) + minute / 60) / 12, 13, 'sky-hour')}${hand(minute / 60, 20, 'sky-minute')}<circle class="sky-pin" r="3"/></g>
+      <text class="sky-digital" x="${(left + 138).toFixed(1)}" y="50">${pad(hour)}:${pad(minute)}</text>
+    </g>`;
+}
+
+// current:false draws the arc of another day: no sun of the moment, no clock, no now line.
+export function renderSky(now = new Date(), {current = true} = {}) {
+  const minute = minuteOf(now);
+  const {y, day} = sunPosition(now);
+  const showNow = current && day;
+  const x = skyX(minute), bodyX = Math.min(Math.max(x, 36), SKY.width - 36), bodyY = y / 100 * SKY.height;
+  const marks = `${horizonSun(46, 'rise')}<g class="sky-mark zenith" transform="translate(${NOON_X.toFixed(1)} ${SKY.sunTop})"><path d="${MARK_RAYS}"/><circle r="15"/></g>${horizonSun(SKY.width - 46, 'set')}`;
+  const label = showNow ? `Jetzt ${pad(now.getHours())}:${pad(now.getMinutes())} Uhr, die Sonne auf ihrem Bogen` : 'Tagesbogen von 8 bis 19 Uhr';
+  return `<svg class="sun-landscape" viewBox="0 0 ${SKY.width} ${SKY.height}" role="img" aria-label="${label}">
+      <rect class="sky-fill" width="${SKY.width}" height="${SKY.height}"/>
+      <path class="sky-arc" d="M0 ${SKY.ground}Q${(NOON_X / 2).toFixed(1)} ${SKY.sunTop} ${NOON_X.toFixed(1)} ${SKY.sunTop}Q${((NOON_X + SKY.width) / 2).toFixed(1)} ${SKY.sunTop} ${SKY.width} ${SKY.ground}"/>
+      <path class="sky-ground" d="M0 ${SKY.ground}H${SKY.width}"/>
+      ${marks}
+      ${showNow ? `<path class="sky-now" d="M${x.toFixed(1)} 80V${SKY.height}"/>
+      <g class="sky-sun" transform="translate(${bodyX.toFixed(1)} ${bodyY.toFixed(1)})"><path class="sky-rays" d="${SUN_RAYS}"/><circle class="sky-disc" r="27"/></g>
+      ${skyClock(now, x)}` : ''}
+    </svg>`;
+}
+
+// The day as an arc of the sun, for any day; only today shows where the sun is now.
+export function renderDaySun(date, visits, now = new Date()) {
+  const isToday = date === localDate(now);
   const position = sunPosition(now);
-  const time = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
   const rows = [...visits].filter(visit => {
     const start = minutes(visit.start_time), end = minutes(visit.end_time);
-    return visit.date === localDate(now) && start !== null && end !== null && end > start;
+    return visit.date === date && start !== null && end !== null && end > start;
   }).sort((a,b) => a.start_time.localeCompare(b.start_time)).map(visit => {
     const start = minutes(visit.start_time), end = minutes(visit.end_time);
     const names = visitPeople(visit).map(person=>person.display_name || 'Besuch').join(', ');
     return `<button type="button" class="sun-visit" data-visit-id="${escapeHtml(visit.id || '')}" aria-label="Besuch anzeigen: ${escapeHtml(names)}, ${escapeHtml(visit.start_time)} bis ${escapeHtml(visit.end_time)}">
       <span class="timeline-person">${renderPeople(visitPeople(visit))}<span class="timeline-time">${escapeHtml(visit.start_time)}–${escapeHtml(visit.end_time)} <span aria-hidden="true">ⓘ</span></span></span>
-      <span class="sun-track" aria-hidden="true"><span class="timeline-interval" style="--start:${start / DAY_MINUTES * 100}%;--duration:${(end - start) / DAY_MINUTES * 100}%"></span></span>
+      <span class="sun-track" aria-hidden="true"><span class="timeline-interval" style="${intervalStyle(start, end)}"></span></span>
     </button>`;
   }).join('');
-  return `<section class="sun-view" aria-label="Schematischer Tagesbogen" style="--sun-x:${position.x}%">
+  if (!rows) return NO_VISIT;
+  return `<section class="sun-view" aria-label="Schematischer Tagesbogen" ${isToday ? `data-now style="--sun-x:${position.x}%"` : ''}>
     <div class="sun-plot">
-      <div class="sun-scene" style="--sun-y:${position.y}%">
-        <div class="sun-sky">
-          <svg class="sun-landscape" viewBox="0 0 800 240" preserveAspectRatio="none" aria-hidden="true">
-            <path class="sun-night" d="M0 0H200V240H0z M600 0H800V240H600z"/>
-            <path class="sun-path" d="M200 180 Q400 -80 600 180"/>
-            <path class="sun-ground" d="M0 180H800"/>
-          </svg>
-          <span class="sun-position" aria-hidden="true">
-            <svg class="sun-icon" ${position.day ? '' : 'hidden'} viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4.2 4.2l2.2 2.2m11.2 11.2 2.2 2.2m0-15.6-2.2 2.2M6.4 17.6l-2.2 2.2"/></svg>
-            <svg class="moon-icon" ${position.day ? 'hidden' : ''} viewBox="0 0 24 24"><path d="M19.5 15.5A8 8 0 0 1 8.5 4 8.5 8.5 0 1 0 19.5 15.5Z"/></svg>
-          </span>
-        </div>
-        <div class="sun-phases" aria-label="Tageszeiten">
-          ${dayPhases.map(phase=>`<span class="sun-phase ${phase.kind}" style="--phase-x:${(phase.start + phase.end) / 48 * 100}%" role="img" title="${phaseLabel(phase)}" aria-label="${phaseLabel(phase)}">${phaseIcon(phase)}</span>`).join('')}
-        </div>
-      </div>
-      <div class="sun-axis" aria-hidden="true"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
-      <p class="sun-current">Jetzt ${time}</p>
-      <p class="sun-caption">Schematisch, keine echten Sonnenzeiten</p>
+      <div class="sun-scene"><div class="sun-sky">${renderSky(now, {current:isToday})}</div></div>
+      ${renderAxis('sun-axis')}
     </div>
     <div class="sun-visits">${rows}</div>
-    <div class="sun-now-overlay" aria-hidden="true"><span class="sun-now-line"></span></div>
+    ${isToday ? `<div class="sun-now-overlay" aria-hidden="true"${position.day ? '' : ' hidden'}><span class="sun-now-line"></span></div>` : ''}
   </section>`;
-}
-
-export function renderWeekOverview(startDate, visits, now = new Date(), selectedDate = null) {
-  const today = localDate(now);
-  const tomorrow = shiftDate(today, 1);
-  const dates = Array.from({length:7}, (_, i) => shiftDate(startDate, i));
-  const position = (now.getHours() * 60 + now.getMinutes()) / DAY_MINUTES * 100;
-  const time = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-  const days = dates.map(date => {
-    const d = new Date(`${date}T12:00:00`);
-    const label = date === today ? 'Heute' : date === tomorrow ? 'Morgen' : d.toLocaleDateString('de-DE',{weekday:'long'});
-    const fullLabel = `${label}, ${d.toLocaleDateString('de-DE',{day:'numeric',month:'numeric'})}`;
-    const heading = selectedDate === null
-      ? `<h3 class="overview-date">${escapeHtml(fullLabel)}</h3>`
-      : `<button type="button" class="overview-date ${date === selectedDate ? 'selected' : ''}" data-overview-date="${date}" aria-pressed="${date === selectedDate}">${escapeHtml(fullLabel)}</button>`;
-    return `<div class="overview-day">${heading}<div class="overview-day-scale">
-      ${date === today ? `<span class="overview-now-label">Jetzt ${time}</span>` : ''}
-      ${renderScale()}
-    </div></div>`;
-  }).join('');
-  const rows = [...visits].filter(visit => {
-    const start=minutes(visit.start_time), end=minutes(visit.end_time);
-    return dates.includes(visit.date) && start !== null && end !== null && end >= start;
-  }).sort((a,b) => `${a.date}${a.start_time}`.localeCompare(`${b.date}${b.start_time}`)).map(visit => {
-    const start=minutes(visit.start_time), end=minutes(visit.end_time);
-    const tracks=dates.map(date=>`<span class="overview-track-day" data-track-date="${date}">
-      ${date===visit.date ? `<span class="timeline-interval" style="--start:${start / DAY_MINUTES * 100}%;--duration:${(end - start) / DAY_MINUTES * 100}%"></span>` : ''}
-      ${date===today ? '<span class="overview-now-line" aria-hidden="true"></span>' : ''}
-    </span>`).join('');
-    const names=visitPeople(visit).map(person=>person.display_name || 'Besuch').join(', ');
-    const labelDate=new Date(`${visit.date}T12:00:00`).toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'});
-    return `<button type="button" class="overview-visit" data-visit-id="${escapeHtml(visit.id || '')}" aria-label="Besuch anzeigen: ${escapeHtml(names)}, ${escapeHtml(labelDate)}, ${escapeHtml(visit.start_time)} bis ${escapeHtml(visit.end_time)}">
-      <span class="timeline-person">${renderPeople(visitPeople(visit))}<span class="timeline-time">${escapeHtml(visit.start_time)}–${escapeHtml(visit.end_time)} <span aria-hidden="true">ⓘ</span></span></span>
-      <span class="overview-tracks">${tracks}</span>
-    </button>`;
-  }).join('');
-  return `<div class="overview-scroll" role="region" aria-label="Zeitachse, horizontal scrollbar" tabindex="0">
-    <div class="week-overview" style="--now-position:${position}%">
-      <div class="overview-header"><span class="overview-corner">Besuche</span>${days}</div>
-      ${rows}
-    </div>
-  </div>`;
 }

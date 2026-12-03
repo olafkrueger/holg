@@ -1,0 +1,19 @@
+/* Settings: plain cards with large fields and buttons. */
+.settings-page main { max-width:720px; margin:0 auto; padding:0 clamp(16px,4vw,40px) 48px; }
+.settings-title { margin:8px 0 20px; font-size:clamp(30px,4vw,40px); letter-spacing:-.02em; }
+.settings-card { padding:clamp(18px,3vw,28px); border:1px solid var(--md-sys-color-outline-variant); border-radius:24px; background:var(--md-sys-color-surface-bright); }
+.settings-card h2 { margin:0 0 6px; font-size:24px; }
+.settings-note { margin:0 0 18px; color:var(--md-sys-color-on-surface-variant); font-size:17px; line-height:1.45; }
+#profile-form { display:grid; gap:14px; }
+#profile-form[hidden], .settings-note[hidden] { display:none; }
+.profile-preview { display:flex; align-items:center; gap:14px; font-size:20px; }
+.profile-photo { display:grid; place-items:center; width:64px; height:64px; overflow:hidden; border-radius:50%; background:var(--md-sys-color-primary-container); color:var(--md-sys-color-on-primary-container); font-size:26px; font-weight:800; }
+.profile-photo img { width:100%; height:100%; object-fit:cover; }
+.settings-field { display:grid; gap:6px; font-weight:700; }
+.settings-field input { min-height:52px; padding:10px 14px; border:2px solid var(--md-sys-color-outline-variant); border-radius:14px; background:var(--md-sys-color-surface); color:var(--md-sys-color-on-surface); font:inherit; font-weight:400; }
+.settings-field input:focus-visible { outline:3px solid var(--md-sys-color-primary); outline-offset:2px; }
+.settings-actions { display:flex; flex-wrap:wrap; gap:10px; }
+.settings-button { min-height:52px; padding:10px 22px; border:0; border-radius:999px; background:var(--md-sys-color-primary); color:var(--md-sys-color-on-primary); font:inherit; font-weight:800; cursor:pointer; }
+.settings-button.quiet { background:var(--md-sys-color-surface-container); color:var(--md-sys-color-on-surface); }
+.settings-button:focus-visible { outline:3px solid var(--md-sys-color-primary); outline-offset:3px; }
+.settings-message { min-height:1.4em; margin:14px 0 0; font-weight:700; }

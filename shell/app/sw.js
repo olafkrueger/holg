@@ -1,10 +1,11 @@
-const CACHE = 'holg-shell-v27';
+const CACHE = 'holg-shell-v32';
 const CORE = ['/holg/', '/holg/play/', '/holg/shell.css', '/holg/shell.js', '/holg/speech.js',
   '/holg/communicate/', '/holg/communicate/communicate.css', '/holg/communicate/communicate.js',
   '/holg/communicate/menu.js', '/holg/communicate/menu.json',
   '/holg/skills/', '/holg/skills/skills.css', '/holg/skills/skills.js', '/holg/skills/check.js', '/holg/skills/items.json',
   '/holg/skills/fonts/playwrite-de-grund.woff2', '/holg/skills/fonts/playwrite-de-va.woff2', '/holg/skills/fonts/playwrite-de-sas.woff2', '/holg/skills/fonts/OFL.txt',
   '/holg/practice/', '/holg/practice/trace/', '/holg/practice/trace/trace.css', '/holg/practice/trace/trace.js', '/holg/practice/trace/tracing.js',
+  '/holg/settings/', '/holg/settings/settings.css', '/holg/settings/settings.js',
   '/holg/welcome/', '/holg/welcome/welcome.css', '/holg/welcome/welcome.js',
   '/holg/manifest.webmanifest',
   '/holg/icon.svg', '/holg/icon-192.png', '/holg/icon-512.png', '/css/tokens.css', '/css/theme.js', '/css/fonts/fraunces.woff2', '/holg/config.json'];

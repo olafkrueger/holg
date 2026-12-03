@@ -364,7 +364,7 @@ export async function buildServer(overrides = {}) {
     return {circle:{id:device.circle_id,name:device.circle_name},holger:true};
   });
 
-  // "Was ich kann": the paired tablet sends each finished test; the circle's members and the tablet can read them back.
+  // The Test section: the paired tablet sends each finished test; the circle's members and the tablet can read them back.
   app.post('/api/skills/tests', async(request,reply)=>{
     const device=deviceAuth(request);
     if(!device) return reply.code(404).send({error:'not_paired'});
@@ -549,6 +549,13 @@ export async function buildServer(overrides = {}) {
       if(request.url.startsWith('/api/')||request.url.startsWith('/auth/')) return reply.code(404).send({error:'not_found'});
       if(request.url.startsWith('/c/')||request.url.startsWith('/pair/')) {
         return reply.header('Cache-Control','no-store').sendFile('index.html',{cacheControl:false});
+      }
+      // A folder of the shell or a game typed without the closing slash (/holg/welcome): send it to the folder, not to the calendar.
+      const [pathname, query = ''] = request.url.split('?');
+      const folder = pathname.match(/^\/(holg|chess|stars|parcels)((?:\/[\w-]+)*)$/);
+      if (folder) {
+        const root = {holg:config.shellDir, chess:config.chessDir, stars:config.starsDir, parcels:config.parcelsDir}[folder[1]];
+        if (root && fs.existsSync(path.join(root, folder[2], 'index.html'))) return reply.redirect(`${pathname}/${query ? `?${query}` : ''}`);
       }
       return reply.sendFile('index.html');
     });
